@@ -40,6 +40,39 @@ ignored. An unknown method gets `unknown_method`.
 
 `METHODS` lists the methods the crate knows. Later issues add to it.
 
+## Paint and DOM inspection extras
+
+- `Paint.displayList {owner?: string}` returns the `surface.paint.v1` export
+  of the last rendered frame (`schema`, `viewport`, `ops`), or `not_ready`
+  (`"no current frame"`) before a frame is current. When `owner` is set, only
+  ops whose `owner.id` matches are returned.
+- `DOM.bindings {}` lists each bound node's `id`, active handler kinds
+  (`activate`, `input`, `value`, `roving`, `dismiss`, `key`, `context`),
+  `read_only`, and `stick` without exporting message values or closures.
+- `DOM.scopes {}` returns `scopes` (outermost first, each with `id` and
+  `restore`), `active` (innermost scope id or `null`), and `modal_outside`.
+- `Layout.textLines {id?: string}` returns `nodes` (for all text nodes or one
+  `id`), each with `id` and `lines` (`text_range: [start, end]` in UTF-8 bytes,
+  `bounds: {x, y, width, height}`, and `baseline`). Requires a text measurer
+  via `Runtime::execute_devtools_measured`; `Runtime::execute_devtools`
+  returns `not_ready` (`"no measurer"`).
+- `DOM.style {id: string}` returns `id`, `declared` (from `Runtime::dom`),
+  `presented` (from the last rendered `PaintFrame::dom`), and `animating`
+  (`declared != presented`), or `not_ready` (`"no current frame"`) before a
+  frame is current and `missing_node` for an unknown `id`.
+- `Input.dispatch {events: [InputEvent, ...]}` (or `{event: InputEvent}`)
+  validates all events before mutating state (1..=256 events, finite
+  coordinates, scroll deltas within ±100000, text <= 64 KiB, grapheme-boundary
+  editor offsets) and runs them through `Runtime::dispatch`, returning
+  `{"handled":[bool,...],"messages":n,"rejected_at":null}`.
+- `Wait.idle {timeout_ms?}`, `Wait.node {id, state, timeout_ms?}`, and
+  `Wait.text {id?, equals?, contains?, timeout_ms?}` wait non-blockingly in the
+  host event loop (default 5000 ms, max 30000 ms), returning
+  `{"waited_ms":t,"frames":n}` when satisfied or `timeout` with the last
+  observed reason. Non-wait requests keep the 5 s host timeout; wait requests
+  use `timeout_ms + 2 s` on the native transport and `timeout_ms + 3 s` in the
+  CLI client.
+
 ## Error codes
 
 `unsupported_version`, `unknown_method`, `invalid_params`, `unauthorized`,
@@ -152,7 +185,8 @@ listens and `surface-platform` does not depend on this crate.
 - Requests on one connection run in order. Each runs on the window event
   loop. The host runs its own methods and forwards other requests to
   `Runtime::execute_devtools`. The host draws first, so queries
-  see current geometry, and draws again after an `Action.*` method. Before
+  see current geometry, and draws again after a mutating method
+  (`surface_devtools_protocol::is_mutating`: `Action.*` and `Input.*`). Before
   the renderer exists the reply is `not_ready`. The host waits at most 5 s
   for the event loop, then replies `host_timeout`.
 - Request cap 1 MiB per line. A longer line gets `too_large` with id 0, then
@@ -175,6 +209,37 @@ printf '{"v":1,"id":1,"method":"Devtools.capabilities","token":"%s"}\n' "$token"
 The e2e suite `devtools-native` (`cargo xtask web e2e devtools-native`)
 starts the native gallery with both session files and checks this over raw
 TCP.
+
+## Log facade (`SURFACE_LOG` & `Trace.read` `kinds` filter)
+
+When a native app is launched with `SURFACE_LOG=<level>` (for example `debug`
+or `warn`, with the `devtools` feature enabled), `surface-platform` installs
+`surface_app::trace::LogSink` as the process-wide `log` logger. Log records
+from Surface and the application are drained into the active trace ring as
+`kind: "Log"` records (`data: {"level", "target", "message"}`). Clients can
+filter `Trace.read` with `params.kinds` (for example `["Log"]`) or via the CLI
+flag `surface-devtools trace read --kind Log`. Without `SURFACE_LOG`, no logger
+is installed and log calls add zero allocations.
+
+## Push trace subscription (`Trace.subscribe`, `Trace.unsubscribe`, `trace follow`)
+
+Clients can subscribe to live trace records on a persistent native TCP
+connection without polling:
+
+- `Trace.subscribe` (`params: {after_seq?: u64, kinds?: [string]}`) replies
+  with `{"subscribed": true, "next_seq": n}` and then streams newline-delimited
+  events on the same connection:
+  - `{"event":"Trace.record","seq":n,"params":<TraceRecord>}`
+  - `{"event":"Trace.dropped","seq":n,"params":{"count":k}}` (when `after_seq`
+    is older than the ring, or with `"reason":"slow_consumer"` if the
+    1024-event outbound queue overflows and closes the slow connection)
+  - `{"event":"Trace.stopped","seq":n,"params":{}}` (when `Trace.stop` runs)
+  - `{"event":"Trace.closed","seq":n,"params":{}}` (when the app exits)
+- `Trace.unsubscribe` ends the subscription on the connection.
+- At most 4 of the 8 connections may be subscribed at once. Subscribed
+  connections are exempt from the 60 s idle close.
+- CLI: `surface-devtools trace follow [--after-seq n] [--kind K] [--count n] [--timeout-ms t]`.
+  MCP stays request/reply only.
 
 ## Native screenshots
 

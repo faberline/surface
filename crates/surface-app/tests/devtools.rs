@@ -154,14 +154,23 @@ fn open_dialog(runtime: &mut Runtime<App>) {
     assert_eq!(runtime.focused(), Some("close"));
 }
 
-const METHODS: [&str; 7] = [
+const METHODS: [&str; 16] = [
     "Devtools.capabilities",
     "DOM.snapshot",
     "DOM.query",
+    "DOM.bindings",
+    "DOM.scopes",
+    "DOM.style",
     "Action.activate",
     "Action.fill",
     "Action.setValue",
     "Action.key",
+    "Trace.start",
+    "Trace.stop",
+    "Trace.read",
+    "Paint.displayList",
+    "Layout.textLines",
+    "Input.dispatch",
 ];
 
 // Devtools.capabilities
@@ -178,7 +187,10 @@ fn capabilities_lists_the_executor_methods() {
         .map(|m| m.as_str().unwrap())
         .collect();
     assert_eq!(methods, METHODS);
-    assert_eq!(result["domains"], json!(["Devtools", "DOM", "Action"]));
+    assert_eq!(
+        result["domains"],
+        json!(["Devtools", "DOM", "Action", "Trace", "Paint", "Layout", "Input"])
+    );
     assert!(result["schemas"]
         .as_array()
         .unwrap()
@@ -187,6 +199,23 @@ fn capabilities_lists_the_executor_methods() {
     // The wire form is the protocol's `Capabilities`, plus the application.
     let caps: surface_devtools_protocol::Capabilities = serde_json::from_value(result).unwrap();
     assert_eq!(caps.version, VERSION);
+}
+
+#[test]
+fn executor_methods_are_known_to_protocol() {
+    let mut runtime = runtime();
+    let result = ok(&mut runtime, "Devtools.capabilities", json!({}));
+    let caps: surface_devtools_protocol::Capabilities = serde_json::from_value(result).unwrap();
+    for method in &caps.methods {
+        assert!(
+            surface_devtools_protocol::METHODS.contains(&method.as_str()),
+            "protocol METHODS is missing executor method {method}"
+        );
+        let line = format!(r#"{{"v":{VERSION},"id":1,"method":"{method}","params":{{}}}}"#);
+        let parsed = surface_devtools_protocol::parse_request(&line)
+            .unwrap_or_else(|reply| panic!("parse_request rejected {method}: {reply:?}"));
+        assert_eq!(parsed.method, *method);
+    }
 }
 
 #[test]
@@ -205,7 +234,7 @@ fn capabilities_advertises_native_capture_only_when_the_host_installs_it() {
     );
     assert_eq!(
         result["domains"],
-        json!(["Devtools", "DOM", "Action", "Page"])
+        json!(["Devtools", "DOM", "Action", "Trace", "Paint", "Layout", "Input", "Page"])
     );
     assert_eq!(
         err(&mut runtime, PAGE_SCREENSHOT, json!({})).0,

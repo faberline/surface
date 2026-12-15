@@ -149,6 +149,7 @@ impl<A: Application> Runtime<A> {
             if let Some(previous) = self.raw_pointer_capture.take() {
                 self.finish_raw_capture_cancel(previous, input.position, input.modifiers)?;
             }
+            self.end_scrollbar_drag();
             if self.has_captured_drag() || self.has_slider_pair_capture() {
                 self.cancel_pointer()?;
             }
@@ -161,7 +162,10 @@ impl<A: Application> Runtime<A> {
             self.text_drag = None;
 
             if input.button == Some(PointerButton::Primary) && !defer_focus && is_focusable {
-                self.focused = id.clone();
+                if id.is_some() && id != self.focused {
+                    self.focus_before_pointer_press = self.focused.clone();
+                }
+                self.set_focus(id.clone());
                 self.window_focus = None;
             }
             self.raw_pointer_capture = Some(RawPointerCapture {
@@ -202,8 +206,12 @@ impl<A: Application> Runtime<A> {
             self.message(message)?;
             return Ok(true);
         }
-        // Do not intercept moves while a standard drag, slider, or text selection owns the pointer.
-        if self.has_captured_drag() || self.range_drag.is_some() || self.text_drag.is_some() {
+        // Do not intercept moves while a standard drag, slider, scrollbar, or text selection owns the pointer.
+        if self.has_captured_drag()
+            || self.scrollbars.is_dragging()
+            || self.range_drag.is_some()
+            || self.text_drag.is_some()
+        {
             return Ok(false);
         }
         let hit = self.raw_hit(x, y);
@@ -266,6 +274,7 @@ impl<A: Application> Runtime<A> {
         // Let active standard interactions finish their release cleanly.
         if self.pressed.is_some()
             || self.has_captured_drag()
+            || self.scrollbars.is_dragging()
             || self.range_drag.is_some()
             || self.text_drag.is_some()
             || self.modal_outside

@@ -1,0 +1,418 @@
+/* Material 3 Text Field (Outlined & Filled) */
+@layer surface-material {
+  .sm-text-field {
+    --sm-text-field-width: min(var(--sm-text-field-default-width, 280px), 100%);
+    --sm-text-field-border-color: var(--md-sys-color-outline);
+    --sm-text-field-indicator-color: var(--md-sys-color-on-surface-variant);
+    --sm-text-field-indicator-width: var(--sm-text-field-border-width, 1px);
+    --sm-text-field-label-color: var(--md-sys-color-on-surface-variant);
+    --sm-text-field-value-color: var(--md-sys-color-on-surface);
+    --sm-text-field-caret-color: var(--md-sys-color-primary);
+    --sm-text-field-support-color: var(--md-sys-color-on-surface-variant);
+    --sm-text-field-count-color: var(--md-sys-color-on-surface-variant);
+    --sm-text-field-adornment-color: var(--md-sys-color-on-surface-variant);
+    --sm-text-field-container-bg: transparent;
+
+    display: flex;
+    flex-direction: column;
+    inline-size: var(--sm-text-field-width);
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    font-family: var(--md-sys-typescale-body-large-font);
+  }
+
+  .sm-text-field__face {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-block-size: var(--sm-text-field-min-height, 56px);
+    padding-inline: var(--sm-text-field-padding-inline, 16px);
+    background-color: var(--sm-text-field-container-bg);
+    border-radius: var(--sm-text-field-corner, 4px);
+    transition: background-color var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+  }
+
+  .sm-text-field__face:has(> .sm-text-field__icon--leading) {
+    padding-inline-start: var(--sm-text-field-leading-start-padding, 12px);
+  }
+
+  /* Filled container & bottom active indicator */
+  .sm-text-field--filled {
+    --sm-text-field-container-bg: var(--md-sys-color-surface-container-highest);
+  }
+
+  .sm-text-field--filled .sm-text-field__face {
+    border-start-start-radius: var(--sm-text-field-corner, 4px);
+    border-start-end-radius: var(--sm-text-field-corner, 4px);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .sm-text-field--filled .sm-text-field__face::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--sm-text-field-indicator-width);
+    background-color: var(--sm-text-field-indicator-color);
+    pointer-events: none;
+    transition:
+      background-color var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing),
+      block-size var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+  }
+
+  /* Outlined border & notch */
+  .sm-text-field__outline {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    pointer-events: none;
+    border-radius: var(--sm-text-field-corner, 4px);
+    box-shadow: inset 0 0 0 var(--sm-text-field-indicator-width) var(--sm-text-field-border-color);
+    transition: box-shadow var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+  }
+
+  .sm-text-field__notch {
+    visibility: hidden;
+    max-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    padding-inline: 0;
+    margin-inline-start: 12px;
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+    font-weight: var(--md-sys-typescale-body-small-weight);
+  }
+
+  /* Input / Textarea */
+  .sm-text-field__input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    inline-size: 100%;
+    padding-block: 16px;
+    padding-inline: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sm-text-field-value-color);
+    caret-color: var(--sm-text-field-caret-color);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+    letter-spacing: var(--md-sys-typescale-body-large-tracking);
+    font-weight: var(--md-sys-typescale-body-large-weight);
+    outline: none;
+  }
+
+  .sm-text-field--filled:not(.sm-text-field--label-above) .sm-text-field__input {
+    padding-block-start: 24px;
+    padding-block-end: 8px;
+  }
+
+  textarea.sm-text-field__input {
+    resize: vertical;
+  }
+
+  .sm-text-field--grow textarea.sm-text-field__input {
+    field-sizing: content;
+  }
+
+  .sm-text-field__input::placeholder {
+    color: var(--sm-text-field-adornment-color);
+    opacity: 0;
+    transition: opacity var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+  }
+
+  .sm-text-field__input:focus::placeholder,
+  .sm-text-field--label-above .sm-text-field__input::placeholder {
+    opacity: 1;
+  }
+
+  /* Floating label */
+  .sm-text-field__label {
+    position: absolute;
+    inset-inline-start: var(--sm-text-field-padding-inline, 16px);
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    max-inline-size: calc(100% - 2 * var(--sm-text-field-padding-inline, 16px));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    color: var(--sm-text-field-label-color);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+    letter-spacing: var(--md-sys-typescale-body-large-tracking);
+    font-weight: var(--md-sys-typescale-body-large-weight);
+    transition:
+      transform var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing),
+      inset-block-start var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing),
+      font-size var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing),
+      color var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+  }
+
+  .sm-text-field__face:has(> .sm-text-field__icon--leading) .sm-text-field__label {
+    inset-inline-start: 52px;
+    max-inline-size: calc(100% - 68px);
+  }
+
+  .sm-text-field__face:has(> textarea.sm-text-field__input) .sm-text-field__label {
+    inset-block-start: 16px;
+    transform: none;
+  }
+
+  /* Floating state: focused, non-empty (:not(:placeholder-shown)), or autofilled */
+  .sm-text-field:not(.sm-text-field--label-above) .sm-text-field__input:focus ~ .sm-text-field__label,
+  .sm-text-field:not(.sm-text-field--label-above) .sm-text-field__input:not(:placeholder-shown) ~ .sm-text-field__label,
+  .sm-text-field:not(.sm-text-field--label-above) .sm-text-field__input:-webkit-autofill ~ .sm-text-field__label {
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+    font-weight: var(--md-sys-typescale-body-small-weight);
+  }
+
+  .sm-text-field--outlined:not(.sm-text-field--label-above) .sm-text-field__input:focus ~ .sm-text-field__label,
+  .sm-text-field--outlined:not(.sm-text-field--label-above) .sm-text-field__input:not(:placeholder-shown) ~ .sm-text-field__label,
+  .sm-text-field--outlined:not(.sm-text-field--label-above) .sm-text-field__input:-webkit-autofill ~ .sm-text-field__label {
+    inset-block-start: 0;
+    inset-inline-start: 12px;
+    transform: translateY(-50%);
+    padding-inline: 4px;
+    background-color: var(--md-sys-color-surface);
+  }
+
+  .sm-text-field--outlined:not(.sm-text-field--label-above) .sm-text-field__input:focus ~ .sm-text-field__outline .sm-text-field__notch,
+  .sm-text-field--outlined:not(.sm-text-field--label-above) .sm-text-field__input:not(:placeholder-shown) ~ .sm-text-field__outline .sm-text-field__notch {
+    max-inline-size: calc(100% - 24px);
+    padding-inline: 4px;
+  }
+
+  .sm-text-field--filled:not(.sm-text-field--label-above) .sm-text-field__input:focus ~ .sm-text-field__label,
+  .sm-text-field--filled:not(.sm-text-field--label-above) .sm-text-field__input:not(:placeholder-shown) ~ .sm-text-field__label,
+  .sm-text-field--filled:not(.sm-text-field--label-above) .sm-text-field__input:-webkit-autofill ~ .sm-text-field__label {
+    inset-block-start: 8px;
+    transform: none;
+  }
+
+  /* Label above layout */
+  .sm-text-field--label-above .sm-text-field__face {
+    margin-block-start: 24px;
+  }
+
+  .sm-text-field--label-above .sm-text-field__label {
+    inset-block-start: -22px;
+    inset-inline-start: 0;
+    transform: none;
+    max-inline-size: 100%;
+    white-space: normal;
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+    font-weight: var(--md-sys-typescale-body-small-weight);
+  }
+
+  /* Icons & affixes */
+  .sm-text-field__icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--sm-text-field-icon-size, 24px);
+    block-size: var(--sm-text-field-icon-size, 24px);
+    color: var(--sm-text-field-adornment-color);
+  }
+
+  .sm-text-field__icon svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .sm-text-field__prefix,
+  .sm-text-field__suffix {
+    flex: none;
+    color: var(--sm-text-field-adornment-color);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+    letter-spacing: var(--md-sys-typescale-body-large-tracking);
+    font-weight: var(--md-sys-typescale-body-large-weight);
+  }
+
+  /* Below row (supporting text / error & counter) */
+  .sm-text-field__below {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sm-text-field-counter-gap, 16px);
+    padding-block-start: var(--sm-text-field-support-gap, 4px);
+    padding-inline: var(--sm-text-field-padding-inline, 16px);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+    font-weight: var(--md-sys-typescale-body-small-weight);
+  }
+
+  .sm-text-field__support {
+    margin: 0;
+    color: var(--sm-text-field-support-color);
+    overflow-wrap: anywhere;
+  }
+
+  .sm-text-field__count {
+    flex: none;
+    margin: 0;
+    margin-inline-start: auto;
+    color: var(--sm-text-field-count-color);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sm-text-field__count--error {
+    --sm-text-field-count-color: var(--md-sys-color-error);
+  }
+
+  /* Hover */
+  @media (hover: hover) {
+    .sm-text-field--outlined:not(.sm-text-field--disabled):not(.sm-text-field--error) .sm-text-field__face:hover {
+      --sm-text-field-border-color: var(--md-sys-color-on-surface);
+      --sm-text-field-label-color: var(--md-sys-color-on-surface);
+    }
+
+    .sm-text-field--filled:not(.sm-text-field--disabled) .sm-text-field__face:hover {
+      --sm-text-field-container-bg: color-mix(
+        in srgb,
+        var(--md-sys-color-on-surface) 8%,
+        var(--md-sys-color-surface-container-highest)
+      );
+      --sm-text-field-indicator-color: var(--md-sys-color-on-surface);
+    }
+
+    .sm-text-field--error:not(.sm-text-field--disabled):not(:focus-within) .sm-text-field__face:hover {
+      --sm-text-field-border-color: var(--md-sys-color-on-error-container);
+      --sm-text-field-indicator-color: var(--md-sys-color-on-error-container);
+      --sm-text-field-label-color: var(--md-sys-color-on-error-container);
+    }
+  }
+
+  /* Focus (border grows inward to 3px; no extra ring) */
+  .sm-text-field:not(.sm-text-field--disabled):focus-within {
+    --sm-text-field-border-color: var(--md-sys-color-primary);
+    --sm-text-field-indicator-color: var(--md-sys-color-primary);
+    --sm-text-field-indicator-width: var(--sm-text-field-focus-border-width, 3px);
+    --sm-text-field-label-color: var(--md-sys-color-primary);
+  }
+
+  /* Error state */
+  .sm-text-field--error:not(.sm-text-field--disabled) {
+    --sm-text-field-border-color: var(--md-sys-color-error);
+    --sm-text-field-indicator-color: var(--md-sys-color-error);
+    --sm-text-field-label-color: var(--md-sys-color-error);
+    --sm-text-field-caret-color: var(--md-sys-color-error);
+    --sm-text-field-support-color: var(--md-sys-color-error);
+  }
+
+  .sm-text-field--error:not(.sm-text-field--disabled):focus-within {
+    --sm-text-field-border-color: var(--md-sys-color-error);
+    --sm-text-field-indicator-color: var(--md-sys-color-error);
+    --sm-text-field-label-color: var(--md-sys-color-error);
+  }
+
+  /* Disabled state */
+  .sm-text-field--disabled {
+    --sm-text-field-border-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-container-percent, 12%),
+      transparent
+    );
+    --sm-text-field-indicator-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-content-percent, 38%),
+      transparent
+    );
+    --sm-text-field-label-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-content-percent, 38%),
+      transparent
+    );
+    --sm-text-field-value-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-content-percent, 38%),
+      transparent
+    );
+    --sm-text-field-support-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-content-percent, 38%),
+      transparent
+    );
+    --sm-text-field-count-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-content-percent, 38%),
+      transparent
+    );
+    --sm-text-field-adornment-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-content-percent, 38%),
+      transparent
+    );
+  }
+
+  .sm-text-field--filled.sm-text-field--disabled {
+    --sm-text-field-container-bg: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--sm-text-field-filled-disabled-container-percent, 4%),
+      transparent
+    );
+  }
+
+  /* Forced colors */
+  @media (forced-colors: active) {
+    .sm-text-field__face {
+      background-color: Field;
+      color: FieldText;
+      border: 1px solid FieldText;
+    }
+
+    .sm-text-field__outline {
+      box-shadow: none;
+    }
+
+    .sm-text-field:not(.sm-text-field--disabled):focus-within .sm-text-field__face {
+      border: 3px solid CanvasText;
+    }
+
+    .sm-text-field__input,
+    .sm-text-field__label,
+    .sm-text-field__icon,
+    .sm-text-field__prefix,
+    .sm-text-field__suffix {
+      color: FieldText;
+    }
+
+    .sm-text-field--label-above .sm-text-field__label,
+    .sm-text-field__support,
+    .sm-text-field__count {
+      color: CanvasText;
+    }
+
+    .sm-text-field--disabled .sm-text-field__face {
+      border-color: GrayText;
+    }
+
+    .sm-text-field--disabled .sm-text-field__input,
+    .sm-text-field--disabled .sm-text-field__label,
+    .sm-text-field--disabled .sm-text-field__support,
+    .sm-text-field--disabled .sm-text-field__count,
+    .sm-text-field--disabled .sm-text-field__icon,
+    .sm-text-field--disabled .sm-text-field__prefix,
+    .sm-text-field--disabled .sm-text-field__suffix {
+      color: GrayText;
+    }
+  }
+}

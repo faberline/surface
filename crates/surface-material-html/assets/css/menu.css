@@ -1,0 +1,163 @@
+/* Material 3 Menu */
+@layer surface-material {
+  .sm-menu {
+    --sm-menu-bg: var(--md-sys-color-surface-container);
+    --sm-menu-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    --sm-menu-shadow: var(--md-sys-elevation-level2);
+    --sm-menu-min-width: 112px;
+    --sm-menu-max-width: 280px;
+
+    position: relative;
+    display: inline-block;
+  }
+
+  .sm-menu__trigger {
+    display: inline-flex;
+  }
+
+  .sm-menu__list {
+    position: absolute;
+    inset-block-start: calc(100% + 4px);
+    inset-inline-start: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-inline-size: var(--sm-menu-min-width);
+    max-inline-size: var(--sm-menu-max-width);
+    padding-block: 8px;
+    border-radius: var(--sm-menu-radius);
+    background-color: var(--sm-menu-bg);
+    box-shadow: var(--sm-menu-shadow);
+  }
+
+  .sm-menu__list[hidden] {
+    display: none;
+  }
+
+  .sm-menu--bottom-end .sm-menu__list {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+
+  .sm-menu--top-start .sm-menu__list {
+    inset-block-start: auto;
+    inset-block-end: calc(100% + 4px);
+  }
+
+  .sm-menu--top-end .sm-menu__list {
+    inset-block-start: auto;
+    inset-block-end: calc(100% + 4px);
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+
+  .sm-menu__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--md-sys-state-min-touch-target, 48px);
+    padding-block: 8px;
+    padding-inline: 12px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .sm-menu__item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--md-sys-color-on-surface);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+  }
+
+  @media (hover: hover) {
+    .sm-menu__item:not(:disabled):not([aria-disabled="true"]):hover::before {
+      opacity: var(--md-sys-state-hover-opacity, 0.08);
+    }
+  }
+
+  .sm-menu__item:focus-visible {
+    outline: var(--md-sys-state-focus-ring-width, 3px) solid var(--md-sys-color-secondary);
+    outline-offset: -3px;
+  }
+
+  .sm-menu__item:focus-visible::before {
+    opacity: var(--md-sys-state-focus-opacity, 0.1);
+  }
+
+  .sm-menu__item:not(:disabled):not([aria-disabled="true"]):active::before {
+    opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  .sm-menu__item:disabled,
+  .sm-menu__item[aria-disabled="true"] {
+    color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-content-percent, 38%),
+      transparent
+    );
+    cursor: default;
+  }
+
+  .sm-menu__item-icon {
+    flex: none;
+    inline-size: 24px;
+    block-size: 24px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .sm-menu__item:disabled .sm-menu__item-icon,
+  .sm-menu__item[aria-disabled="true"] .sm-menu__item-icon {
+    color: inherit;
+  }
+
+  .sm-menu__item-label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sm-menu__item-trailing-text {
+    flex: none;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-label-medium-size);
+  }
+
+  .sm-menu__divider {
+    inline-size: 100%;
+    block-size: 1px;
+    margin-block: 8px;
+    margin-inline: 0;
+    border: 0;
+    background-color: var(--md-sys-color-outline-variant);
+  }
+
+  @media (forced-colors: active) {
+    .sm-menu__list {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+
+    .sm-menu__item:disabled,
+    .sm-menu__item[aria-disabled="true"] {
+      color: GrayText;
+    }
+  }
+}

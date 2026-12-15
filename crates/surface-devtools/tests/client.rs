@@ -875,4 +875,384 @@ fn tool_names_are_snake_case() {
     assert_eq!(tool_name("DOM.snapshot"), "dom_snapshot");
     assert_eq!(tool_name("Action.setValue"), "action_set_value");
     assert_eq!(tool_name("Page.screenshot"), "page_screenshot");
+    assert_eq!(tool_name("Trace.start"), "trace_start");
+    assert_eq!(tool_name("Trace.read"), "trace_read");
+    assert_eq!(tool_name("Trace.stop"), "trace_stop");
+}
+
+#[test]
+fn parses_trace_cli_commands() {
+    assert_eq!(
+        call_of(&["trace", "start"]),
+        ("Trace.start".into(), json!({}))
+    );
+    assert_eq!(
+        call_of(&["trace", "start", "--capacity", "256"]),
+        ("Trace.start".into(), json!({"capacity": 256}))
+    );
+    assert_eq!(
+        call_of(&["trace", "read"]),
+        ("Trace.read".into(), json!({}))
+    );
+    assert_eq!(
+        call_of(&["trace", "read", "--after-seq", "42", "--limit", "50"]),
+        ("Trace.read".into(), json!({"after_seq": 42, "limit": 50}))
+    );
+    assert_eq!(
+        call_of(&["trace", "stop"]),
+        ("Trace.stop".into(), json!({}))
+    );
+
+    for bad in [
+        &["trace"][..],
+        &["trace", "nope"][..],
+        &["trace", "start", "--capacity", "0"][..],
+        &["trace", "start", "--capacity", "65537"][..],
+        &["trace", "read", "--limit", "0"][..],
+        &["trace", "read", "--limit", "10001"][..],
+        &["trace", "read", "--after-seq", "abc"][..],
+        &["trace", "stop", "--limit", "10"][..],
+    ] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}
+
+#[test]
+fn mcp_describes_trace_tools_with_typed_schemas() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "Trace"],
+            "methods": ["Devtools.capabilities", "Trace.start", "Trace.read", "Trace.stop"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    let start = tools.iter().find(|t| t["name"] == "trace_start").unwrap();
+    assert!(start["inputSchema"]["properties"]["capacity"].is_object());
+    let read = tools.iter().find(|t| t["name"] == "trace_read").unwrap();
+    assert!(read["inputSchema"]["properties"]["after_seq"].is_object());
+    assert!(read["inputSchema"]["properties"]["limit"].is_object());
+    let stop = tools.iter().find(|t| t["name"] == "trace_stop").unwrap();
+    assert_eq!(stop["inputSchema"]["type"], "object");
+}
+
+#[test]
+fn parses_o11_part_a_cli_commands() {
+    assert_eq!(
+        call_of(&["paint", "display-list"]),
+        ("Paint.displayList".into(), json!({}))
+    );
+    assert_eq!(
+        call_of(&["paint", "display-list", "--owner", "open"]),
+        ("Paint.displayList".into(), json!({"owner": "open"}))
+    );
+    assert_eq!(
+        call_of(&["dom", "bindings"]),
+        ("DOM.bindings".into(), json!({}))
+    );
+    assert_eq!(
+        call_of(&["dom", "scopes"]),
+        ("DOM.scopes".into(), json!({}))
+    );
+    for bad in [
+        &["paint"][..],
+        &["paint", "nope"][..],
+        &["dom", "bindings", "--owner", "open"][..],
+    ] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}
+
+#[test]
+fn mcp_describes_o11_part_a_tools_with_typed_schemas() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "DOM", "Paint"],
+            "methods": ["Devtools.capabilities", "DOM.bindings", "DOM.scopes", "Paint.displayList"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    let paint = tools
+        .iter()
+        .find(|t| t["name"] == "paint_display_list")
+        .unwrap();
+    assert!(paint["inputSchema"]["properties"]["owner"].is_object());
+    let bindings = tools.iter().find(|t| t["name"] == "dom_bindings").unwrap();
+    assert_eq!(bindings["inputSchema"]["type"], "object");
+    let scopes = tools.iter().find(|t| t["name"] == "dom_scopes").unwrap();
+    assert_eq!(scopes["inputSchema"]["type"], "object");
+}
+
+#[test]
+fn parses_o11_part_b_cli_commands() {
+    assert_eq!(
+        call_of(&["layout", "text-lines"]),
+        ("Layout.textLines".into(), json!({}))
+    );
+    assert_eq!(
+        call_of(&["layout", "text-lines", "--id", "para"]),
+        ("Layout.textLines".into(), json!({"id": "para"}))
+    );
+    for bad in [&["layout"][..], &["layout", "nope"][..]] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}
+
+#[test]
+fn mcp_describes_o11_part_b_tools_with_typed_schemas() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "Layout"],
+            "methods": ["Devtools.capabilities", "Layout.textLines"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    let text_lines = tools
+        .iter()
+        .find(|t| t["name"] == "layout_text_lines")
+        .unwrap();
+    assert!(text_lines["inputSchema"]["properties"]["id"].is_object());
+}
+
+#[test]
+fn parses_o11_part_c_cli_commands() {
+    assert_eq!(
+        call_of(&["dom", "style", "box"]),
+        ("DOM.style".into(), json!({"id": "box"}))
+    );
+    assert!(parse_args(&strings(&["dom", "style"])).is_err());
+}
+
+#[test]
+fn mcp_describes_o11_part_c_tools_with_typed_schemas() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "DOM"],
+            "methods": ["Devtools.capabilities", "DOM.style"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    let style = tools.iter().find(|t| t["name"] == "dom_style").unwrap();
+    assert!(style["inputSchema"]["properties"]["id"].is_object());
+    assert_eq!(style["inputSchema"]["required"], json!(["id"]));
+}
+
+#[test]
+fn parses_o12_input_cli_commands() {
+    assert_eq!(
+        call_of(&["input", "click", "10", "20"]),
+        (
+            "Input.dispatch".into(),
+            json!({
+                "events": [
+                    {"type": "pointer_down", "x": 10.0, "y": 20.0},
+                    {"type": "pointer_up", "x": 10.0, "y": 20.0}
+                ]
+            })
+        )
+    );
+    assert_eq!(
+        call_of(&["input", "scroll", "10", "20", "0", "40"]),
+        (
+            "Input.dispatch".into(),
+            json!({
+                "events": [{"type": "scroll", "x": 10.0, "y": 20.0, "delta_x": 0.0, "delta_y": 40.0}]
+            })
+        )
+    );
+    assert_eq!(
+        call_of(&["input", "text", "hello"]),
+        (
+            "Input.dispatch".into(),
+            json!({"events": [{"type": "text", "text": "hello"}]})
+        )
+    );
+    assert_eq!(
+        call_of(&["input", "ime", "commit", "你"]),
+        (
+            "Input.dispatch".into(),
+            json!({"events": [{"type": "ime", "event": {"type": "commit", "text": "你"}}]})
+        )
+    );
+    let (method, params) = call_of(&[
+        "input", "drag", "--from", "0,10", "--to", "100,10", "--steps", "2",
+    ]);
+    assert_eq!(method, "Input.dispatch");
+    let events = params["events"].as_array().unwrap();
+    assert_eq!(events.len(), 4);
+    assert_eq!(events[0]["type"], "pointer_down");
+    assert_eq!(events[1]["type"], "pointer_move");
+    assert_eq!(events[2]["type"], "pointer_move");
+    assert_eq!(events[3]["type"], "pointer_up");
+
+    for bad in [
+        &["input"][..],
+        &["input", "nope"][..],
+        &["input", "click", "x", "1"][..],
+        &["input", "drag", "--from", "0,0"][..],
+    ] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}
+
+#[test]
+fn mcp_describes_o12_input_tool_with_typed_schema() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "Input"],
+            "methods": ["Devtools.capabilities", "Input.dispatch"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    let input = tools
+        .iter()
+        .find(|t| t["name"] == "input_dispatch")
+        .unwrap();
+    assert!(input["inputSchema"]["properties"]["events"].is_object());
+}
+
+#[test]
+fn parses_o13_wait_cli_commands() {
+    assert_eq!(call_of(&["wait", "idle"]), ("Wait.idle".into(), json!({})));
+    assert_eq!(
+        call_of(&["wait", "idle", "--timeout-ms", "2000"]),
+        ("Wait.idle".into(), json!({"timeout_ms": 2000}))
+    );
+    assert_eq!(
+        call_of(&["wait", "node", "ok", "enabled", "--timeout-ms", "8000"]),
+        (
+            "Wait.node".into(),
+            json!({"id": "ok", "state": "enabled", "timeout_ms": 8000})
+        )
+    );
+    assert_eq!(
+        call_of(&["wait", "text", "--id", "badge", "--contains", "Ready"]),
+        (
+            "Wait.text".into(),
+            json!({"id": "badge", "contains": "Ready"})
+        )
+    );
+    for bad in [
+        &["wait"][..],
+        &["wait", "nope"][..],
+        &["wait", "idle", "--timeout-ms", "0"][..],
+        &["wait", "idle", "--timeout-ms", "30001"][..],
+        &["wait", "text"][..],
+    ] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}
+
+#[test]
+fn mcp_describes_o13_wait_tools_with_typed_schemas() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "Wait"],
+            "methods": ["Devtools.capabilities", "Wait.idle", "Wait.node", "Wait.text"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    for name in ["wait_idle", "wait_node", "wait_text"] {
+        let tool = tools.iter().find(|t| t["name"] == name).unwrap();
+        assert!(tool["inputSchema"]["properties"]["timeout_ms"].is_object());
+    }
+}
+
+#[test]
+fn parses_o17_trace_follow_cli_command() {
+    let parsed = parse_args(&strings(&[
+        "trace",
+        "follow",
+        "--after-seq",
+        "10",
+        "--kind",
+        "Input",
+        "--kind",
+        "Log",
+        "--count",
+        "5",
+        "--timeout-ms",
+        "2000",
+    ]))
+    .unwrap();
+    assert_eq!(
+        parsed.command,
+        Command::Follow {
+            after_seq: Some(10),
+            kinds: vec!["Input".into(), "Log".into()],
+            count: Some(5),
+            timeout_ms: Some(2000),
+        }
+    );
+    for bad in [
+        &["trace", "follow", "--count", "0"][..],
+        &["trace", "follow", "--timeout-ms", "0"][..],
+    ] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
 }

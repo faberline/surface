@@ -1,0 +1,26 @@
+[package]
+name = "surface-driver"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "In-process semantic headless driver for Surface applications (O14)"
+
+[features]
+default = []
+gpu = ["dep:surface-wgpu", "dep:wgpu", "dep:pollster", "dep:png"]
+
+[dependencies]
+surface = { workspace = true, features = ["testing"] }
+surface-app = { workspace = true, features = ["devtools"] }
+surface-devtools-protocol = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+surface-wgpu = { workspace = true, features = ["bundled-fonts"], optional = true }
+wgpu = { workspace = true, optional = true }
+pollster = { workspace = true, optional = true }
+png = { version = "0.18", optional = true }
+
+[lints]
+workspace = true

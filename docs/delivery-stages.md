@@ -9,9 +9,16 @@ source. Publish a GitHub source release from the merge commit after
 both hosted CI jobs pass on it. Keep the full framework milestone
 separate from the component release series.
 
-## Current checkpoint: surface@0.1.0
+## Current checkpoint: surface@0.1.0 (historical) and main (`0.1.136`)
 
 [Milestone](https://github.com/faberline/surface/milestone/1) · [Landing issue #5](https://github.com/faberline/surface/issues/5)
+
+`v0.1.0` was the first working checkpoint. Subsequent `main` releases (currently
+workspace version `0.1.136`) added full Material 3 foundations and component
+coverage, the Weave/Surface split
+([decision 0004](decisions/0004-weave-and-surface.md)),
+`surface-material-tokens`, and `surface-material-html` (Light-DOM Web
+Components). No crate is published on crates.io yet.
 
 This stage lands UI = f(state), the shared native/WASM renderer, the current
 partial Material controls, controlled Unicode editing, current DOM export,

@@ -2510,9 +2510,11 @@ mod web {
     #[wasm_bindgen(start)]
     pub fn start() -> Result<(), JsValue> {
         console_error_panic_hook::set_once();
-        let runtime = Rc::new(RefCell::new(
-            Runtime::new(Gallery::default()).map_err(|e| JsValue::from_str(&e.to_string()))?,
-        ));
+        let mut runtime =
+            Runtime::new(Gallery::default()).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        // Material Gallery opts out until Material scrollbar theme roles and per-widget suppression land (#122).
+        runtime.set_scrollbar_visibility(surface_app::ScrollbarVisibility::Never);
+        let runtime = Rc::new(RefCell::new(runtime));
         APP.with(|a| *a.borrow_mut() = Some(runtime.clone()));
         surface_platform::run_runtime(runtime, Default::default())
             .map_err(|e| JsValue::from_str(&e.to_string()))

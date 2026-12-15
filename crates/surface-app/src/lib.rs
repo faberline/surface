@@ -12,6 +12,10 @@ mod controls;
 mod cursor;
 #[cfg(feature = "devtools")]
 mod devtools;
+#[cfg(feature = "devtools")]
+pub mod devtools_input;
+#[cfg(feature = "devtools")]
+pub mod devtools_wait;
 mod display_contrast;
 mod drag_motion;
 mod editing;
@@ -24,6 +28,7 @@ mod gesture_input;
 mod grid_navigation;
 mod key_stroke;
 mod keys;
+mod layout_report;
 mod motion;
 mod nested_touch;
 mod nested_touch_route;
@@ -32,13 +37,18 @@ mod paint_export;
 mod placeholder_motion;
 mod pointer_input;
 mod press_ripple;
+#[cfg(feature = "devtools")]
+pub mod replay;
 mod scroll_control;
+mod scrollbar;
 mod slider;
 mod slider_pair;
 mod snapshot;
+mod split_pane;
 mod touch_scroll;
 #[cfg(feature = "devtools")]
 pub mod trace;
+mod virtual_list;
 mod window_focus;
 pub use accessibility::{
     AccessibilityActivationResult, AccessibilityActivationTarget, AccessibilityAdjustment,
@@ -69,6 +79,7 @@ pub use frame_input::{
 pub use gesture_input::{GesturePhase, MagnifyInput, ScrollInput};
 pub use key_stroke::{KeyOutcome, KeyStroke};
 pub use keys::{Key, KeyPress, Modifiers, Shortcut, TextAction};
+pub use layout_report::{LayoutReport, NodeGeometry};
 pub use motion::{SpatialMotion, ToggleMotion, ToggleSpring};
 pub use nested_touch::{
     NestedTouchBounds, NestedTouchMotion, NestedTouchOrder, NestedTouchPosition, NestedTouchResult,
@@ -81,8 +92,10 @@ pub use scroll_control::{
     HorizontalScroll, HorizontalScrollResponse, KeyboardScrollSession, ScrollMetrics, ScrollPage,
     ScrollTarget, VerticalScroll, VerticalScrollResponse,
 };
+pub use scrollbar::ScrollbarVisibility;
 pub use slider::{SliderInputOptions, SliderScale};
 pub use snapshot::{DomExport, EditingSnapshot, InteractionSnapshot};
+pub use split_pane::{SplitAxis, SplitPane, SplitPaneState};
 use std::{
     cell::{Cell, RefCell},
     collections::{BTreeMap, BTreeSet, VecDeque},
@@ -92,6 +105,9 @@ use std::{
 use surface::{
     Color, ComputedDom, DisplayList, DomError, ExtendedDisplayList, FillContour, LayoutEngine,
     LayoutError, MicroDom, Node, NodeId, PaintTransform, Rect, Role, TextAlignment, TextMeasurer,
+};
+pub use virtual_list::{
+    VirtualList, VirtualListEvent, VirtualListOptions, VirtualListState, VirtualWindow,
 };
 
 type ContourPainter = Box<dyn Fn() -> FillContour>;
@@ -216,6 +232,7 @@ struct Rare<M> {
     drag_bindings: captured_drag::Bindings<M>,
     keyboard_scroll: KeyboardScroll,
     press_lease: Option<AccessibilityPress<M>>,
+    caret_at_end_on_value_change: bool,
 }
 impl<M> Default for Rare<M> {
     fn default() -> Self {
@@ -234,6 +251,7 @@ impl<M> Default for Rare<M> {
             drag_bindings: captured_drag::Bindings::default(),
             keyboard_scroll: KeyboardScroll::default(),
             press_lease: None,
+            caret_at_end_on_value_change: false,
         }
     }
 }
@@ -823,6 +841,17 @@ impl<M> View<M> {
     }
     pub fn text_options(mut self, options: TextOptions) -> Self {
         self.text_options = options;
+        self
+    }
+
+    /// Place a collapsed caret at the end when the application sets a new
+    /// value on this text input.
+    ///
+    /// User edits keep their normal caret position because the editor already
+    /// holds the resulting value. Without this option, syncing a new value
+    /// keeps the previous caret offset clamped to the new text.
+    pub fn caret_at_end_on_value_change(mut self) -> Self {
+        self.rare_mut().caret_at_end_on_value_change = true;
         self
     }
 
@@ -1706,6 +1735,23 @@ pub trait Application: 'static {
     fn cell_grid_fit_changed(&mut self, _id: &str, _fit: surface::CellGridFit) -> bool {
         false
     }
+    /// Observe post-layout node bounds, scroll container geometry, and editor
+    /// caret rectangles after layout, scroll control, and text editing geometry
+    /// settle.
+    ///
+    /// Return `true` when the application's view must be rebuilt; the runtime
+    /// schedules the rebuild before the next frame and requests that frame,
+    /// matching [`Self::cell_grid_fit_changed`]. The default does nothing and
+    /// requests no extra frames.
+    fn layout_changed(&mut self, _layout: LayoutReport<'_>) -> bool {
+        false
+    }
+    /// Report a keyboard focus transition from `previous` to `current`.
+    ///
+    /// Called whenever [`Runtime::focused`] changes, including when a primary
+    /// pointer press on a button moves focus before its `on_press` activation
+    /// runs on release. The default does nothing.
+    fn focus_changed(&mut self, _previous: Option<&str>, _current: Option<&str>) {}
     /// Report the stable ID that has keyboard focus, immediately before each
     /// [`Self::viewport_changed`] call. An adaptive layout can use it to keep
     /// the pane that owns focus when it collapses to fewer panes. The
@@ -1903,6 +1949,7 @@ struct Binding<M> {
     disabled_menu_tab_stop: Option<bool>,
     input: Option<Rc<dyn Fn(String) -> M>>,
     text_options: TextOptions,
+    caret_at_end_on_value_change: bool,
     single_line_vertical_placement: SingleLineVerticalPlacement,
     single_line_text_alignment: TextAlignment,
     single_line_text_horizontal_inset: f32,
@@ -2028,6 +2075,8 @@ pub struct Runtime<A: Application> {
     keyboard_focus_visible: bool,
     /// The focus of an inactive window. See `window_deactivated`.
     window_focus: Option<window_focus::WindowFocus>,
+    previous_focus: Option<String>,
+    focus_before_pointer_press: Option<String>,
     slider_space_owner: Option<String>,
     pending_roving_focus: Option<controls::PendingRovingFocus>,
     /// The focus request that waits for a text composition to end.
@@ -2035,6 +2084,7 @@ pub struct Runtime<A: Application> {
     /// How many focus requests of the app moved focus or found it in place.
     focus_requests_accepted: u64,
     pressed: Option<String>,
+    keyboard_press: Option<press_ripple::KeyboardPress>,
     hovered: Option<String>,
     pointer_position: Option<(f32, f32)>,
     press_observation: frame_input::PressObservation,
@@ -2044,6 +2094,7 @@ pub struct Runtime<A: Application> {
     touch_cancelled: bool,
     scroll: BTreeMap<String, (f32, f32)>,
     scroll_state: scroll_control::State,
+    scrollbars: scrollbar::State,
     has_scroll_input_handler: bool,
     magnify_burst: Option<gesture_input::MagnifyBurst>,
     editors: BTreeMap<String, TextEditor>,
@@ -2080,9 +2131,13 @@ pub struct Runtime<A: Application> {
     #[cfg(feature = "devtools")]
     trace: Option<trace::Recorder>,
     #[cfg(feature = "devtools")]
+    trace_clock: Option<trace::TraceClockFactory>,
+    #[cfg(feature = "devtools")]
     host_methods: &'static [&'static str],
     #[cfg(feature = "devtools")]
     paint_frame: Option<paint_export::PaintFrame>,
+    #[cfg(feature = "devtools")]
+    replay: Option<replay::ReplayRecorder>,
 }
 impl<A: Application> Runtime<A> {
     pub fn new(app: A) -> Result<Self, AppError> {
@@ -2097,11 +2152,14 @@ impl<A: Application> Runtime<A> {
             focused: None,
             keyboard_focus_visible: true,
             window_focus: None,
+            previous_focus: None,
+            focus_before_pointer_press: None,
             slider_space_owner: None,
             pending_roving_focus: None,
             deferred_focus: None,
             focus_requests_accepted: 0,
             pressed: None,
+            keyboard_press: None,
             hovered: None,
             pointer_position: None,
             press_observation: frame_input::PressObservation::default(),
@@ -2111,6 +2169,7 @@ impl<A: Application> Runtime<A> {
             touch_cancelled: false,
             scroll: BTreeMap::new(),
             scroll_state: scroll_control::State::default(),
+            scrollbars: scrollbar::State::default(),
             has_scroll_input_handler: false,
             magnify_burst: None,
             editors: BTreeMap::new(),
@@ -2145,9 +2204,13 @@ impl<A: Application> Runtime<A> {
             #[cfg(feature = "devtools")]
             trace: None,
             #[cfg(feature = "devtools")]
+            trace_clock: None,
+            #[cfg(feature = "devtools")]
             host_methods: &[],
             #[cfg(feature = "devtools")]
             paint_frame: None,
+            #[cfg(feature = "devtools")]
+            replay: None,
         };
         runtime.app.attach_queue(runtime.queue.clone());
         runtime.rebuild()?;
@@ -2169,6 +2232,28 @@ impl<A: Application> Runtime<A> {
     }
     pub fn focused(&self) -> Option<&str> {
         self.focused.as_deref()
+    }
+
+    /// The stable ID that held keyboard focus immediately before the most
+    /// recent focus change, if any.
+    pub fn previous_focus(&self) -> Option<&str> {
+        self.previous_focus.as_deref()
+    }
+
+    /// The stable ID that held keyboard focus immediately before the active or
+    /// most recent primary pointer press moved focus away from it, if any.
+    pub fn focus_before_pointer_press(&self) -> Option<&str> {
+        self.focus_before_pointer_press.as_deref()
+    }
+
+    pub(crate) fn set_focus(&mut self, next: Option<String>) {
+        if self.focused != next {
+            let previous = std::mem::replace(&mut self.focused, next);
+            self.cancel_keyboard_ripple_on_focus_change();
+            self.previous_focus = previous;
+            self.app
+                .focus_changed(self.previous_focus.as_deref(), self.focused.as_deref());
+        }
     }
 
     /// Record a logical viewport change. This runs before frame layout.
@@ -2268,6 +2353,7 @@ impl<A: Application> Runtime<A> {
         let changed = self.cancel_press_ripple()
             || touch_changed
             || self.pressed.is_some()
+            || self.keyboard_press.is_some()
             || self.hovered.is_some()
             || self.range_drag.is_some()
             || self.text_drag.is_some()
@@ -2394,12 +2480,20 @@ impl<A: Application> Runtime<A> {
     /// Apply a message outside input dispatch, then run queued messages and
     /// rebuild once. Used for timers, async results and tests.
     pub fn apply(&mut self, message: A::Message) -> Result<(), AppError> {
+        #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.mark_incomplete();
+        }
         self.queue.post(message);
         self.flush()
     }
     /// Run the app's `wake` hook, then queued messages, then rebuild once.
     /// The platform host calls this once per coalesced wake.
     pub fn wake(&mut self) -> Result<(), AppError> {
+        #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.mark_incomplete();
+        }
         self.app.wake();
         self.flush()
     }
@@ -2418,6 +2512,10 @@ impl<A: Application> Runtime<A> {
     pub fn take_close(&mut self) -> bool {
         self.queue.1.replace(false)
     }
+    #[cfg(feature = "devtools")]
+    pub fn queue_len(&self) -> usize {
+        self.queue.0.borrow().len()
+    }
     /// Run queued messages in order, including ones posted by `update`
     /// while this runs, then rebuild once.
     pub fn flush(&mut self) -> Result<(), AppError> {
@@ -2430,6 +2528,8 @@ impl<A: Application> Runtime<A> {
         loop {
             let next = self.queue.0.borrow_mut().pop_front();
             let Some(message) = next else { break };
+            #[cfg(feature = "devtools")]
+            devtools_input::record_message();
             #[cfg(feature = "devtools")]
             let start = self.trace_message(&message);
             self.app.update(message);
@@ -2613,6 +2713,7 @@ impl<A: Application> Runtime<A> {
                     disabled_menu_tab_stop,
                     input: view.input,
                     text_options: view.text_options,
+                    caret_at_end_on_value_change: rare.caret_at_end_on_value_change,
                     single_line_vertical_placement: view.single_line_vertical_placement,
                     single_line_text_alignment: view.single_line_text_alignment,
                     single_line_text_horizontal_inset: view.single_line_text_horizontal_inset,
@@ -2756,12 +2857,13 @@ impl<A: Application> Runtime<A> {
         self.reconcile_editors();
         self.computed = None;
         self.reconcile_controls(focus_after_removal, retained_roving_focus);
+        self.reconcile_scrollbars();
         if self.focused.as_ref().is_some_and(|key| {
             self.dom
                 .by_id(key)
                 .is_none_or(|id| !self.focus_eligible(id))
         }) {
-            self.focused = None;
+            self.set_focus(None);
         }
         if let Some(before) = focus_before {
             self.follow_rebuild_focus(&before);
@@ -2786,6 +2888,13 @@ impl<A: Application> Runtime<A> {
         // A held press belongs to the operation that was bound when it began.
         if !AccessibilityPress::same(pressed_lease.as_ref(), self.pressed_lease().as_ref()) {
             self.pressed = None;
+        }
+        if self
+            .keyboard_press
+            .as_ref()
+            .is_some_and(|kp| self.pressed.as_deref() != Some(kp.owner.as_str()))
+        {
+            self.keyboard_press = None;
         }
     }
 
@@ -2815,9 +2924,15 @@ impl<A: Application> Runtime<A> {
         height: f32,
         measurer: &mut impl TextMeasurer,
     ) -> Result<P, AppError> {
+        #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.record_frame(width, height);
+        }
         let result = self.render_frame(width, height, measurer);
         self.pointer_geometry_current = result.is_ok();
-        if result.is_err() {
+        if let Err(ref _err) = result {
+            #[cfg(feature = "devtools")]
+            log::error!(target: "surface_app", "render failed: {_err}");
             // Roll back a live gesture without replacing the render error.
             let _ = self.cancel_pointer();
             self.discard_wheel_burst();
@@ -2972,6 +3087,7 @@ impl<A: Application> Runtime<A> {
                 self.layout_editing(width, height, text_scale, measurer)?;
         }
         self.report_cell_grid_fits(&computed, measurer);
+        self.report_layout_geometry(&computed);
         let editor_paint = self.resolve_text_input_paint(&mut computed, measurer);
         let mut paint_groups = Vec::new();
         let viewport = computed.viewport;
@@ -3016,6 +3132,9 @@ impl<A: Application> Runtime<A> {
         let focused = self.focused.as_ref().and_then(|id| self.dom.by_id(id));
         display_dom.set_keyboard_focus_visible(self.keyboard_focus_visible);
         display_dom.set_mouse_hover_visible(self.pointer_position.is_some());
+        if matches!(self.display_contrast, DisplayContrast::Forced(_)) {
+            display_dom.clear_edge_fades();
+        }
         let interaction = surface::InteractionState {
             hovered: self.hovered.as_ref().and_then(|id| self.dom.by_id(id)),
             pressed: self.pressed.as_ref().and_then(|id| self.dom.by_id(id)),
@@ -3028,6 +3147,7 @@ impl<A: Application> Runtime<A> {
         for (id, paint) in editor_paint {
             paint.apply(&mut display_dom, id)?;
         }
+        let scrollbars = self.scrollbar_paint(&display_dom, &computed);
         let list = P::compile(
             &display_dom,
             &computed,
@@ -3036,6 +3156,7 @@ impl<A: Application> Runtime<A> {
             interaction,
             frame_paint::selection_colors(self.display_contrast),
             &paint_groups,
+            &scrollbars,
         );
         #[cfg(feature = "devtools")]
         self.trace_paint(start, list.len());
@@ -3101,6 +3222,10 @@ impl<A: Application> Runtime<A> {
     /// consumes the press. During IME composition, the field keeps its keys.
     pub fn key(&mut self, press: &KeyPress) -> Result<bool, AppError> {
         #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.record_key(press);
+        }
+        #[cfg(feature = "devtools")]
         let span = self.trace_input("Key", None, None, None);
         let scroll_focus = self.keyboard_scroll_focus();
         // A focus request that waits moves focus first. Then the handler of
@@ -3121,9 +3246,16 @@ impl<A: Application> Runtime<A> {
     /// Notify the runtime of a logical key release. A host also sends
     /// `Event::Blur` when it loses input focus and may miss a release.
     pub fn key_released(&mut self, key: &Key) {
+        let _ = self.release_key(key);
+    }
+
+    /// Notify the runtime of a logical key release and report whether it
+    /// released a held keyboard press or ripple that needs a redraw.
+    pub fn release_key(&mut self, key: &Key) -> bool {
         if *key == Key::Space {
             self.slider_space_owner = None;
         }
+        self.release_keyboard_press(key)
     }
 
     fn retain_slider_space_focus(&mut self) {
@@ -3202,17 +3334,28 @@ impl<A: Application> Runtime<A> {
             }
             return Ok(true);
         }
-        Ok(press.repeat
-            && activation_key
+        if press.repeat {
+            return Ok(activation_key
+                && !self.has_pending_composition()
+                && self.in_scope(id)
+                && self.bindings.get(&id).is_some_and(|binding| {
+                    binding.suppress_repeated_activation && binding.activate.is_some()
+                })
+                && self
+                    .dom
+                    .get(id)
+                    .is_ok_and(|node| node.is_focusable() && node.role() != Role::TextInput));
+        }
+        if activation_key
             && !self.has_pending_composition()
             && self.in_scope(id)
-            && self.bindings.get(&id).is_some_and(|binding| {
-                binding.suppress_repeated_activation && binding.activate.is_some()
-            })
-            && self
-                .dom
-                .get(id)
-                .is_ok_and(|node| node.is_focusable() && node.role() != Role::TextInput))
+            && self.focus_eligible(id)
+        {
+            if let Some(kb_key) = press_ripple::KeyboardPressKey::from_key(&press.key) {
+                self.begin_keyboard_press(id, kb_key);
+            }
+        }
+        Ok(false)
     }
 
     fn navigate_key_focus(&mut self, id: NodeId, press: &KeyPress) -> Result<bool, AppError> {
@@ -3255,7 +3398,8 @@ impl<A: Application> Runtime<A> {
             return false;
         };
         if !press.repeat && self.focused.as_deref() != Some(target) {
-            self.focused = Some(target.to_owned());
+            let target = target.to_owned();
+            self.set_focus(Some(target));
             self.computed = None;
             self.layout_focus = None;
             self.ime_area = None;
@@ -3319,6 +3463,10 @@ impl<A: Application> Runtime<A> {
     /// Semantic drivers and platform input use the same activation path.
     pub fn activate(&mut self, stable_id: &str) -> Result<bool, AppError> {
         #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.record_activate(stable_id);
+        }
+        #[cfg(feature = "devtools")]
         let span = self.trace_input("ActivateId", Some(stable_id), None, None);
         let scroll_focus = self.keyboard_scroll_focus();
         // A focus request that waits is older than this activation. Apply
@@ -3336,7 +3484,11 @@ impl<A: Application> Runtime<A> {
             .dom
             .by_id(stable_id)
             .filter(|id| self.in_scope(*id) && self.dom.get(*id).is_ok_and(|n| n.is_focusable()))
-            .ok_or_else(|| AppError::MissingControl(stable_id.to_owned()))?;
+            .ok_or_else(|| {
+                #[cfg(feature = "devtools")]
+                log::warn!(target: "surface_app", "activate: missing or out-of-scope control {stable_id}");
+                AppError::MissingControl(stable_id.to_owned())
+            })?;
         if self.protects_composition(id) {
             return Ok(false);
         }
@@ -3346,7 +3498,7 @@ impl<A: Application> Runtime<A> {
             self.slider_space_owner = None;
             self.cancel_composition();
         }
-        self.focused = Some(stable_id.to_owned());
+        self.set_focus(Some(stable_id.to_owned()));
         let (message, focus_target) = self.bindings.get(&id).map_or((None, None), |binding| {
             (
                 binding.activate.clone(),
@@ -3365,6 +3517,10 @@ impl<A: Application> Runtime<A> {
         }
     }
     pub fn dispatch(&mut self, event: Event) -> Result<bool, AppError> {
+        #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.record_event(&event);
+        }
         self.dispatch_with(event, Self::dispatch_observed_event)
     }
     fn dispatch_with(
@@ -3377,6 +3533,9 @@ impl<A: Application> Runtime<A> {
             Event::PointerDown { .. } | Event::FocusNext { .. } | Event::Blur
         ) {
             self.pending_roving_focus = None;
+        }
+        if matches!(event, Event::FocusNext { .. } | Event::Blur) {
+            self.focus_before_pointer_press = None;
         }
         if matches!(
             event,
@@ -3425,6 +3584,9 @@ impl<A: Application> Runtime<A> {
                 if self.has_captured_drag() || self.has_slider_pair_capture() {
                     self.cancel_pointer()?;
                 }
+                if self.scrollbar_pointer_down(x, y)? {
+                    return Ok(true);
+                }
                 let hit = self.raw_hit(x, y);
                 let pair = self.horizontal_pair_at(hit, x, y);
                 let hit = pair.as_ref().map(|pair| pair.thumb).or(hit);
@@ -3471,6 +3633,7 @@ impl<A: Application> Runtime<A> {
                 } else {
                     self.cancel_composition();
                 }
+                self.keyboard_press = None;
                 self.cancel_press_ripple();
                 if !observes_application {
                     self.press_observation.clear_application();
@@ -3502,7 +3665,13 @@ impl<A: Application> Runtime<A> {
                 {
                     // Blank clicks within a modal must not release its focus scope.
                     if self.pressed.is_some() || self.active_scope_root().is_none() {
-                        self.focused = self.pressed.clone();
+                        if self.pressed.is_some() && self.pressed != self.focused {
+                            self.focus_before_pointer_press = self.focused.clone();
+                        } else if self.pressed.is_none() {
+                            self.focus_before_pointer_press = None;
+                        }
+                        let next = self.pressed.clone();
+                        self.set_focus(next);
                         // Also a press on empty space is a choice of focus.
                         self.window_focus = None;
                     }
@@ -3520,6 +3689,9 @@ impl<A: Application> Runtime<A> {
                 self.secondary_down(x, y)
             }
             Event::PointerUp { x, y } => {
+                if self.end_scrollbar_drag() {
+                    return Ok(true);
+                }
                 let drag_tap = self.captured_drag.is_some();
                 if self.update_drag(x, y, true, suppress_touch_activation)? {
                     return Ok(true);
@@ -3564,6 +3736,9 @@ impl<A: Application> Runtime<A> {
                     if drag_tap {
                         self.cancel_composition();
                     }
+                    if self.focused.as_deref() != Some(pressed.as_str()) {
+                        self.focus_before_pointer_press = self.focused.clone();
+                    }
                     self.activate_id(&pressed).map(|_| true)
                 } else {
                     Ok(true)
@@ -3581,10 +3756,15 @@ impl<A: Application> Runtime<A> {
                 let controls = self.tab_controls(collapsed.as_ref(), reverse);
                 if controls.is_empty() {
                     self.cancel_composition();
-                    self.focused = match &collapsed {
+                    let next = match &collapsed {
                         None => self.scope_entry(),
-                        Some(ids) => self.focused.take().filter(|key| !ids.contains(key)),
+                        Some(ids) => self
+                            .focused
+                            .as_ref()
+                            .filter(|key| !ids.contains(*key))
+                            .cloned(),
                     };
+                    self.set_focus(next);
                     return Ok(true);
                 }
                 let current = self.focused_node();
@@ -3610,7 +3790,8 @@ impl<A: Application> Runtime<A> {
                     return Ok(false);
                 }
                 self.cancel_composition();
-                self.focused = self.stable(next);
+                let next = self.stable(next);
+                self.set_focus(next);
                 Ok(true)
             }
             Event::Activate => {
@@ -3622,7 +3803,12 @@ impl<A: Application> Runtime<A> {
                     return Ok(false);
                 }
                 if let Some(id) = self.focused.clone() {
-                    self.activate_id(&id)
+                    let activated = self.activate_id(&id)?;
+                    let held = self
+                        .keyboard_press
+                        .as_ref()
+                        .is_some_and(|kp| kp.owner == id);
+                    Ok(activated || held)
                 } else {
                     Ok(false)
                 }
@@ -3634,9 +3820,13 @@ impl<A: Application> Runtime<A> {
                 by_word: false,
             }),
             Event::PointerMove { x, y } => {
+                if let Some(handled) = self.scrollbar_drag_move(x, y)? {
+                    return Ok(handled);
+                }
                 if self.update_drag(x, y, false, false)? {
                     return Ok(true);
                 }
+                let scrollbar_hover_changed = self.update_scrollbar_hover(x, y);
                 let hover = self.hit(x, y).and_then(|id| self.stable(id));
                 let changed = self.hovered != hover;
                 self.hovered = hover;
@@ -3644,9 +3834,13 @@ impl<A: Application> Runtime<A> {
                     return self.range_pointer(x, y, false);
                 }
                 self.place_text_cursor(x, y, true);
-                Ok(changed || self.text_drag.is_some())
+                Ok(changed || scrollbar_hover_changed || self.text_drag.is_some())
             }
-            Event::PointerLeave => Ok(self.hovered.take().is_some()),
+            Event::PointerLeave => {
+                let hover_changed = self.hovered.take().is_some();
+                let bar_changed = self.scrollbar_pointer_leave();
+                Ok(hover_changed || bar_changed)
+            }
             Event::ImeFor { id, event } => {
                 if self.focused.as_ref() != Some(&id) {
                     return Ok(false);
@@ -3685,11 +3879,15 @@ impl<A: Application> Runtime<A> {
             }
             event @ (Event::InputValue { .. } | Event::Select { .. }) => self.editing_event(event),
             Event::Blur => {
+                let bar = self.end_scrollbar_drag();
                 let pointer = self.cancel_pointer()?;
                 self.editing_event(Event::Blur)
-                    .map(|changed| pointer || changed)
+                    .map(|changed| bar || pointer || changed)
             }
             Event::Cancel => {
+                if self.end_scrollbar_drag() {
+                    return Ok(true);
+                }
                 let dragging = self.has_captured_drag()
                     || self.has_slider_pair_capture()
                     || self.raw_pointer_capture.is_some();

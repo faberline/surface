@@ -4,7 +4,7 @@ use surface::{
 };
 use surface_app::{CursorStyle, DisplayContrast, SystemColorPair, View};
 
-use crate::{IconButtonKind, Theme, VectorIcon};
+use crate::{ButtonTargetDensity, IconButtonKind, Theme, VectorIcon};
 
 const MIN_TARGET: f32 = 48.;
 const FOCUS_STROKE: f32 = 3.;
@@ -78,7 +78,35 @@ impl Theme {
         icon: MaterialIcon<'_>,
         message: M,
     ) -> Option<View<M>> {
-        self.build_icon_button(options, IconButtonArtwork::Glyph(icon), None, true, message)
+        self.build_icon_button(
+            options,
+            IconButtonArtwork::Glyph(icon),
+            None,
+            true,
+            ButtonTargetDensity::Touch,
+            message,
+        )
+    }
+
+    /// Build a standalone Material 3 icon button with an explicit target density.
+    ///
+    /// Use [`ButtonTargetDensity::Desktop`] only for pointer devices in dense desktop
+    /// toolbars; touch apps must keep [`ButtonTargetDensity::Touch`] (48 dp).
+    pub fn icon_button_with_target_density<M>(
+        &self,
+        options: IconButtonOptions<'_>,
+        icon: MaterialIcon<'_>,
+        density: ButtonTargetDensity,
+        message: M,
+    ) -> Option<View<M>> {
+        self.build_icon_button(
+            options,
+            IconButtonArtwork::Glyph(icon),
+            None,
+            true,
+            density,
+            message,
+        )
     }
 
     /// Build a standalone icon button using resolved host forced colors.
@@ -91,7 +119,29 @@ impl Theme {
         contrast: DisplayContrast,
         message: M,
     ) -> Option<View<M>> {
-        self.icon_button_with_contrast(options, icon, contrast, true, message)
+        self.icon_button_with_contrast(
+            options,
+            icon,
+            contrast,
+            true,
+            ButtonTargetDensity::Touch,
+            message,
+        )
+    }
+
+    /// Build a standalone icon button using resolved host contrast colors and target density.
+    ///
+    /// Use [`ButtonTargetDensity::Desktop`] only for pointer devices in dense desktop
+    /// toolbars; touch apps must keep [`ButtonTargetDensity::Touch`] (48 dp).
+    pub fn icon_button_with_options_and_display_contrast_and_target_density<M>(
+        &self,
+        options: IconButtonOptions<'_>,
+        icon: MaterialIcon<'_>,
+        contrast: DisplayContrast,
+        density: ButtonTargetDensity,
+        message: M,
+    ) -> Option<View<M>> {
+        self.icon_button_with_contrast(options, icon, contrast, true, density, message)
     }
 
     /// Use anonymous artwork when embedding a button in a component whose
@@ -103,7 +153,14 @@ impl Theme {
         contrast: DisplayContrast,
         message: M,
     ) -> Option<View<M>> {
-        self.icon_button_with_contrast(options, icon, contrast, false, message)
+        self.icon_button_with_contrast(
+            options,
+            icon,
+            contrast,
+            false,
+            ButtonTargetDensity::Touch,
+            message,
+        )
     }
 
     fn icon_button_with_contrast<M>(
@@ -112,6 +169,7 @@ impl Theme {
         icon: MaterialIcon<'_>,
         contrast: DisplayContrast,
         named_artwork: bool,
+        density: ButtonTargetDensity,
         message: M,
     ) -> Option<View<M>> {
         let (forced, disabled_text) = match contrast {
@@ -130,6 +188,7 @@ impl Theme {
             IconButtonArtwork::Glyph(icon),
             disabled_text,
             named_artwork,
+            density,
             message,
         )
     }
@@ -161,6 +220,7 @@ impl Theme {
             },
             None,
             true,
+            ButtonTargetDensity::Touch,
             message,
         )
     }
@@ -171,6 +231,7 @@ impl Theme {
         artwork: IconButtonArtwork<'_>,
         disabled_text: Option<Color>,
         named_artwork: bool,
+        density: ButtonTargetDensity,
         message: M,
     ) -> Option<View<M>> {
         if options.id.trim().is_empty() || options.name.trim().is_empty() {
@@ -196,8 +257,9 @@ impl Theme {
             IconButtonWidth::Wide => wide,
         };
         let height = tokens.height;
-        let target_width = width.max(MIN_TARGET);
-        let target_height = height.max(MIN_TARGET);
+        let min_target = density.min_target();
+        let target_width = width.max(min_target);
+        let target_height = height.max(min_target);
         let mut palette = Palette::resolve(self, options.kind, checked, options.disabled);
         if options.disabled {
             if let Some(ink) = disabled_text {

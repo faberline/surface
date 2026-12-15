@@ -1,7 +1,8 @@
 use std::ops::Range;
 
 use crate::{
-    shadow::has_area, ComputedDom, Corners, InteractionState, MicroDom, NodeId, Position, Rect,
+    shadow::has_area, ComputedDom, Corners, EdgeFade, InteractionState, MicroDom, NodeId, Position,
+    Rect,
 };
 
 use super::PaintGroupEffect;
@@ -9,7 +10,16 @@ use super::PaintGroupEffect;
 #[derive(Clone, Copy)]
 pub(super) enum Scope {
     Effect(PaintGroupEffect),
-    Rounded { rect: Rect, clip: Rect, radius: f32 },
+    Rounded {
+        rect: Rect,
+        clip: Rect,
+        radius: f32,
+    },
+    EdgeFade {
+        rect: Rect,
+        clip: Rect,
+        fade: EdgeFade,
+    },
 }
 
 #[derive(Clone, Copy)]
@@ -116,6 +126,7 @@ fn rounded_spans(
             || node.rounded_paint_corners().is_some()
             || node.rounded_descendant_paint().is_some()
             || node.clips_descendants_to_presented_corners()
+            || (node.style().clip && node.edge_fade_value().is_some())
     }) {
         return Vec::new();
     }
@@ -165,6 +176,18 @@ fn rounded_spans(
                 let geometry = &computed.nodes[owner.index()];
                 for scope in corner_scopes(geometry.bounds, geometry.clip, corners) {
                     path.push((owner, scope));
+                }
+            }
+            if child.is_some() && n.style().clip {
+                if let Some(fade) = n.edge_fade_value() {
+                    let geometry = &computed.nodes[owner.index()];
+                    let mut rect = geometry.bounds;
+                    let mut clip = geometry.clip.intersect(rect);
+                    if !has_area(rect) {
+                        rect = Rect::new(0., 0., 1., 1.);
+                        clip = Rect::default();
+                    }
+                    path.push((owner, Scope::EdgeFade { rect, clip, fade }));
                 }
             }
             child = Some(owner);
@@ -263,6 +286,18 @@ fn same_rounded(a: Scope, b: Scope) -> bool {
                 rect: x,
                 clip: y,
                 radius: z,
+            },
+        ) => a == x && b == y && c == z,
+        (
+            Scope::EdgeFade {
+                rect: a,
+                clip: b,
+                fade: c,
+            },
+            Scope::EdgeFade {
+                rect: x,
+                clip: y,
+                fade: z,
             },
         ) => a == x && b == y && c == z,
         _ => false,

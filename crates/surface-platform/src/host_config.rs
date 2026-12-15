@@ -65,7 +65,7 @@ pub struct HostConfig<M> {
     #[cfg(target_os = "macos")]
     pub(crate) titlebar: TitlebarStyle,
     #[cfg(target_os = "macos")]
-    pub(crate) option_as_meta: bool,
+    pub(crate) option_as_meta: OptionAsMeta,
     #[cfg(target_os = "macos")]
     pub(crate) native_layer: Option<crate::NativeLayerSlot>,
     #[cfg(target_os = "macos")]
@@ -93,7 +93,7 @@ impl<M> HostConfig<M> {
             #[cfg(target_os = "macos")]
             titlebar: TitlebarStyle::Standard,
             #[cfg(target_os = "macos")]
-            option_as_meta: false,
+            option_as_meta: OptionAsMeta::None,
             #[cfg(target_os = "macos")]
             native_layer: None,
             #[cfg(target_os = "macos")]
@@ -209,7 +209,16 @@ impl<M> HostConfig<M> {
     /// the handler gets the ASCII character of the key.
     #[cfg(target_os = "macos")]
     pub fn with_option_as_meta(mut self) -> Self {
-        self.option_as_meta = true;
+        self.option_as_meta = OptionAsMeta::Both;
+        self
+    }
+
+    /// Treat only the left Option key as Meta while keeping the right Option
+    /// key on the macOS keyboard layout for accented and special characters.
+    /// Native macOS only.
+    #[cfg(target_os = "macos")]
+    pub fn with_left_option_as_meta(mut self) -> Self {
+        self.option_as_meta = OptionAsMeta::OnlyLeft;
         self
     }
 
@@ -235,6 +244,26 @@ impl<M> HostConfig<M> {
     ) -> Self {
         self.file_open = Some(Rc::new(handler));
         self
+    }
+}
+
+#[cfg(target_os = "macos")]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum OptionAsMeta {
+    #[default]
+    None,
+    OnlyLeft,
+    Both,
+}
+
+#[cfg(target_os = "macos")]
+impl OptionAsMeta {
+    pub(crate) fn is_active(self, left_alt_pressed: bool) -> bool {
+        match self {
+            Self::None => false,
+            Self::OnlyLeft => left_alt_pressed,
+            Self::Both => true,
+        }
     }
 }
 
@@ -309,8 +338,19 @@ mod tests {
     #[test]
     fn option_is_meta_only_when_the_app_asks() {
         let config = HostConfig::<()>::new(Options::default());
-        assert!(!config.option_as_meta);
-        assert!(config.with_option_as_meta().option_as_meta);
+        assert_eq!(config.option_as_meta, OptionAsMeta::None);
+        assert!(!config.option_as_meta.is_active(true));
+        assert!(!config.option_as_meta.is_active(false));
+
+        let both = HostConfig::<()>::new(Options::default()).with_option_as_meta();
+        assert_eq!(both.option_as_meta, OptionAsMeta::Both);
+        assert!(both.option_as_meta.is_active(true));
+        assert!(both.option_as_meta.is_active(false));
+
+        let left = HostConfig::<()>::new(Options::default()).with_left_option_as_meta();
+        assert_eq!(left.option_as_meta, OptionAsMeta::OnlyLeft);
+        assert!(left.option_as_meta.is_active(true));
+        assert!(!left.option_as_meta.is_active(false));
     }
 
     #[test]

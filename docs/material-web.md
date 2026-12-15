@@ -1,16 +1,26 @@
 # Material components for HTML pages
 
-Status: accepted by the owner on 2026-12-12. Nothing here is built.
-Date: 2026-12-12
+Status: implemented (`surface-material-tokens` and `surface-material-html` with all 11 Material 3 HTML component families and Light-DOM Custom Elements).
+Date: 2026-12-14
 
 Surface has Material components that paint on a canvas. This document
 designs the same components as normal HTML. It covers the shared design.
 Each component has its own spec:
 
+- [Light-DOM Web Components (`surface-elements.js`)](material-web/web-components.md)
 - [Button](material-web/button.md)
 - [Text field](material-web/text-field.md)
 - [Card](material-web/card.md)
+- [Checkbox](material-web/checkbox.md)
+- [Selection (Switch, Radio, Select)](material-web/selection.md)
+- [Dialog](material-web/dialog.md)
+- [Menu](material-web/menu.md)
+- [Tabs](material-web/tabs.md)
+- [Table](material-web/table.md)
+- [Navigation (Top App Bar, Rail, Drawer, App Scaffold)](material-web/navigation.md)
+- [Feedback (Chip, Badge, Snackbar, Banner)](material-web/feedback.md)
 - [Acceptance page for the first batch](material-web/acceptance-page.md)
+- [Stitch visual boards (Material Web Kit)](stitch-md3/material-web-kit.md)
 
 Facts about Surface come from `main` at `bcf0b1fc`. Facts about Weave come
 from its `feat/forms` branch at `194670d`.
@@ -239,8 +249,8 @@ style attributes. Weave's policy is off until the app turns it on.
 | File | Content |
 | --- | --- |
 | `tokens.css` | System values as custom properties, light and dark |
-| `base.css` | Focus ring, state layer, reduced motion |
-| `button.css`, `text-field.css`, `card.css` | One component each |
+| `base.css` | Focus ring, custom element host layout, visually-hidden, reduced motion |
+| `button.css`, `text-field.css`, `card.css`, `checkbox.css`, `selection.css`, `dialog.css`, `menu.css`, `tabs.css`, `table.css`, `navigation.css`, `feedback.css` | One component family each |
 | `surface-material.css` | All of the above, in order |
 
 A component file needs `tokens.css` and `base.css`. It needs no other
@@ -413,32 +423,26 @@ Emulated settings in Chrome do not prove a real system setting or the
 speech of a screen reader. Report those as "did not run" until someone
 runs them. Safari and Firefox need their own run before a 1.0.
 
-## Custom elements, later
+## Custom elements (implemented)
 
-A later stage can add `<surface-button>` for pages without Rust. It wraps
-the same output:
+`assets/js/surface-elements.js` ships strict CSP-safe, zero-dependency Light-DOM Custom Elements that progressively enhance the server-rendered semantic HTML without Shadow DOM:
+
+- `<surface-button>`, `<surface-text-field>`, `<surface-card>`, `<surface-checkbox>`
+- `<surface-dialog>`, `<surface-menu>`, `<surface-tabs>`, `<surface-table>`, `<surface-drawer>`, `<surface-snackbar>`
+
+Each custom element wraps the native semantic markup:
 
 ```html
-<surface-button>
-  <button class="sm-button sm-button--filled" type="submit">Save</button>
+<surface-button class="sm-button-host">
+  <button class="sm-button sm-button--filled sm-button--small sm-button--round" type="submit">
+    <span class="sm-button__label">Save</span>
+  </button>
 </surface-button>
 ```
 
-The native control stays in the page. Forms, labels and the CSS layer keep
-working. The script adds behavior, such as a ripple. Before the script
-runs, the button already works.
+The native control stays in the Light DOM. Forms, labels, and `@layer surface-material` CSS keep working with JavaScript off. When `surface-elements.js` loads, it upgrades interactive behaviors (live grapheme counter, indeterminate checkbox sync, dialog trigger/backdrop/focus restore, menu toggle & arrow-key navigation, tabs switching without WASM, table select-all sync, modal drawer toggle/backdrop/Escape, and snackbar dismiss/timeout).
 
-The first batch must keep this open:
-
-- Each component has one root element with a fixed class.
-- Classes and attributes in the HTML show every variant and state.
-- CSS does not depend on the parent element.
-- No component needs an inline script or a generated ID that a script
-  cannot find.
-- The `surface-` element prefix is reserved.
-
-A shadow root is not part of this idea. It would cut the control off from
-the page's CSS and need form code of its own.
+A shadow root is not used. It would cut controls off from the page's CSS layer and native form participation.
 
 ## Versions
 
@@ -454,16 +458,15 @@ the page's CSS and need form code of its own.
 
 ## Stages
 
-| Stage | Result | Done when |
+| Stage | Result | Status |
 | --- | --- | --- |
 | 0 | This design | Done on 2026-12-12 |
-| 1 | `surface-material-tokens` | The parity test covers color, type, shape, elevation, motion and the three component tables. The `surface-material` public API is unchanged. `scripts/check.sh` passes |
-| 2 | `surface-material-html`: nodes, writer, `Href`, `tokens.css`, `base.css` | Escaping, URL and CSS freshness tests pass. Native and wasm32 builds pass. The crate tree contains no canvas crate |
-| 3 | Button, Text field, Card | Every acceptance point in the three specs has a test, or the report names it as not run |
-| 4 | Example page without Weave, and the Chrome checks | The checks in [Tests](#tests) ran on that page |
-| 5 | `weave-surface` and the [acceptance page](material-web/acceptance-page.md) | That page passes its list. This work is in the Weave repository |
-| 6 | Checkbox | It has a spec and passes the same kind of list |
-| Later | Dialog and menu after Weave v0.4. One CSS file per component after Weave v0.5. Custom elements | Own designs |
+| 1 | `surface-material-tokens` (color, typography, shape, elevation, motion, 109 symbols, component metrics + canvas parity tests) | Implemented |
+| 2 | `surface-material-html` core: `Host`/`Node`/`Element`, HTML renderer, `Href`, `IconSource`, `validate_tree`, `tokens.css`, `base.css`, `cargo xtask material-css` | Implemented |
+| 3 | Batch 1: Button (Expressive & Baseline), Text field, Card | Implemented |
+| 4 | Full 11-family HTML kit: Checkbox, Selection (`switch`, `radio`/`radio_group`, `select`), Dialog, Menu, Tabs, Table, Navigation (`top_app_bar`, `nav_rail`, `nav_drawer`, `app_scaffold`), Feedback (`chip`/`chip_group`, `badge`, `snackbar`, `banner`) + Light-DOM Custom Elements (`surface-elements.js`) | Implemented |
+| 5 | `weave-surface` and the [acceptance page](material-web/acceptance-page.md) | In Weave repository |
+| 6 | Live browser checks (Chrome computed style, a11y tree, no-JS form submit, Safari/Firefox) | Pending browser verification |
 
 ### Issues to file after approval
 

@@ -8,7 +8,10 @@ mod text_selection;
 pub use text_selection::{TextSelectionColors, TextSelectionPaint, TextSelectionRegion};
 
 use crate::shadow::has_area;
-use crate::{Color, ComputedDom, Corners, MicroDom, Node, NodeId, PathFill, Rect, Role, TextStyle};
+use crate::{
+    Color, ComputedDom, Corners, ImageHandle, MicroDom, Node, NodeId, PathFill, Rect, Role,
+    TextStyle,
+};
 use scopes::{Boundary, Scope};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, ops::Range};
@@ -83,6 +86,13 @@ pub enum PaintOp {
         multiline: bool,
         editable: bool,
     },
+    /// An opaque image reference (handle id, not pixel data).
+    Image {
+        handle: ImageHandle,
+        rect: Rect,
+        clip: Rect,
+        radius: f32,
+    },
 }
 impl PaintOp {
     pub fn rect(&self) -> Rect {
@@ -93,7 +103,8 @@ impl PaintOp {
             | Self::EditableText { rect, .. }
             | Self::Shape { rect, .. }
             | Self::ShapeStroke { rect, .. }
-            | Self::StyledText { rect, .. } => *rect,
+            | Self::StyledText { rect, .. }
+            | Self::Image { rect, .. } => *rect,
         }
     }
 
@@ -105,7 +116,8 @@ impl PaintOp {
             | Self::EditableText { clip, .. }
             | Self::Shape { clip, .. }
             | Self::ShapeStroke { clip, .. }
-            | Self::StyledText { clip, .. } => *clip,
+            | Self::StyledText { clip, .. }
+            | Self::Image { clip, .. } => *clip,
         }
     }
 }
@@ -245,6 +257,16 @@ impl PaintGroupEffect {
     }
 }
 
+/// Inline styled spans painted inside one text node (#106).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RichTextPaint {
+    pub rect: Rect,
+    pub clip: Rect,
+    pub spans: Vec<crate::TextSpan>,
+    pub style: TextStyle,
+    pub default_color: Color,
+}
+
 /// Ordered drawing commands that retain vector fills and live raster images.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
@@ -254,6 +276,8 @@ pub enum ExtendedPaintOp {
     AlignedText(AlignedTextPaint),
     /// The two-color paint for one editable text selection.
     TextSelection(TextSelectionPaint),
+    /// Inline styled text spans (#106).
+    RichText(RichTextPaint),
     /// A live resource. Use a screenshot to export its rendered pixels.
     /// Serializing an extended list that contains this operation returns an error.
     #[serde(skip)]
@@ -284,6 +308,16 @@ pub enum ExtendedPaintOp {
     },
     /// End the most recent rounded clip scope.
     EndRoundedClip,
+    /// Start an isolated paint scope whose descendant content alpha fades from
+    /// 0 at each configured edge of `rect` to 1 over the logical pixel widths in
+    /// `fade`. `clip` limits compositing to the visible rectangular intersection.
+    BeginEdgeFade {
+        rect: Rect,
+        clip: Rect,
+        fade: crate::EdgeFade,
+    },
+    /// End the most recent edge fade scope.
+    EndEdgeFade,
 }
 
 trait CompileOp: From<PaintOp> {
@@ -318,6 +352,8 @@ trait CompileOp: From<PaintOp> {
     }
 
     fn push_cell_grid(_grid: &crate::CellGrid, _rect: Rect, _clip: Rect, _push: impl FnMut(Self)) {}
+
+    fn push_rich_text(_paint: RichTextPaint, _push: impl FnMut(Self)) {}
 
     fn begin_scope(_scope: Scope) -> Option<Self> {
         None
@@ -379,6 +415,10 @@ impl CompileOp for ExtendedPaintOp {
         }
     }
 
+    fn push_rich_text(paint: RichTextPaint, mut push: impl FnMut(Self)) {
+        push(Self::RichText(paint));
+    }
+
     fn begin_scope(scope: Scope) -> Option<Self> {
         Some(match scope {
             Scope::Effect(PaintGroupEffect::Opacity(opacity)) => {
@@ -388,6 +428,7 @@ impl CompileOp for ExtendedPaintOp {
                 Self::BeginTransformGroup { transform }
             }
             Scope::Rounded { rect, clip, radius } => Self::BeginRoundedClip { rect, clip, radius },
+            Scope::EdgeFade { rect, clip, fade } => Self::BeginEdgeFade { rect, clip, fade },
         })
     }
 
@@ -395,6 +436,7 @@ impl CompileOp for ExtendedPaintOp {
         Some(match scope {
             Scope::Effect(_) => Self::EndOpacityGroup,
             Scope::Rounded { .. } => Self::EndRoundedClip,
+            Scope::EdgeFade { .. } => Self::EndEdgeFade,
         })
     }
 }
@@ -579,6 +621,61 @@ impl DisplayList {
                 interaction,
                 Some(&mut owners),
                 CompileOptions::default(),
+            ),
+        };
+        (list, owners)
+    }
+    /// Compile a display list with optional painted scrollbars on overflowing
+    /// scroll containers. Existing `compile*` entry points keep their signatures
+    /// and omit scrollbars.
+    pub fn compile_with_scrollbars(
+        dom: &MicroDom,
+        computed: &ComputedDom,
+        focused: Option<NodeId>,
+        decorations: &BTreeMap<NodeId, TextDecoration>,
+        interaction: InteractionState,
+        scrollbars: &crate::ScrollbarPaint,
+    ) -> Self {
+        Self {
+            viewport: computed.viewport,
+            ops: compile_into(
+                dom,
+                computed,
+                focused,
+                decorations,
+                interaction,
+                None,
+                CompileOptions {
+                    scrollbars: (!scrollbars.bars.is_empty()).then_some(scrollbars),
+                    ..CompileOptions::default()
+                },
+            ),
+        }
+    }
+    /// The list `compile_with_scrollbars` returns, plus the node that produced
+    /// each op. Scrollbar quads are owned by their scroller node.
+    pub fn compile_attributed_with_scrollbars(
+        dom: &MicroDom,
+        computed: &ComputedDom,
+        focused: Option<NodeId>,
+        decorations: &BTreeMap<NodeId, TextDecoration>,
+        interaction: InteractionState,
+        scrollbars: &crate::ScrollbarPaint,
+    ) -> (Self, Vec<NodeId>) {
+        let mut owners = Vec::new();
+        let list = Self {
+            viewport: computed.viewport,
+            ops: compile_into(
+                dom,
+                computed,
+                focused,
+                decorations,
+                interaction,
+                Some(&mut owners),
+                CompileOptions {
+                    scrollbars: (!scrollbars.bars.is_empty()).then_some(scrollbars),
+                    ..CompileOptions::default()
+                },
             ),
         };
         (list, owners)
@@ -792,6 +889,49 @@ impl ExtendedDisplayList {
                 CompileOptions {
                     selection_colors,
                     paint_groups,
+                    scrollbars: None,
+                },
+            ),
+        )
+    }
+
+    /// Compile an extended display list with optional painted scrollbars,
+    /// selection colors, and isolated paint groups.
+    #[doc(hidden)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn compile_with_paint_groups_and_scrollbars(
+        dom: &MicroDom,
+        computed: &ComputedDom,
+        focused: Option<NodeId>,
+        decorations: &BTreeMap<NodeId, TextDecoration>,
+        interaction: InteractionState,
+        selection_colors: Option<TextSelectionColors>,
+        groups: &[(Range<usize>, PaintGroupEffect)],
+        scrollbars: &crate::ScrollbarPaint,
+    ) -> Self {
+        let mut previous_end = 0;
+        let valid = groups.iter().all(|(range, effect)| {
+            let valid = range.start >= previous_end
+                && range.start < range.end
+                && range.end <= computed.paint_order.len()
+                && effect.is_valid();
+            previous_end = range.end;
+            valid
+        });
+        let paint_groups = if valid { groups } else { &[] };
+        Self::new(
+            computed.viewport,
+            compile_into(
+                dom,
+                computed,
+                focused,
+                decorations,
+                interaction,
+                None,
+                CompileOptions {
+                    selection_colors,
+                    paint_groups,
+                    scrollbars: (!scrollbars.bars.is_empty()).then_some(scrollbars),
                 },
             ),
         )
@@ -806,6 +946,115 @@ impl ExtendedDisplayList {
 struct CompileOptions<'a> {
     selection_colors: Option<TextSelectionColors>,
     paint_groups: &'a [(Range<usize>, PaintGroupEffect)],
+    scrollbars: Option<&'a crate::ScrollbarPaint>,
+}
+
+fn scale_scrollbar_alpha(base: u8, alpha: u8) -> u8 {
+    ((u16::from(base) * u16::from(alpha) + 127) / 255) as u8
+}
+
+fn node_depth(dom: &MicroDom, mut id: NodeId) -> usize {
+    let mut depth = 0;
+    while let Some(parent) = dom.get(id).ok().and_then(crate::Node::parent) {
+        depth += 1;
+        id = parent;
+    }
+    depth
+}
+
+/// Schedule each active scroller to paint right after its last non-fixed
+/// descendant in `computed.paint_order` (`emit_at = last_index + 1`), ordered
+/// innermost-first when multiple scrollers end at the same index.
+fn scrollbar_schedule(
+    dom: &MicroDom,
+    computed: &ComputedDom,
+    scrollbars: &crate::ScrollbarPaint,
+) -> Vec<(usize, NodeId)> {
+    let mut last_seen: BTreeMap<NodeId, usize> = BTreeMap::new();
+    for (index, &id) in computed.paint_order.iter().enumerate() {
+        let mut current = Some(id);
+        while let Some(node_id) = current {
+            if scrollbars.bars.contains_key(&node_id) {
+                last_seen.insert(node_id, index);
+            }
+            let Ok(node) = dom.get(node_id) else {
+                break;
+            };
+            if node.style().position == crate::Position::Fixed {
+                break;
+            }
+            current = node.parent();
+        }
+    }
+    let mut schedule: Vec<(usize, usize, NodeId)> = last_seen
+        .into_iter()
+        .map(|(id, last_index)| (last_index + 1, node_depth(dom, id), id))
+        .collect();
+    // Ascending emit index, then descending depth (inner scroller before outer).
+    schedule.sort_unstable_by(|a, b| a.0.cmp(&b.0).then_with(|| b.1.cmp(&a.1)));
+    schedule
+        .into_iter()
+        .map(|(emit_at, _, id)| (emit_at, id))
+        .collect()
+}
+
+fn emit_scrollbar<Op: CompileOp>(
+    ops: &mut Ops<'_, Op>,
+    dom: &MicroDom,
+    computed: &ComputedDom,
+    scroller: NodeId,
+    scrollbars: &crate::ScrollbarPaint,
+) {
+    let Some(entry) = scrollbars.bars.get(&scroller) else {
+        return;
+    };
+    if entry.alpha == 0 {
+        return;
+    }
+    let Some(layout) = crate::scrollbar_layout(dom, computed, scroller, scrollbars.metrics) else {
+        return;
+    };
+    let Ok(node) = dom.get(scroller) else {
+        return;
+    };
+    let g = &computed.nodes[scroller.index()];
+    let clip = g.bounds.intersect(g.clip);
+    if !has_area(clip) {
+        return;
+    }
+    let fg = node.style().foreground;
+    let track_alpha = scale_scrollbar_alpha(0x1F, entry.alpha);
+    let thumb_base = match entry.thumb_state {
+        crate::ScrollbarThumbState::Idle => 0x80,
+        crate::ScrollbarThumbState::Hover => 0xB0,
+        crate::ScrollbarThumbState::Drag => 0xCC,
+    };
+    let thumb_alpha = scale_scrollbar_alpha(thumb_base, entry.alpha);
+    let radius = scrollbars.metrics.thickness / 2.;
+    for bar in [layout.vertical, layout.horizontal].into_iter().flatten() {
+        if track_alpha > 0 {
+            ops.push(
+                scroller,
+                PaintOp::Quad {
+                    rect: bar.track,
+                    clip,
+                    radius,
+                    color: Color(fg.0, fg.1, fg.2, track_alpha),
+                },
+            );
+        }
+        if thumb_alpha > 0 {
+            ops.push(
+                scroller,
+                PaintOp::Quad {
+                    rect: bar.thumb,
+                    clip,
+                    radius,
+                    color: Color(fg.0, fg.1, fg.2, thumb_alpha),
+                },
+            );
+        }
+    }
 }
 
 fn emit_boundary<Op: CompileOp>(ops: &mut Ops<'_, Op>, boundary: Boundary) {
@@ -816,6 +1065,91 @@ fn emit_boundary<Op: CompileOp>(ops: &mut Ops<'_, Op>, boundary: Boundary) {
     };
     if let Some(op) = op {
         ops.push_owned(boundary.owner, op);
+    }
+}
+
+fn is_display_none(dom: &MicroDom, id: NodeId) -> bool {
+    let mut current = Some(id);
+    while let Some(node_id) = current {
+        let Ok(node) = dom.get(node_id) else {
+            break;
+        };
+        if node.style().display == crate::Display::None {
+            return true;
+        }
+        current = node.parent();
+    }
+    false
+}
+
+fn push_border_edges<Op: CompileOp>(
+    ops: &mut Ops<'_, Op>,
+    owner: NodeId,
+    bounds: Rect,
+    clip: Rect,
+    edges: crate::Edges,
+    color: Color,
+) {
+    let Rect {
+        x,
+        y,
+        width: w,
+        height: h,
+    } = bounds;
+    if w <= 0. || h <= 0. {
+        return;
+    }
+    let top = edges.top.min(h);
+    if top > 0. {
+        ops.push(
+            owner,
+            PaintOp::Quad {
+                rect: Rect::new(x, y, w, top),
+                clip,
+                radius: 0.,
+                color,
+            },
+        );
+    }
+    let bottom = edges.bottom.min((h - top).max(0.));
+    if bottom > 0. {
+        ops.push(
+            owner,
+            PaintOp::Quad {
+                rect: Rect::new(x, y + h - bottom, w, bottom),
+                clip,
+                radius: 0.,
+                color,
+            },
+        );
+    }
+    let mid_y = y + top;
+    let mid_h = (h - top - bottom).max(0.);
+    if mid_h > 0. {
+        let left = edges.left.min(w);
+        if left > 0. {
+            ops.push(
+                owner,
+                PaintOp::Quad {
+                    rect: Rect::new(x, mid_y, left, mid_h),
+                    clip,
+                    radius: 0.,
+                    color,
+                },
+            );
+        }
+        let right = edges.right.min((w - left).max(0.));
+        if right > 0. {
+            ops.push(
+                owner,
+                PaintOp::Quad {
+                    rect: Rect::new(x + w - right, mid_y, right, mid_h),
+                    clip,
+                    radius: 0.,
+                    color,
+                },
+            );
+        }
     }
 }
 
@@ -841,9 +1175,31 @@ fn compile_into<Op: CompileOp>(
         Vec::new()
     };
     let mut pending = boundaries.into_iter().peekable();
+    let scrollbar_events = options
+        .scrollbars
+        .map(|s| scrollbar_schedule(dom, computed, s))
+        .unwrap_or_default();
+    let mut pending_scrollbars = scrollbar_events.into_iter().peekable();
     for (index, id) in computed.paint_order.iter().enumerate() {
+        while let Some(boundary) = pending.next_if(|boundary| {
+            boundary.index == index
+                && !boundary.opens
+                && !matches!(boundary.scope, scopes::Scope::Effect(_))
+        }) {
+            emit_boundary(&mut ops, boundary);
+        }
+        if let Some(scrollbars) = options.scrollbars {
+            while let Some((_, scroller)) =
+                pending_scrollbars.next_if(|(emit_at, _)| *emit_at == index)
+            {
+                emit_scrollbar(&mut ops, dom, computed, scroller, scrollbars);
+            }
+        }
         while let Some(boundary) = pending.next_if(|boundary| boundary.index == index) {
             emit_boundary(&mut ops, boundary);
+        }
+        if is_display_none(dom, *id) {
+            continue;
         }
         let n = dom.get(*id).expect("computed node belongs to DOM");
         let menu_corners = n.inactive_menu_paint_corners(dom, *id, focused, interaction.hovered);
@@ -851,7 +1207,7 @@ fn compile_into<Op: CompileOp>(
         let interaction = n.painted_interaction(dom, interaction);
         let authored = &computed.nodes[id.index()];
         let presented;
-        let g = if let Some(bounds) = n.presented_text_paint_bounds {
+        let g = if let Some(bounds) = n.presented_text_paint_bounds.as_deref().copied() {
             presented = crate::layout::ComputedNode {
                 bounds,
                 ..authored.clone()
@@ -909,10 +1265,45 @@ fn compile_into<Op: CompileOp>(
                 },
             );
         }
+        if let Some(handle) = n
+            .image_handle_id()
+            .filter(|_| visible && has_area(g.bounds))
+        {
+            ops.push(
+                *id,
+                PaintOp::Image {
+                    handle,
+                    rect: g.bounds,
+                    clip: g.clip,
+                    radius: s.radius,
+                },
+            );
+        }
         if let Some(grid) = n.cell_grid.as_deref().filter(|_| visible) {
             Op::push_cell_grid(grid, g.bounds, g.clip, |op| {
                 ops.push_owned(*id, op);
             });
+        }
+        if let Some(spans) = n.spans().filter(|spans| visible && !spans.is_empty()) {
+            let inset = s.padding;
+            let text_rect = Rect::new(
+                g.bounds.x + inset,
+                g.bounds.y + inset,
+                (g.bounds.width - inset * 2.).max(0.),
+                (g.bounds.height - inset * 2.).max(0.),
+            );
+            Op::push_rich_text(
+                RichTextPaint {
+                    rect: text_rect,
+                    clip: g.clip,
+                    spans: spans.to_vec(),
+                    style: s.text_style(),
+                    default_color: foreground.unwrap_or(s.foreground),
+                },
+                |op| {
+                    ops.push_owned(*id, op);
+                },
+            );
         }
         // A clipped checkpoint has no raster draw. It still fixes the order
         // between the owner, the remaining copy and the checkbox.
@@ -927,7 +1318,16 @@ fn compile_into<Op: CompileOp>(
         if !visible {
             continue;
         }
-        if s.border_width > 0. && s.border_color.3 > 0 {
+        if let Some(edges) = s.border_edges {
+            if s.border_color.3 > 0 {
+                let has_radius = corners.map_or(s.radius > 0., |c| c != Corners::ZERO);
+                if let Some(width) = edges.uniform().filter(|w| *w > 0. && has_radius) {
+                    ops.push(*id, outline.stroke(g.bounds, g.clip, width, s.border_color));
+                } else {
+                    push_border_edges(&mut ops, *id, g.bounds, g.clip, edges, s.border_color);
+                }
+            }
+        } else if s.border_width > 0. && s.border_color.3 > 0 {
             ops.push(
                 *id,
                 outline.stroke(g.bounds, g.clip, s.border_width, s.border_color),
@@ -1084,9 +1484,20 @@ fn compile_into<Op: CompileOp>(
                 .map(|text| (text, foreground.unwrap_or(s.foreground)))
         });
         if let Some((text, text_color)) = text_run {
-            let padded = g.bounds.inset(s.padding);
+            let padded = if s.padding_edges.is_none() && s.border_edges.is_none() {
+                g.bounds.inset(s.padding)
+            } else {
+                let pad = s.effective_padding();
+                let border = s.border_edges.unwrap_or(crate::Edges::ZERO);
+                g.bounds.inset_edges(crate::Edges::new(
+                    pad.left + border.left,
+                    pad.top + border.top,
+                    pad.right + border.right,
+                    pad.bottom + border.bottom,
+                ))
+            };
             let mut rect = padded.inset_horizontal(n.presented_text_input_horizontal_inset);
-            if let Some(viewport) = n.presented_text_input_viewport {
+            if let Some(viewport) = n.presented_text_input_viewport.as_deref().copied() {
                 rect = padded.intersect(Rect::new(
                     padded.x + viewport.x,
                     padded.y + viewport.y,
@@ -1118,7 +1529,10 @@ fn compile_into<Op: CompileOp>(
                     );
                 }
             }
-            let text_style = s.text_style();
+            let mut text_style = s.text_style();
+            if placeholder.is_some() && n.uses_default_font_for_placeholder() {
+                text_style.family = crate::FontFamily::Default;
+            }
             let (scroll_x, scroll_y) = decoration.map(|d| d.scroll).unwrap_or_default();
             let scroll = if let Some((_, _, use_horizontal_offset)) = placeholder {
                 // A cleared field can retain scroll from its previous value.
@@ -1245,8 +1659,21 @@ fn compile_into<Op: CompileOp>(
             }
         }
     }
+    let end = computed.paint_order.len();
+    while let Some(boundary) = pending.next_if(|boundary| {
+        boundary.index == end
+            && !boundary.opens
+            && !matches!(boundary.scope, scopes::Scope::Effect(_))
+    }) {
+        emit_boundary(&mut ops, boundary);
+    }
+    if let Some(scrollbars) = options.scrollbars {
+        for (_, scroller) in pending_scrollbars {
+            emit_scrollbar(&mut ops, dom, computed, scroller, scrollbars);
+        }
+    }
     for boundary in pending {
-        debug_assert_eq!(boundary.index, computed.paint_order.len());
+        debug_assert_eq!(boundary.index, end);
         emit_boundary(&mut ops, boundary);
     }
     ops.ops

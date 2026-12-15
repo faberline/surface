@@ -1,0 +1,109 @@
+/* Material 3 Dialog */
+@layer surface-material {
+  .sm-dialog {
+    --sm-dialog-bg: var(--md-sys-color-surface-container-high);
+    --sm-dialog-radius: var(--md-sys-shape-corner-extra-large, 28px);
+    --sm-dialog-shadow: var(--md-sys-elevation-level3);
+    --sm-dialog-min-width: 280px;
+    --sm-dialog-max-width: 560px;
+
+    padding: 0;
+    margin: auto;
+    border: 0;
+    border-radius: var(--sm-dialog-radius);
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface);
+    min-inline-size: min(var(--sm-dialog-min-width), calc(100vw - 32px));
+    max-inline-size: min(var(--sm-dialog-max-width), calc(100vw - 32px));
+    max-block-size: calc(100vh - 48px);
+    overflow: visible;
+  }
+
+  .sm-dialog::backdrop {
+    background-color: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  }
+
+  .sm-dialog__surface {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-sizing: border-box;
+    padding: 24px;
+    border-radius: var(--sm-dialog-radius);
+    background-color: var(--sm-dialog-bg);
+    box-shadow: var(--sm-dialog-shadow);
+    max-block-size: calc(100vh - 48px);
+    overflow-y: auto;
+  }
+
+  .sm-dialog__header {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sm-dialog__header--centered {
+    align-items: center;
+    text-align: center;
+  }
+
+  .sm-dialog__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--md-sys-color-secondary);
+  }
+
+  .sm-dialog__icon svg {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+
+  .sm-dialog__headline {
+    margin: 0;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-headline-small-font);
+    font-size: var(--md-sys-typescale-headline-small-size);
+    line-height: var(--md-sys-typescale-headline-small-line-height);
+    letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+    font-weight: var(--md-sys-typescale-headline-small-weight);
+  }
+
+  .sm-dialog__supporting {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+    font-weight: var(--md-sys-typescale-body-medium-weight);
+  }
+
+  .sm-dialog__body {
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+  }
+
+  .sm-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    padding-block-start: 8px;
+  }
+
+  .sm-dialog:focus-visible {
+    outline: var(--md-sys-state-focus-ring-width, 3px) solid var(--md-sys-color-secondary);
+    outline-offset: var(--md-sys-state-focus-ring-gap, 2px);
+  }
+
+  @media (forced-colors: active) {
+    .sm-dialog__surface {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+  }
+}

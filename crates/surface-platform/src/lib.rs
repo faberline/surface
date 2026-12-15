@@ -297,6 +297,16 @@ impl From<accesskit_winit::Event> for UserEvent {
         Self::AccessKit(event)
     }
 }
+#[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+struct PendingWait {
+    id: u64,
+    condition: surface_app::devtools_wait::WaitCondition,
+    started: std::time::Instant,
+    deadline: std::time::Instant,
+    start_frames: u32,
+    reply: devtools::DevtoolsReply,
+}
+
 struct Host<A: Application> {
     runtime: Rc<RefCell<Runtime<A>>>,
     config: HostConfig<A::Message>,
@@ -337,11 +347,17 @@ struct Host<A: Application> {
     devtools: Option<devtools::DevtoolsServer>,
     #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
     trace: Option<trace_file::TraceFile>,
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    pending_waits: Vec<PendingWait>,
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    redraw_pending: bool,
     pointer: (f32, f32),
     touch: touch_route::TouchRoute,
     #[cfg(not(target_arch = "wasm32"))]
     cursor: surface_app::CursorStyle,
     mods: key_order::Mods,
+    #[cfg(target_os = "macos")]
+    left_alt: bool,
     #[cfg(not(target_arch = "wasm32"))]
     route: pointer_route::PointerRoute,
     #[cfg(target_arch = "wasm32")]
@@ -413,11 +429,17 @@ impl<A: Application> Host<A> {
             devtools: None,
             #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
             trace,
+            #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+            pending_waits: Vec::new(),
+            #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+            redraw_pending: false,
             pointer: (0., 0.),
             touch: touch_route::TouchRoute::default(),
             #[cfg(not(target_arch = "wasm32"))]
             cursor: surface_app::CursorStyle::Default,
             mods: key_order::Mods::default(),
+            #[cfg(target_os = "macos")]
+            left_alt: false,
             #[cfg(not(target_arch = "wasm32"))]
             route: pointer_route::PointerRoute::default(),
             #[cfg(target_arch = "wasm32")]
@@ -451,6 +473,14 @@ impl<A: Application> Host<A> {
     }
     /// End this app. On the web the event loop can serve other apps.
     fn exit(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+        for wait in self.pending_waits.drain(..) {
+            wait.reply.send(surface_devtools_protocol::Reply::error(
+                wait.id,
+                surface_devtools_protocol::ErrorCode::HostClosed,
+                "the application window closed while waiting",
+            ));
+        }
         #[cfg(not(target_arch = "wasm32"))]
         event_loop.exit();
         #[cfg(target_arch = "wasm32")]
@@ -536,7 +566,22 @@ impl<A: Application> Host<A> {
                         .as_ref()
                         .is_some_and(|gpu| screenshot::supports_format(gpu.config.format))
                 {
-                    &[surface_devtools_protocol::PAGE_SCREENSHOT]
+                    &[
+                        surface_devtools_protocol::PAGE_SCREENSHOT,
+                        "Wait.idle",
+                        "Wait.node",
+                        "Wait.text",
+                        "Trace.subscribe",
+                        "Trace.unsubscribe",
+                    ]
+                } else if server.is_some() {
+                    &[
+                        "Wait.idle",
+                        "Wait.node",
+                        "Wait.text",
+                        "Trace.subscribe",
+                        "Trace.unsubscribe",
+                    ]
                 } else {
                     &[]
                 };
@@ -559,6 +604,19 @@ impl<A: Application> Host<A> {
             reply.send(self.screenshot(event_loop, request));
             return;
         }
+        if request.method.starts_with("Wait.") {
+            self.devtools_wait(request, reply);
+            return;
+        }
+        if request.method == "Trace.subscribe" {
+            self.devtools_trace_subscribe(request, reply);
+            return;
+        }
+        if request.method == "Trace.unsubscribe" {
+            self.devtools_trace_unsubscribe(request, reply);
+            return;
+        }
+        let is_trace_stop = request.method == "Trace.stop";
         if self.gpu.is_none() || self.window.is_none() {
             reply.send(Reply::error(
                 request.id,
@@ -577,9 +635,12 @@ impl<A: Application> Host<A> {
             ));
             return;
         }
-        let mutating = request.method.starts_with("Action.");
+        let mutating = surface_devtools_protocol::is_mutating(&request.method);
         let id = request.id;
-        let response = self.runtime.borrow_mut().execute_devtools(request);
+        let response = self.runtime.borrow_mut().execute_devtools_measured(
+            request,
+            &mut self.gpu.as_mut().expect("checked above").renderer.text,
+        );
         if mutating {
             self.draw(event_loop);
             if self.error.is_some() {
@@ -591,7 +652,254 @@ impl<A: Application> Host<A> {
                 return;
             }
         }
+        if is_trace_stop && response.ok {
+            if let Some(server) = &self.devtools {
+                let next_seq = response
+                    .result
+                    .as_ref()
+                    .and_then(|r| r.get("next_seq"))
+                    .and_then(serde_json::Value::as_u64)
+                    .unwrap_or(0);
+                if let Ok(mut hub) = server.hub().lock() {
+                    hub.notify_stopped(next_seq);
+                }
+            }
+        } else {
+            self.publish_trace_subscribers();
+        }
         reply.send(response);
+    }
+
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    fn publish_trace_subscribers(&self) {
+        let Some(server) = &self.devtools else {
+            return;
+        };
+        let Ok(mut hub) = server.hub().lock() else {
+            return;
+        };
+        if hub.is_empty() {
+            return;
+        }
+        let runtime = self.runtime.borrow();
+        if let Some(recorder) = runtime.trace() {
+            hub.publish_from_recorder(recorder);
+        }
+    }
+
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    fn devtools_trace_subscribe(
+        &mut self,
+        request: surface_devtools_protocol::Request,
+        reply: devtools::DevtoolsReply,
+    ) {
+        use surface_devtools_protocol::{ErrorCode, Reply, VERSION};
+        if request.v != VERSION {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::UnsupportedVersion,
+                format!(
+                    "protocol version {} is not supported; this is version {VERSION}",
+                    request.v
+                ),
+            ));
+            return;
+        }
+        let Some(server) = &self.devtools else {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::NotReady,
+                "devtools server not ready",
+            ));
+            return;
+        };
+        let conn_id = request
+            .params
+            .get("_conn_id")
+            .and_then(serde_json::Value::as_u64)
+            .unwrap_or(0);
+        let after_seq = request
+            .params
+            .get("after_seq")
+            .and_then(serde_json::Value::as_u64);
+        let kinds = request
+            .params
+            .get("kinds")
+            .and_then(serde_json::Value::as_array)
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(|v| v.as_str().map(str::to_owned))
+                    .collect::<Vec<_>>()
+            });
+        let runtime = self.runtime.borrow();
+        let Some(recorder) = runtime.trace() else {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::NotReady,
+                "no trace is running",
+            ));
+            return;
+        };
+        let next_seq = recorder.next_seq();
+        let start_cursor = match after_seq {
+            Some(seq) => Some(seq),
+            None => next_seq.checked_sub(1),
+        };
+        let Ok(mut hub) = server.hub().lock() else {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::ActionFailed,
+                "subscriber lock poisoned",
+            ));
+            return;
+        };
+        let Some((tx, slow)) = hub.take_pending(conn_id) else {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::ActionFailed,
+                "missing subscriber channel",
+            ));
+            return;
+        };
+        if let Err(msg) = hub.subscribe_with_flag(conn_id, start_cursor, kinds, tx, slow) {
+            reply.send(Reply::error(request.id, ErrorCode::NotReady, msg));
+            return;
+        }
+        hub.publish_from_recorder(recorder);
+        reply.send(Reply::ok(
+            request.id,
+            serde_json::json!({ "subscribed": true, "next_seq": next_seq }),
+        ));
+    }
+
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    fn devtools_trace_unsubscribe(
+        &mut self,
+        request: surface_devtools_protocol::Request,
+        reply: devtools::DevtoolsReply,
+    ) {
+        use surface_devtools_protocol::{ErrorCode, Reply, VERSION};
+        if request.v != VERSION {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::UnsupportedVersion,
+                format!(
+                    "protocol version {} is not supported; this is version {VERSION}",
+                    request.v
+                ),
+            ));
+            return;
+        }
+        let conn_id = request
+            .params
+            .get("_conn_id")
+            .and_then(serde_json::Value::as_u64)
+            .unwrap_or(0);
+        let unsubscribed = self
+            .devtools
+            .as_ref()
+            .and_then(|s| s.hub().lock().ok())
+            .is_some_and(|mut hub| hub.unsubscribe(conn_id));
+        reply.send(Reply::ok(
+            request.id,
+            serde_json::json!({ "unsubscribed": unsubscribed }),
+        ));
+    }
+
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    fn devtools_wait(
+        &mut self,
+        request: surface_devtools_protocol::Request,
+        reply: devtools::DevtoolsReply,
+    ) {
+        use surface_devtools_protocol::{ErrorCode, Reply, VERSION};
+        if request.v != VERSION {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::UnsupportedVersion,
+                format!(
+                    "protocol version {} is not supported; this is version {VERSION}",
+                    request.v
+                ),
+            ));
+            return;
+        }
+        if self.gpu.is_none() || self.window.is_none() {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::NotReady,
+                "the application renderer is not ready",
+            ));
+            return;
+        }
+        let parsed = match surface_app::devtools_wait::parse_wait_request(
+            &request.method,
+            &request.params,
+        ) {
+            Ok(parsed) => parsed,
+            Err((code, message)) => {
+                reply.send(Reply::error(request.id, code, message));
+                return;
+            }
+        };
+        if self
+            .runtime
+            .borrow()
+            .wait_status(&parsed.condition, self.redraw_pending)
+            .is_ok()
+        {
+            reply.send(Reply::ok(
+                request.id,
+                serde_json::json!({"waited_ms": 0.0, "frames": 0}),
+            ));
+            return;
+        }
+        let now = std::time::Instant::now();
+        self.pending_waits.push(PendingWait {
+            id: request.id,
+            condition: parsed.condition,
+            started: now,
+            deadline: now + std::time::Duration::from_millis(parsed.timeout_ms),
+            start_frames: self.frames,
+            reply,
+        });
+    }
+
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    fn poll_pending_waits(&mut self) -> Option<std::time::Duration> {
+        if self.pending_waits.is_empty() {
+            return None;
+        }
+        let now = std::time::Instant::now();
+        let mut remaining = Vec::with_capacity(self.pending_waits.len());
+        let mut earliest: Option<std::time::Duration> = None;
+        let runtime = self.runtime.borrow();
+        for wait in self.pending_waits.drain(..) {
+            match runtime.wait_status(&wait.condition, self.redraw_pending) {
+                Ok(()) => {
+                    let waited_ms = wait.started.elapsed().as_secs_f64() * 1000.0;
+                    let frames = self.frames.saturating_sub(wait.start_frames);
+                    wait.reply.send(surface_devtools_protocol::Reply::ok(
+                        wait.id,
+                        serde_json::json!({"waited_ms": waited_ms, "frames": frames}),
+                    ));
+                }
+                Err(reason) if now >= wait.deadline => {
+                    wait.reply.send(surface_devtools_protocol::Reply::error(
+                        wait.id,
+                        surface_devtools_protocol::ErrorCode::Timeout,
+                        reason.to_string(),
+                    ));
+                }
+                Err(_) => {
+                    let left = wait.deadline.saturating_duration_since(now);
+                    earliest = Some(earliest.map_or(left, |cur| cur.min(left)));
+                    remaining.push(wait);
+                }
+            }
+        }
+        self.pending_waits = remaining;
+        earliest
     }
 
     #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
@@ -1016,10 +1324,7 @@ impl<A: Application> Host<A> {
                 follow_focus = true;
                 Ok(true)
             }
-            Action::ReleaseSpace => {
-                runtime.key_released(&Key::Space);
-                Ok(false)
-            }
+            Action::ReleaseKey(key) => Ok(runtime.release_key(&key)),
         });
         if follow_focus {
             if let Some(tree) = &mut self.web_accessibility {
@@ -1161,6 +1466,10 @@ impl<A: Application> Host<A> {
         };
         // Keep drawing while a transition runs. winit maps this to
         // requestAnimationFrame on the web.
+        #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+        {
+            self.redraw_pending = animating;
+        }
         if animating {
             window.request_redraw();
         }
@@ -1182,7 +1491,11 @@ impl<A: Application> Host<A> {
         };
         let view = frame.texture.create_view(&Default::default());
         #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
-        let present_start = self.trace.as_ref().map(|t| t.clock.now_ms());
+        let present_start = self
+            .runtime
+            .borrow_mut()
+            .trace_mut()
+            .map(surface_app::trace::Recorder::now_ms);
         if let Err(error) = gpu.renderer.render_extended_with_clear(
             &list,
             &view,
@@ -1214,12 +1527,19 @@ impl<A: Application> Host<A> {
         }
         self.frames += 1;
         #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
-        if let (Some(trace), Some(start)) = (&mut self.trace, present_start) {
-            let end = trace.clock.now_ms();
+        if let Some(start) = present_start {
             let mut runtime = self.runtime.borrow_mut();
             if let Some(recorder) = runtime.trace_mut() {
+                let end = recorder.now_ms();
                 recorder.record_present(start, end - start);
-                trace.drain(recorder);
+                if let Some(trace) = &mut self.trace {
+                    trace.drain(recorder);
+                }
+                if let Some(server) = &self.devtools {
+                    if let Ok(mut hub) = server.hub().lock() {
+                        hub.publish_from_recorder(recorder);
+                    }
+                }
             }
         }
         #[cfg(target_arch = "wasm32")]
@@ -1259,6 +1579,8 @@ impl<A: Application> Host<A> {
         self.sync_cursor();
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
         self.publish_accessibility(size, scale);
+        #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+        let _ = self.poll_pending_waits();
     }
 }
 impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
@@ -1291,11 +1613,15 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
         };
         #[cfg(target_os = "macos")]
-        let attributes = if self.config.option_as_meta {
+        let attributes = {
             use winit::platform::macos::{OptionAsAlt, WindowAttributesExtMacOS};
-            attributes.with_option_as_alt(OptionAsAlt::Both)
-        } else {
-            attributes
+            match self.config.option_as_meta {
+                host_config::OptionAsMeta::None => attributes,
+                host_config::OptionAsMeta::OnlyLeft => {
+                    attributes.with_option_as_alt(OptionAsAlt::OnlyLeft)
+                }
+                host_config::OptionAsMeta::Both => attributes.with_option_as_alt(OptionAsAlt::Both),
+            }
         };
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
         let attributes = attributes.with_visible(false);
@@ -1346,16 +1672,18 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
         }
         #[cfg(target_os = "macos")]
-        if let Some(menus) = self.config.native_menus.take() {
+        {
+            let (menus, explicit) = macos_menu::take_install_plan(&mut self.config.native_menus);
             let proxy = self.proxy.clone();
             match macos_menu::Menu::install(menus, move |action| {
                 let _ = proxy.send_event(UserEvent::MacMenu(action));
             }) {
                 Ok(menu) => self.native_menu = Some(menu),
-                Err(error) => {
+                Err(error) if explicit => {
                     self.fail(event_loop, error);
                     return;
                 }
+                Err(_) => {}
             }
         }
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
@@ -1573,6 +1901,11 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
         // A held wake never waits for a frame that cannot come. Run it, or
         // wake the loop when it is due, so the app does not stall.
         let sleep = self.poll_held_wake(event_loop);
+        #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+        let sleep = match (sleep, self.poll_pending_waits()) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
         #[cfg(not(target_arch = "wasm32"))]
         event_loop.set_control_flow(wake_control_flow(sleep));
         #[cfg(target_arch = "wasm32")]
@@ -1810,6 +2143,10 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::ModifiersChanged(m) => {
                 self.mods = key_route::from_winit_mods(m.state());
+                #[cfg(target_os = "macos")]
+                {
+                    self.left_alt = m.lalt_state() == winit::keyboard::ModifiersKeyState::Pressed;
+                }
             }
             WindowEvent::Focused(false) => {
                 #[cfg(target_arch = "wasm32")]
@@ -1843,11 +2180,15 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                 self.key_input(event_loop, event);
             }
             WindowEvent::KeyboardInput { event, .. }
-                if key_route::from_winit(&event.logical_key) == Some(Key::Space) =>
+                if matches!(
+                    key_route::from_winit(&event.logical_key),
+                    Some(Key::Space | Key::Enter)
+                ) =>
             {
+                let key = key_route::from_winit(&event.logical_key).unwrap();
                 #[cfg(target_arch = "wasm32")]
                 self.flush_held_key(event_loop);
-                self.runtime.borrow_mut().key_released(&Key::Space);
+                self.dispatch_input(event_loop, |runtime| Ok(runtime.release_key(&key)));
             }
             #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::Ime(event) => {
@@ -1991,8 +2332,20 @@ fn run_native<A: Application>(
         None
     };
     #[cfg(feature = "devtools")]
+    if let Some(level_raw) = std::env::var_os("SURFACE_LOG") {
+        let level_str = level_raw.to_string_lossy();
+        if let Ok(level) = level_str.parse::<log::LevelFilter>() {
+            let _ = surface_app::trace::install_logger(level);
+        }
+    }
+    #[cfg(feature = "devtools")]
     let trace = trace_file::TraceFile::from_env_value(std::env::var_os(trace_file::ENV))
         .map_err(HostError)?;
+    #[cfg(feature = "devtools")]
+    runtime.borrow_mut().set_trace_clock(Box::new(|| {
+        let clock = trace_file::TraceClock::now();
+        Box::new(move || clock.now_ms())
+    }));
     #[cfg(feature = "devtools")]
     if let Some(trace) = &trace {
         eprintln!("Surface trace: writing {}", trace.path().display());
@@ -2030,6 +2383,17 @@ fn run_native<A: Application>(
     // child stop or worker join does not freeze a visible window. This
     // runs on the `Err` path too, before `?` drops the runtime.
     let window = host.window.as_ref().map(Arc::downgrade);
+    #[cfg(feature = "devtools")]
+    if let Some(server) = &host.devtools {
+        let next_seq = host
+            .runtime
+            .borrow()
+            .trace()
+            .map_or(0, surface_app::trace::Recorder::next_seq);
+        if let Ok(mut hub) = server.hub().lock() {
+            hub.notify_closed(next_seq);
+        }
+    }
     #[cfg(feature = "devtools")]
     if let Some(trace) = &mut host.trace {
         if let Some(recorder) = host.runtime.borrow().trace() {

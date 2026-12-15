@@ -8,7 +8,9 @@ use crate::screenshot;
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 use surface_devtools_protocol::{
-    Request, PAGE_SCREENSHOT, SCREENSHOT_DEFAULT_MAX_SIDE, SCREENSHOT_MAX_SIDE, VERSION,
+    Request, DEFAULT_RING_SIZE, PAGE_SCREENSHOT, SCREENSHOT_DEFAULT_MAX_SIDE, SCREENSHOT_MAX_SIDE,
+    TRACE_DEFAULT_LIMIT, TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT, VERSION, WAIT_DEFAULT_TIMEOUT_MS,
+    WAIT_MAX_TIMEOUT_MS,
 };
 
 const SUPPORTED: [&str; 3] = ["2024-11-05", "2025-03-26", "2025-06-18"];
@@ -297,6 +299,63 @@ fn known(method: &str) -> (&'static str, Value) {
             json!({"type": "object", "properties": {
                 "id": string, "role": string, "name": string}}),
         ),
+        "DOM.bindings" => (
+            "List event binding kinds and flags on nodes without exporting closures or message values.",
+            json!({"type": "object", "properties": {}}),
+        ),
+        "DOM.scopes" => (
+            "Return the active focus and modal scope stack.",
+            json!({"type": "object", "properties": {}}),
+        ),
+        "DOM.style" => (
+            "Return the declared and presented Style of a node and whether it is mid-transition.",
+            json!({"type": "object", "properties": {"id": string}, "required": ["id"]}),
+        ),
+        "Paint.displayList" => (
+            "Return the surface.paint.v1 display list of the last frame, optionally filtered by owner stable id.",
+            json!({"type": "object", "properties": {
+                "owner": string
+            }}),
+        ),
+        "Layout.textLines" => (
+            "Return laid-out line boxes (text_range, bounds, baseline) for all text nodes or one node id.",
+            json!({"type": "object", "properties": {
+                "id": string
+            }}),
+        ),
+        "Input.dispatch" => (
+            "Dispatch one or more typed InputEvent items through Runtime::dispatch (pointer, scroll, drag, text, IME).",
+            json!({"type": "object", "properties": {
+                "events": {"type": "array", "items": {"type": "object"}, "minItems": 1, "maxItems": 256},
+                "event": {"type": "object"}
+            }}),
+        ),
+        "Wait.idle" => (
+            "Wait without blocking until the message queue is empty, needs_frame is false, layout is present, and no redraw is pending.",
+            json!({"type": "object", "properties": {
+                "timeout_ms": {"type": "integer", "minimum": 1, "maximum": WAIT_MAX_TIMEOUT_MS,
+                    "default": WAIT_DEFAULT_TIMEOUT_MS}
+            }}),
+        ),
+        "Wait.node" => (
+            "Wait until a node reaches a semantic state (present, absent, enabled, disabled, focused, in_scope).",
+            json!({"type": "object", "properties": {
+                "id": string,
+                "state": {"type": "string", "enum": ["present", "absent", "enabled", "disabled", "focused", "in_scope"]},
+                "timeout_ms": {"type": "integer", "minimum": 1, "maximum": WAIT_MAX_TIMEOUT_MS,
+                    "default": WAIT_DEFAULT_TIMEOUT_MS}
+            }, "required": ["id", "state"]}),
+        ),
+        "Wait.text" => (
+            "Wait until a node's accessible name or text-input display value matches equals/contains.",
+            json!({"type": "object", "properties": {
+                "id": string,
+                "equals": string,
+                "contains": string,
+                "timeout_ms": {"type": "integer", "minimum": 1, "maximum": WAIT_MAX_TIMEOUT_MS,
+                    "default": WAIT_DEFAULT_TIMEOUT_MS}
+            }}),
+        ),
         "Action.activate" => (
             "Activate a control, as a click or Enter would.",
             json!({"type": "object", "properties": {"id": string}, "required": ["id"]}),
@@ -333,6 +392,28 @@ fn known(method: &str) -> (&'static str, Value) {
                     "default": SCREENSHOT_DEFAULT_MAX_SIDE,
                     "description": "Maximum size of the longer side in pixels."}
             }}),
+        ),
+        "Trace.start" => (
+            "Attach a new trace ring recorder to the running application.",
+            json!({"type": "object", "properties": {
+                "capacity": {"type": "integer", "minimum": 1, "maximum": TRACE_MAX_CAPACITY,
+                    "default": DEFAULT_RING_SIZE,
+                    "description": "Number of records kept in the ring."}
+            }}),
+        ),
+        "Trace.read" => (
+            "Read trace records after an optional cursor sequence number.",
+            json!({"type": "object", "properties": {
+                "after_seq": {"type": "integer", "minimum": 0,
+                    "description": "Return records with seq strictly greater than after_seq."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": TRACE_MAX_LIMIT,
+                    "default": TRACE_DEFAULT_LIMIT,
+                    "description": "Maximum number of records to return."}
+            }}),
+        ),
+        "Trace.stop" => (
+            "Detach and discard the active trace recorder.",
+            json!({"type": "object", "properties": {}}),
         ),
         _ => (
             "Call a method the client has no schema for.",

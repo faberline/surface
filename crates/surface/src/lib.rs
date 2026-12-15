@@ -21,6 +21,7 @@ pub use surface_node::{SurfaceNode, SurfaceNodeKind, SurfaceProps, SurfaceRect};
 
 mod adjustable;
 mod cell_grid;
+mod edge_fade;
 mod fill_contour;
 mod geometry;
 mod layout;
@@ -30,6 +31,7 @@ mod paint;
 mod path_geometry;
 mod raster;
 mod scroll_extent;
+mod scrollbar;
 mod shadow;
 mod shape;
 mod style;
@@ -39,13 +41,14 @@ pub use adjustable::AdjustableValue;
 pub use cell_grid::{
     Cell, CellCursor, CellCursorShape, CellFlags, CellGrid, CellGridFit, CellGridPaint, CellMetrics,
 };
+pub use edge_fade::EdgeFade;
 pub use fill_contour::{FillContour, PathFill};
 pub use geometry::Rect;
 pub use layout::{
     ComputedDom, ComputedNode, LayoutEngine, LayoutError, MeasuredGroupLayout, TextMeasurer,
 };
 pub use microdom::{
-    DomError, DomSnapshot, GridRole, MicroDom, Node, NodeId, OverlayBoundary,
+    DomError, DomSnapshot, GridRole, ImageHandle, MicroDom, Node, NodeId, OverlayBoundary,
     OverlayHorizontalEdge, RangeValue, Role,
 };
 pub use motion::{Easing, Transition};
@@ -53,13 +56,22 @@ pub use motion::{Easing, Transition};
 pub use paint::PaintGroupEffect;
 pub use paint::{
     AlignedTextPaint, DisplayList, ExtendedDisplayList, ExtendedPaintOp, InteractionState, PaintOp,
-    PaintTransform, TextAlignment, TextDecoration, TextSelectionColors, TextSelectionPaint,
-    TextSelectionRegion,
+    PaintTransform, RichTextPaint, TextAlignment, TextDecoration, TextSelectionColors,
+    TextSelectionPaint, TextSelectionRegion,
 };
 pub use raster::{RasterImage, RasterPaint};
 pub use scroll_extent::scroll_extent;
+pub use scrollbar::{
+    drag_offset, page_offset, scrollbar_layout, Bar, ScrollbarLayout, ScrollbarMetrics,
+    ScrollbarPaint, ScrollbarPaintEntry, ScrollbarThumbState,
+};
 pub use shadow::BoxShadow;
 pub use shape::Corners;
-pub use style::{Align, Color, Direction, Insets, Length, Position, Style};
+pub use style::{
+    Align, Color, Direction, Display, Edges, Insets, Length, Position, Style, Transform2D,
+};
 pub use text_layout::{TextCluster, TextLayout};
-pub use typography::{FontFamily, TextScaling, TextStyle};
+pub use typography::{FontFamily, TextScaling, TextSpan, TextStyle};
+
+#[cfg(feature = "testing")]
+pub mod testing;

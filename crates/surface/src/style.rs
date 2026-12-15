@@ -31,6 +31,71 @@ pub enum Align {
     End,
     #[default]
     Stretch,
+    /// Main-axis distribution for [`Style::justify`]. Rejected in `align` and `align_self`.
+    SpaceBetween,
+    /// Main-axis distribution for [`Style::justify`]. Rejected in `align` and `align_self`.
+    SpaceAround,
+    /// Main-axis distribution for [`Style::justify`]. Rejected in `align` and `align_self`.
+    SpaceEvenly,
+}
+impl Align {
+    pub(crate) fn is_cross_axis(self) -> bool {
+        matches!(self, Self::Start | Self::Center | Self::End | Self::Stretch)
+    }
+}
+
+/// Layout participation mode for a node.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Display {
+    #[default]
+    Flex,
+    Block,
+    None,
+}
+impl Display {
+    fn is_default(&self) -> bool {
+        matches!(self, Self::Flex)
+    }
+}
+
+/// Per-edge logical pixel lengths (`left`, `top`, `right`, `bottom`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Edges {
+    pub left: f32,
+    pub top: f32,
+    pub right: f32,
+    pub bottom: f32,
+}
+impl Edges {
+    pub const ZERO: Self = Self::all(0.);
+
+    pub const fn all(value: f32) -> Self {
+        Self::new(value, value, value, value)
+    }
+
+    pub const fn new(left: f32, top: f32, right: f32, bottom: f32) -> Self {
+        Self {
+            left,
+            top,
+            right,
+            bottom,
+        }
+    }
+
+    pub fn is_zero(&self) -> bool {
+        self.left == 0. && self.top == 0. && self.right == 0. && self.bottom == 0.
+    }
+
+    pub(crate) fn is_valid(&self) -> bool {
+        [self.left, self.top, self.right, self.bottom]
+            .into_iter()
+            .all(|v| v.is_finite() && v >= 0.)
+    }
+
+    pub(crate) fn uniform(&self) -> Option<f32> {
+        (self.left == self.top && self.top == self.right && self.right == self.bottom)
+            .then_some(self.left)
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -57,6 +122,63 @@ impl Insets {
             right: Length::Px(value),
             bottom: Length::Px(value),
         }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Transform2D {
+    pub translate_x: f32,
+    pub translate_y: f32,
+    pub scale_x: f32,
+    pub scale_y: f32,
+}
+
+impl Default for Transform2D {
+    fn default() -> Self {
+        Self {
+            translate_x: 0.,
+            translate_y: 0.,
+            scale_x: 1.,
+            scale_y: 1.,
+        }
+    }
+}
+
+impl Transform2D {
+    pub const fn translate(x: f32, y: f32) -> Self {
+        Self {
+            translate_x: x,
+            translate_y: y,
+            scale_x: 1.,
+            scale_y: 1.,
+        }
+    }
+
+    pub const fn scale(x: f32, y: f32) -> Self {
+        Self {
+            translate_x: 0.,
+            translate_y: 0.,
+            scale_x: x,
+            scale_y: y,
+        }
+    }
+
+    pub fn is_valid(self) -> bool {
+        self.translate_x.is_finite()
+            && self.translate_y.is_finite()
+            && self.scale_x.is_finite()
+            && self.scale_y.is_finite()
+            && self.scale_x >= 0.
+            && self.scale_y >= 0.
+    }
+
+    pub fn apply_rect(self, rect: crate::Rect) -> crate::Rect {
+        crate::Rect::new(
+            rect.x * self.scale_x + self.translate_x,
+            rect.y * self.scale_y + self.translate_y,
+            rect.width * self.scale_x,
+            rect.height * self.scale_y,
+        )
     }
 }
 
@@ -114,6 +236,33 @@ pub struct Style {
     pub letter_spacing: f32,
     #[serde(default, skip_serializing_if = "is_default_family")]
     pub font_family: FontFamily,
+    /// Optional 2D affine scale + translation applied to `bounds` and `clip`
+    /// in `ComputedDom` (schema v1 optional field).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transform: Option<Transform2D>,
+    /// Layout participation mode (`Flex`, `Block`, or `None`). Omitted from JSON while `Flex`.
+    #[serde(default, skip_serializing_if = "Display::is_default")]
+    pub display: Display,
+    /// Outer margin in logical pixels. Omitted from JSON while all edges are zero.
+    #[serde(default, skip_serializing_if = "Edges::is_zero")]
+    pub margin: Edges,
+    /// Per-edge inner padding. When `Some`, wins over legacy `padding` (even when all zero).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub padding_edges: Option<Edges>,
+    /// Per-edge border widths that participate in layout and inset text.
+    ///
+    /// When `Some`, wins over legacy `border_width` during paint. Equal edges with a radius
+    /// or corners use the rounded outline stroke; unequal edges with a radius paint square
+    /// edge strips.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub border_edges: Option<Edges>,
+    /// Flex shrink factor (`0.0` by default). Omitted from JSON while zero.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub shrink: f32,
+    /// Cross-axis alignment override for this item. Rejects `SpaceBetween`, `SpaceAround`,
+    /// and `SpaceEvenly`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub align_self: Option<Align>,
 }
 impl Default for Style {
     fn default() -> Self {
@@ -150,6 +299,13 @@ impl Default for Style {
             line_height: None,
             letter_spacing: 0.,
             font_family: FontFamily::Default,
+            transform: None,
+            display: Display::Flex,
+            margin: Edges::ZERO,
+            padding_edges: None,
+            border_edges: None,
+            shrink: 0.,
+            align_self: None,
         }
     }
 }
@@ -291,5 +447,45 @@ impl Style {
     pub fn transition(mut self, value: Transition) -> Self {
         self.transition = Some(value);
         self
+    }
+    pub fn transform(mut self, value: Transform2D) -> Self {
+        self.transform = Some(value);
+        self
+    }
+    pub fn display(mut self, value: Display) -> Self {
+        self.display = value;
+        self
+    }
+    pub fn margin(mut self, value: Edges) -> Self {
+        self.margin = value;
+        self
+    }
+    /// Per-edge padding. Wins over legacy `padding` even when all edges are zero.
+    pub fn padding_edges(mut self, value: Edges) -> Self {
+        self.padding_edges = Some(value);
+        self
+    }
+    /// Per-edge border widths that participate in layout and inset text.
+    ///
+    /// Sets `border_color` as well. Equal edges with a radius or corners use the
+    /// rounded outline stroke; unequal edges with a radius paint square edge strips.
+    pub fn border_edges(mut self, widths: Edges, color: Color) -> Self {
+        self.border_edges = Some(widths);
+        self.border_color = color;
+        self
+    }
+    pub fn shrink(mut self, value: f32) -> Self {
+        self.shrink = value;
+        self
+    }
+    /// Cross-axis alignment override for this item (`Start`, `Center`, `End`, or `Stretch`).
+    pub fn align_self(mut self, value: Align) -> Self {
+        self.align_self = Some(value);
+        self
+    }
+    /// Effective padding per edge: `padding_edges` when set, otherwise `Edges::all(self.padding)`.
+    pub fn effective_padding(&self) -> Edges {
+        self.padding_edges
+            .unwrap_or_else(|| Edges::all(self.padding))
     }
 }

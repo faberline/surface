@@ -169,6 +169,7 @@ fn every_type_round_trips() {
     }
     let mut inputs = vec![
         InputEvent::PointerDown { x: 1.5, y: 2.0 },
+        InputEvent::SecondaryDown { x: 3.0, y: 4.0 },
         InputEvent::PointerUp { x: 1.5, y: 2.0 },
         InputEvent::PointerMove { x: 0.0, y: 4.25 },
         InputEvent::PointerLeave,
@@ -268,6 +269,34 @@ fn capabilities_current_describes_the_crate() {
         ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"]
     );
     assert!(caps.methods.iter().any(|m| m == "Devtools.capabilities"));
+    for method in [
+        "DOM.snapshot",
+        "DOM.query",
+        "DOM.bindings",
+        "DOM.scopes",
+        "DOM.style",
+        "Action.activate",
+        "Action.fill",
+        "Action.setValue",
+        "Action.key",
+        "Paint.displayList",
+        "Layout.textLines",
+        "Wait.idle",
+        "Wait.node",
+        "Wait.text",
+        "Trace.subscribe",
+        "Trace.unsubscribe",
+    ] {
+        assert!(METHODS.contains(&method), "METHODS is missing {method}");
+        assert!(
+            caps.methods.iter().any(|m| m == method),
+            "Capabilities::current() is missing {method}"
+        );
+    }
+    assert!(caps.domains.iter().any(|d| d == "DOM"));
+    assert!(caps.domains.iter().any(|d| d == "Action"));
+    assert!(caps.domains.iter().any(|d| d == "Paint"));
+    assert!(caps.domains.iter().any(|d| d == "Layout"));
     assert_eq!(caps.methods.len(), METHODS.len());
 }
 
@@ -278,11 +307,73 @@ fn parse_accepts_a_known_request() {
 }
 
 #[test]
+fn parse_accepts_dom_and_action_methods() {
+    for (method, params) in [
+        ("Devtools.capabilities", "{}"),
+        ("DOM.snapshot", "{}"),
+        ("DOM.query", r#"{"role":"button"}"#),
+        ("DOM.bindings", "{}"),
+        ("DOM.scopes", "{}"),
+        ("DOM.style", r#"{"id":"box"}"#),
+        ("Action.activate", r#"{"id":"ok"}"#),
+        ("Action.fill", r#"{"id":"name","value":"Ada"}"#),
+        ("Action.setValue", r#"{"id":"vol","value":0.5}"#),
+        ("Action.key", r#"{"key":"enter"}"#),
+        ("Paint.displayList", r#"{"owner":"ok"}"#),
+        ("Layout.textLines", r#"{"id":"para"}"#),
+        ("Wait.idle", r#"{"timeout_ms":1000}"#),
+        ("Wait.node", r#"{"id":"ok","state":"enabled"}"#),
+        ("Wait.text", r#"{"contains":"Done"}"#),
+    ] {
+        let with_params = format!(r#"{{"v":1,"id":1,"method":"{method}","params":{params}}}"#);
+        let parsed = parse_request(&with_params)
+            .unwrap_or_else(|reply| panic!("{method} rejected: {reply:?}"));
+        assert_eq!(parsed.method, method);
+
+        let no_params = format!(r#"{{"v":1,"id":2,"method":"{method}"}}"#);
+        let parsed = parse_request(&no_params)
+            .unwrap_or_else(|reply| panic!("{method} (no params) rejected: {reply:?}"));
+        assert_eq!(parsed.method, method);
+        assert_eq!(parsed.params, json!({}));
+    }
+}
+
+#[test]
 fn parse_rejects_unknown_method() {
     let reply = parse_request(r#"{"v":1,"id":9,"method":"Nope.nothing","params":{}}"#).unwrap_err();
     assert_eq!(reply.id, 9);
     assert!(!reply.ok);
     assert_eq!(reply.error.unwrap().code, ErrorCode::UnknownMethod);
+}
+
+#[test]
+fn is_mutating_matches_action_and_input_methods() {
+    for method in [
+        "Action.activate",
+        "Action.fill",
+        "Action.setValue",
+        "Action.key",
+        "Action.custom",
+        "Input.dispatch",
+        "Input.text",
+    ] {
+        assert!(is_mutating(method), "expected {method} to be mutating");
+    }
+    for method in [
+        "Devtools.capabilities",
+        "DOM.snapshot",
+        "DOM.query",
+        "Trace.start",
+        "Trace.stop",
+        "Trace.read",
+        "Page.screenshot",
+        "Wait.for",
+        "",
+        "action.activate",
+        "input.dispatch",
+    ] {
+        assert!(!is_mutating(method), "expected {method} not to be mutating");
+    }
 }
 
 #[test]
@@ -343,7 +434,7 @@ fn unknown_fields_are_tolerated() {
 
 // `Capabilities::current()` is pinned as exact text. It holds the
 // version and the method list.
-const CAPABILITIES_CURRENT: &str = r#"{"version":1,"domains":["Devtools","Trace","Page","Input","Wait"],"methods":["Devtools.capabilities","Trace.start","Trace.stop","Trace.read","Page.screenshot","Input.dispatch","Wait.for"],"limits":{"request_bytes":1048576,"response_bytes":16777216,"ring_size":4096},"schemas":["surface.dom.v1","surface.trace.v1","surface.paint.v1"]}"#;
+const CAPABILITIES_CURRENT: &str = r#"{"version":1,"domains":["Devtools","DOM","Action","Trace","Paint","Layout","Page","Input","Wait"],"methods":["Devtools.capabilities","DOM.snapshot","DOM.query","DOM.bindings","DOM.scopes","DOM.style","Action.activate","Action.fill","Action.setValue","Action.key","Trace.start","Trace.stop","Trace.read","Trace.subscribe","Trace.unsubscribe","Paint.displayList","Layout.textLines","Page.screenshot","Input.dispatch","Wait.idle","Wait.node","Wait.text"],"limits":{"request_bytes":1048576,"response_bytes":16777216,"ring_size":4096},"schemas":["surface.dom.v1","surface.trace.v1","surface.paint.v1"]}"#;
 
 // a reply is exactly one of ok-with-result or error.
 #[test]
@@ -390,6 +481,10 @@ fn input_events_are_exact_text() {
         (
             E::PointerDown { x: 1.5, y: 2.0 },
             r#"{"type":"pointer_down","x":1.5,"y":2.0}"#,
+        ),
+        (
+            E::SecondaryDown { x: 3.0, y: 4.0 },
+            r#"{"type":"secondary_down","x":3.0,"y":4.0}"#,
         ),
         (
             E::PointerUp { x: 1.5, y: 2.0 },

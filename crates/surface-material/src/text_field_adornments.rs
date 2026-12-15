@@ -46,13 +46,13 @@ impl<M> Default for TextFieldAdornments<'_, M> {
     }
 }
 
-pub(super) const ICON_SIZE: f32 = 24.;
-pub(super) const ACTION_SIZE: f32 = 48.;
-pub(super) const SIDE: f32 = 16.;
-pub(super) const ERROR_ACTION_GAP: f32 = 8.;
-const ICON_INSET: f32 = 52.;
-const AFFIX_GAP: f32 = 2.;
-const MIN_VALUE_WIDTH: f32 = 48.;
+pub(crate) const ICON_SIZE: f32 = 24.;
+pub(crate) const ACTION_SIZE: f32 = 48.;
+pub(crate) const SIDE: f32 = 16.;
+pub(crate) const ERROR_ACTION_GAP: f32 = 8.;
+pub(crate) const ICON_INSET: f32 = 52.;
+pub(crate) const AFFIX_GAP: f32 = 2.;
+pub(crate) const MIN_VALUE_WIDTH: f32 = 48.;
 
 #[derive(Debug)]
 pub(super) struct AffixText {

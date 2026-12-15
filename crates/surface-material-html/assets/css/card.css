@@ -1,0 +1,280 @@
+/* Material 3 Card (Elevated, Filled, Outlined; Passive, Link, Press, Toggle) */
+@layer surface-material {
+  .sm-card {
+    --sm-card-bg: var(--md-sys-color-surface);
+    --sm-card-border-color: transparent;
+    --sm-card-shadow: var(--md-sys-elevation-level0, none);
+    --sm-card-hover-shadow: var(--md-sys-elevation-level1);
+    --sm-card-title-color: var(--md-sys-color-on-surface);
+    --sm-card-body-color: var(--md-sys-color-on-surface-variant);
+    --sm-card-state-layer-opacity: 0;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sm-card-gap, 8px);
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--sm-card-padding, 16px);
+    margin: 0;
+    border: var(--sm-card-border-width, 1px) solid var(--sm-card-border-color);
+    border-radius: var(--sm-card-corner, 12px);
+    background-color: var(--sm-card-bg);
+    color: var(--sm-card-body-color);
+    box-shadow: var(--sm-card-shadow);
+    text-align: start;
+    transition:
+      background-color var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing),
+      border-color var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing),
+      box-shadow var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+  }
+
+  /* Kinds */
+  .sm-card--elevated {
+    --sm-card-bg: var(--md-sys-color-surface-container-low);
+    --sm-card-border-color: transparent;
+    --sm-card-shadow: var(--md-sys-elevation-level1);
+    --sm-card-hover-shadow: var(--md-sys-elevation-level2);
+  }
+
+  .sm-card--filled {
+    --sm-card-bg: var(--md-sys-color-surface-container-highest);
+    --sm-card-border-color: transparent;
+    --sm-card-shadow: var(--md-sys-elevation-level0, none);
+    --sm-card-hover-shadow: var(--md-sys-elevation-level1);
+  }
+
+  .sm-card--outlined {
+    --sm-card-bg: var(--md-sys-color-surface);
+    --sm-card-border-color: var(--md-sys-color-outline-variant);
+    --sm-card-shadow: var(--md-sys-elevation-level0, none);
+    --sm-card-hover-shadow: var(--md-sys-elevation-level1);
+  }
+
+  /* Action card button reset & state layer */
+  .sm-card--link,
+  .sm-card--press {
+    min-block-size: var(--sm-card-min-height, 48px);
+    cursor: pointer;
+  }
+
+  .sm-card--press {
+    font: inherit;
+    appearance: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sm-card--link::before,
+  .sm-card--press::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--sm-card-border-width, 1px));
+    border-radius: inherit;
+    background-color: var(--md-sys-color-on-surface);
+    opacity: var(--sm-card-state-layer-opacity);
+    pointer-events: none;
+    transition: opacity var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+  }
+
+  /* Action card hover, focus, press (passive cards never change on hover) */
+  @media (hover: hover) {
+    .sm-card--link:not(.sm-card--disabled):hover,
+    .sm-card--press:not(:disabled):hover {
+      --sm-card-state-layer-opacity: var(--md-sys-state-hover-opacity, 0.08);
+      box-shadow: var(--sm-card-hover-shadow);
+    }
+  }
+
+  .sm-card--press:focus-visible,
+  .sm-card--link:has(.sm-card__target:focus-visible) {
+    --sm-card-state-layer-opacity: var(--md-sys-state-focus-opacity, 0.1);
+    outline: var(--md-sys-state-focus-ring-width, 3px) solid var(--md-sys-color-secondary);
+    outline-offset: var(--md-sys-state-focus-ring-gap, 2px);
+  }
+
+  .sm-card--outlined.sm-card--press:focus-visible,
+  .sm-card--outlined.sm-card--link:has(.sm-card__target:focus-visible) {
+    --sm-card-border-color: var(--md-sys-color-on-surface);
+  }
+
+  .sm-card--link:not(.sm-card--disabled):active,
+  .sm-card--link:not(.sm-card--disabled).sm-card--pressing,
+  .sm-card--press:not(:disabled):active,
+  .sm-card--press:not(:disabled).sm-card--pressing {
+    --sm-card-state-layer-opacity: var(--md-sys-state-pressed-opacity, 0.1);
+  }
+
+  /* Parts */
+  .sm-card__media {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--sm-card-corner, 12px);
+  }
+
+  .sm-card__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sm-card-heading-gap, 4px);
+  }
+
+  .sm-card__title {
+    margin: 0;
+    color: var(--sm-card-title-color);
+    font-family: var(--md-sys-typescale-title-large-font);
+    font-size: var(--md-sys-typescale-title-large-size);
+    line-height: var(--md-sys-typescale-title-large-line-height);
+    letter-spacing: var(--md-sys-typescale-title-large-tracking);
+    font-weight: var(--md-sys-typescale-title-large-weight);
+    overflow-wrap: anywhere;
+  }
+
+  .sm-card__subtitle,
+  .sm-card__supporting {
+    margin: 0;
+    color: var(--sm-card-body-color);
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+    font-weight: var(--md-sys-typescale-body-medium-weight);
+    overflow-wrap: anywhere;
+  }
+
+  .sm-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sm-card-gap, 8px);
+  }
+
+  .sm-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sm-card-gap, 8px);
+  }
+
+  /* Stretched link target (body & actions stay clickable above z-index 1) */
+  .sm-card__target {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .sm-card__target:focus-visible {
+    outline: none;
+  }
+
+  .sm-card--link:not(.sm-card--disabled) .sm-card__target::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: 1;
+  }
+
+  .sm-card--link .sm-card__body,
+  .sm-card--link .sm-card__actions {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Toggle selection mark (24px circle, always occupies layout slot) */
+  .sm-card__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-end;
+    inline-size: var(--sm-card-mark-size, 24px);
+    block-size: var(--sm-card-mark-size, 24px);
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    opacity: 0;
+    transition: opacity var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+  }
+
+  .sm-card__mark-icon {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+
+  .sm-card--press[aria-pressed="true"] .sm-card__mark {
+    opacity: 1;
+  }
+
+  /* Disabled press/toggle/link card */
+  .sm-card--press:disabled,
+  .sm-card--disabled {
+    cursor: default;
+    --sm-card-shadow: none;
+    --sm-card-hover-shadow: none;
+    --sm-card-state-layer-opacity: 0;
+    --sm-card-title-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-content-percent, 38%),
+      transparent
+    );
+    --sm-card-body-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface-variant) var(--md-sys-state-disabled-content-percent, 38%),
+      transparent
+    );
+  }
+
+  .sm-card--elevated.sm-card--press:disabled,
+  .sm-card--elevated.sm-card--disabled {
+    --sm-card-bg: var(--md-sys-color-surface);
+  }
+
+  .sm-card--filled.sm-card--press:disabled,
+  .sm-card--filled.sm-card--disabled {
+    --sm-card-bg: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 38%,
+      var(--md-sys-color-surface-container-highest)
+    );
+  }
+
+  .sm-card--outlined.sm-card--press:disabled,
+  .sm-card--outlined.sm-card--disabled {
+    --sm-card-bg: var(--md-sys-color-surface);
+    --sm-card-border-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-container-percent, 12%),
+      transparent
+    );
+  }
+
+  /* Forced colors */
+  @media (forced-colors: active) {
+    .sm-card {
+      background-color: Canvas;
+      color: CanvasText;
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+
+    .sm-card__title,
+    .sm-card__subtitle,
+    .sm-card__supporting {
+      color: CanvasText;
+    }
+
+    .sm-card__mark {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    .sm-card--press:disabled,
+    .sm-card--disabled,
+    .sm-card--press:disabled .sm-card__title,
+    .sm-card--press:disabled .sm-card__subtitle,
+    .sm-card--press:disabled .sm-card__supporting,
+    .sm-card--disabled .sm-card__title,
+    .sm-card--disabled .sm-card__subtitle,
+    .sm-card--disabled .sm-card__supporting {
+      color: GrayText;
+      border-color: GrayText;
+    }
+  }
+}

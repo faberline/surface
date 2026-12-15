@@ -2,7 +2,7 @@
 resolver = "2"
 members = ["crates/*", "examples/showcase", "examples/material-gallery", "xtask", "e2e"]
 exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit", "third-party/cosmic-text", "third-party/glyphon"]
-default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-element", "crates/surface-material-tokens", "crates/surface-material", "crates/surface-material-html"]
 
 [workspace.package]
 version = "0.1.136"
@@ -15,7 +15,10 @@ repository = "https://github.com/faberline/surface"
 surface = { path = "crates/surface" }
 ui-runtime = { path = "crates/ui-runtime" }
 surface-app = { path = "crates/surface-app" }
+surface-element = { path = "crates/surface-element" }
+surface-material-tokens = { path = "crates/surface-material-tokens" }
 surface-material = { path = "crates/surface-material" }
+surface-material-html = { path = "crates/surface-material-html" }
 # No default features here, so that a member can turn `bundled-fonts` off.
 # Each member that wants the bundled fonts asks for the feature.
 surface-wgpu = { path = "crates/surface-wgpu", default-features = false }
@@ -34,6 +37,7 @@ winit = "0.30.13"
 pollster = "0.4"
 bytemuck = { version = "1", features = ["derive"] }
 unicode-segmentation = "1.13"
+log = "0.4"
 
 [workspace.lints.clippy]
 mod_module_files = "deny"

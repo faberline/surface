@@ -2,7 +2,8 @@
 
 This page is about Surface's wasm target, which draws into a WebGPU canvas.
 It is not the only way that Surface is meant to appear on the web: see
-[decision 0004](decisions/0004-weave-and-surface.md).
+[decision 0004](decisions/0004-weave-and-surface.md) and
+[decision 0005](decisions/0005-webgpu-only-canvas.md) (WebGPU-only canvas).
 
 A Surface canvas can run in a page that other code owns. The page supplies the
 canvas. Surface draws into it, and removes everything it added when the page

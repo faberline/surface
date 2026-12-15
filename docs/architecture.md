@@ -49,8 +49,17 @@ loop. A close request that arrives after the loop began to exit is ignored. The 
 `std::process::exit` is not used. The host drops the GPU and the window
 first, then the app state, so cleanup in `Drop` does not run behind a frozen
 window. A caller of `run_runtime` that keeps its own `Rc<RefCell<Runtime>>`
-clone delays the app drop until that clone is gone. The web host has no window close and does
-not use this path.
+clone delays the app drop until that clone is gone. The web host has no window close and does not use this path.
+
+On macOS, `surface-platform` always rewires the default App menu Quit item
+(`Cmd+Q` and App menu Quit) so those exits route through
+`Application::close_requested` (honoring `CloseDecision::Cancel`), then exit
+the event loop normally and run `Application::drop`. Paths that reach AppKit
+`NSApplication terminate:` directly without going through the menu item (system
+logout, shutdown, Dock Quit), as well as `SIGTERM`, `SIGHUP`, `SIGKILL`, and
+crashes, still bypass `close_requested` and `Drop` because winit 0.30.13's app
+delegate does not expose `applicationShouldTerminate:` or an
+`applicationWillTerminate:` hook.
 
 ## App key handler
 
@@ -68,8 +77,11 @@ The hosts map winit and DOM keys to these types inside `surface-platform`
   semantic keys have no function keys; a test calls `Runtime::key`.
 - **Option as Meta (native macOS only).** By default Option types special
   characters, so Option+b reaches the handler as `"∫"` with `alt`.
-  `HostConfig::with_option_as_meta` gives `Character("b")` with `alt`, and
-  Option then types no character into a field.
+  `HostConfig::with_option_as_meta` treats both Option keys as Meta, and
+  `HostConfig::with_left_option_as_meta` treats only the left Option key as
+  Meta while keeping the right Option key on the macOS layout for accented and
+  special characters. When active for the pressed Option key, Option+b gives
+  `Character("b")` with `alt` and types no character into a field.
 - **Control chords under a non-Latin input source (native macOS).** The
   Zhuyin layout gives `"ㄏ"` for the C key, also with Control. The handler
   gets the printable ASCII character of the last used ASCII-capable layout:
@@ -301,5 +313,7 @@ from `CellGrid::text`, still holds the character.
 
 Product positioning is a proposal: see [decision 0001](decisions/0001-positioning.md).
 
-Material components for HTML pages are designed but not built: see
-[Material components for HTML pages](material-web.md).
+Material components for HTML pages are implemented in `surface-material-tokens`
+and `surface-material-html` (all 11 Material 3 HTML component families, static
+`@layer surface-material` CSS, and strict CSP-safe Light-DOM Custom Elements):
+see [Material components for HTML pages](material-web.md).

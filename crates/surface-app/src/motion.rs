@@ -863,10 +863,18 @@ impl<A: Application> Runtime<A> {
     pub fn set_time(&mut self, now_ms: f64) {
         if now_ms.is_finite() && self.motion.now.is_none_or(|now| now_ms >= now) {
             self.motion.now = Some(now_ms);
+            #[cfg(feature = "devtools")]
+            if let Some(recorder) = self.replay.as_mut() {
+                recorder.set_time(now_ms);
+            }
         }
     }
     /// Apply style changes immediately. Running transitions finish at the next render.
     pub fn set_reduced_motion(&mut self, reduce: bool) {
+        #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.record_reduced_motion(reduce);
+        }
         self.motion.reduced = reduce;
         if reduce {
             self.cancel_press_ripple();
@@ -880,6 +888,7 @@ impl<A: Application> Runtime<A> {
     /// Hosts should render again on the next frame while this is true.
     pub fn needs_frame(&self) -> bool {
         self.animation_request_next
+            || self.scrollbars.needs_frame()
             || ((self.motion.running
                 || self.press_ripple.needs_frame()
                 || self.editor_motion.running)

@@ -2,9 +2,9 @@ use surface::{Rect, TextMeasurer, TextStyle};
 
 use crate::text_field_adornments::physical;
 
-const ROW_GAP: f32 = 4.;
-const COLUMN_GAP: f32 = 16.;
-const MIN_HELP_WIDTH: f32 = 48.;
+pub(crate) const ROW_GAP: f32 = 4.;
+pub(crate) const COLUMN_GAP: f32 = 16.;
+pub(crate) const MIN_HELP_WIDTH: f32 = 48.;
 
 /// A character counter with a soft limit for a single-line Material field.
 ///

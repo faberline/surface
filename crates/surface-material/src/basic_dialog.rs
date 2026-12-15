@@ -1,12 +1,17 @@
 //! Material 3 Basic dialogs with separate heading, scroll body and actions.
 
 use surface::{
-    Align, Color, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
-    TextMeasurer, TextScaling,
+    Align, Color, FontFamily, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style,
+    TextAlignment, TextMeasurer, TextScaling, TextStyle,
 };
 use surface_app::{DisplayContrast, ModalDismissal, SystemContrastColors, View};
 
-use crate::{date_picker::button, shape, shape::LayoutDirection, typography, Elevation, Theme};
+use crate::{
+    date_picker::{button, disabled_ink},
+    shape,
+    shape::LayoutDirection,
+    typography, Elevation, Theme,
+};
 
 mod motion;
 pub use motion::BasicDialogMotion;
@@ -17,6 +22,7 @@ const CONTENT_INSET: f32 = 24.;
 const SECTION_GAP: f32 = 16.;
 const ACTION_GAP: f32 = 8.;
 const ACTION_SIDE_INSET: f32 = 12.;
+const FILLED_ACTION_SIDE_INSET: f32 = 16.;
 const ACTION_VERTICAL_INSET: f32 = 4.;
 const TOUCH_TARGET: f32 = 48.;
 const ACTION_FACE: f32 = 40.;
@@ -49,6 +55,23 @@ pub struct BasicDialogOptions<'a> {
     pub restore_focus_to: Option<&'a str>,
 }
 
+/// Visual treatment of the confirm action in a Basic dialog.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BasicDialogConfirmStyle {
+    /// Default text button, matching [`Theme::basic_dialog`].
+    #[default]
+    Text,
+    /// Filled primary button with Filled button colors, 40 dp face height, and pill corners.
+    Filled,
+}
+
+/// Appearance and enabled state of the confirm action in a Basic dialog.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BasicDialogConfirmOptions {
+    pub style: BasicDialogConfirmStyle,
+    pub disabled: bool,
+}
+
 /// Body views and actions authored by the application.
 pub struct BasicDialogContent<'a, M> {
     pub extra: Vec<View<M>>,
@@ -73,7 +96,43 @@ impl Theme {
         options: BasicDialogOptions<'_>,
         content: BasicDialogContent<'_, M>,
     ) -> Option<View<M>> {
-        self.build_basic_dialog(options, content, None, None)
+        self.build_basic_dialog(
+            options,
+            content,
+            BasicDialogConfirmOptions::default(),
+            None,
+            None,
+            None,
+        )
+    }
+
+    /// Build a Basic dialog with an explicit confirm action style and enabled state.
+    pub fn basic_dialog_with_confirm<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        confirm: BasicDialogConfirmOptions,
+    ) -> Option<View<M>> {
+        self.build_basic_dialog(options, content, confirm, None, None, None)
+    }
+
+    /// Build a Basic dialog whose supporting text uses a custom [`FontFamily`].
+    ///
+    /// Heading, extra content, and actions keep [`FontFamily::Default`].
+    pub fn basic_dialog_with_supporting_font<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        supporting_font: &FontFamily,
+    ) -> Option<View<M>> {
+        self.build_basic_dialog(
+            options,
+            content,
+            BasicDialogConfirmOptions::default(),
+            None,
+            None,
+            Some(supporting_font),
+        )
     }
 
     /// Build a Basic dialog using the host display contrast colors.
@@ -83,7 +142,50 @@ impl Theme {
         content: BasicDialogContent<'_, M>,
         contrast: DisplayContrast,
     ) -> Option<View<M>> {
-        self.build_basic_dialog(options, content, None, forced_colors(contrast))
+        self.build_basic_dialog(
+            options,
+            content,
+            BasicDialogConfirmOptions::default(),
+            None,
+            forced_colors(contrast),
+            None,
+        )
+    }
+
+    /// Build a Basic dialog with confirm options using the host display contrast colors.
+    pub fn basic_dialog_with_confirm_and_display_contrast<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        confirm: BasicDialogConfirmOptions,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.build_basic_dialog(
+            options,
+            content,
+            confirm,
+            None,
+            forced_colors(contrast),
+            None,
+        )
+    }
+
+    /// Build a Basic dialog with a custom supporting [`FontFamily`] and display contrast colors.
+    pub fn basic_dialog_with_supporting_font_and_display_contrast<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        supporting_font: &FontFamily,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.build_basic_dialog(
+            options,
+            content,
+            BasicDialogConfirmOptions::default(),
+            None,
+            forced_colors(contrast),
+            Some(supporting_font),
+        )
     }
 
     /// Build the current live or retiring frame of a Basic dialog.
@@ -99,9 +201,53 @@ impl Theme {
         open: bool,
         motion: &BasicDialogMotion,
     ) -> Option<View<M>> {
+        self.basic_dialog_with_confirm_and_motion(
+            options,
+            content,
+            BasicDialogConfirmOptions::default(),
+            open,
+            motion,
+        )
+    }
+
+    /// Build a moving Basic dialog with an explicit confirm action style and enabled state.
+    pub fn basic_dialog_with_confirm_and_motion<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        confirm: BasicDialogConfirmOptions,
+        open: bool,
+        motion: &BasicDialogMotion,
+    ) -> Option<View<M>> {
         motion
             .should_mount(open)
-            .then(|| self.build_basic_dialog(options, content, Some((open, motion)), None))
+            .then(|| {
+                self.build_basic_dialog(options, content, confirm, Some((open, motion)), None, None)
+            })
+            .flatten()
+    }
+
+    /// Build a moving Basic dialog whose supporting text uses a custom [`FontFamily`].
+    pub fn basic_dialog_with_supporting_font_and_motion<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        supporting_font: &FontFamily,
+        open: bool,
+        motion: &BasicDialogMotion,
+    ) -> Option<View<M>> {
+        motion
+            .should_mount(open)
+            .then(|| {
+                self.build_basic_dialog(
+                    options,
+                    content,
+                    BasicDialogConfirmOptions::default(),
+                    Some((open, motion)),
+                    None,
+                    Some(supporting_font),
+                )
+            })
             .flatten()
     }
 
@@ -114,14 +260,61 @@ impl Theme {
         motion: &BasicDialogMotion,
         contrast: DisplayContrast,
     ) -> Option<View<M>> {
+        self.basic_dialog_with_confirm_motion_and_display_contrast(
+            options,
+            content,
+            BasicDialogConfirmOptions::default(),
+            open,
+            motion,
+            contrast,
+        )
+    }
+
+    /// Build a moving Basic dialog with confirm options and host display contrast colors.
+    pub fn basic_dialog_with_confirm_motion_and_display_contrast<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        confirm: BasicDialogConfirmOptions,
+        open: bool,
+        motion: &BasicDialogMotion,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
         motion
             .should_mount(open)
             .then(|| {
                 self.build_basic_dialog(
                     options,
                     content,
+                    confirm,
                     Some((open, motion)),
                     forced_colors(contrast),
+                    None,
+                )
+            })
+            .flatten()
+    }
+
+    /// Build a moving Basic dialog with a custom supporting [`FontFamily`] and display contrast colors.
+    pub fn basic_dialog_with_supporting_font_motion_and_display_contrast<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        supporting_font: &FontFamily,
+        open: bool,
+        motion: &BasicDialogMotion,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        motion
+            .should_mount(open)
+            .then(|| {
+                self.build_basic_dialog(
+                    options,
+                    content,
+                    BasicDialogConfirmOptions::default(),
+                    Some((open, motion)),
+                    forced_colors(contrast),
+                    Some(supporting_font),
                 )
             })
             .flatten()
@@ -131,8 +324,10 @@ impl Theme {
         &self,
         options: BasicDialogOptions<'_>,
         content: BasicDialogContent<'_, M>,
+        confirm: BasicDialogConfirmOptions,
         motion: Option<(bool, &BasicDialogMotion)>,
         forced: Option<SystemContrastColors>,
+        supporting_font: Option<&FontFamily>,
     ) -> Option<View<M>> {
         let (window_width, window_height) = options.window_size;
         if [window_width, window_height, options.preferred_width]
@@ -203,6 +398,13 @@ impl Theme {
             if !children.is_empty() {
                 children.push(gap(SECTION_GAP));
             }
+            let supporting_style = match supporting_font {
+                Some(family) if !matches!(family, FontFamily::Default) => TextStyle {
+                    family: family.clone(),
+                    ..typography::BODY_MEDIUM
+                },
+                _ => typography::BODY_MEDIUM,
+            };
             let supporting = status_text.map(|text| {
                 View::new(
                     Node::new(Role::Text, text)
@@ -212,7 +414,7 @@ impl Theme {
                         .styled(
                             Style::column()
                                 .width(content_width)
-                                .with_text_style(typography::BODY_MEDIUM)
+                                .with_text_style(supporting_style.clone())
                                 .foreground(forced.map_or(self.colors.on_surface_variant, |c| {
                                     c.canvas.foreground
                                 })),
@@ -239,13 +441,22 @@ impl Theme {
         if !children.is_empty() {
             children.push(gap(CONTENT_INSET - ACTION_FACE_INSET));
         }
+        let confirm_id = id("confirm");
         let actions = content
             .cancel
-            .map(|action| self.basic_dialog_action(&id("cancel"), action, forced))
+            .map(|action| {
+                self.basic_dialog_action(
+                    &id("cancel"),
+                    action,
+                    BasicDialogConfirmOptions::default(),
+                    forced,
+                )
+            })
             .into_iter()
             .chain(std::iter::once(self.basic_dialog_action(
-                &id("confirm"),
+                &confirm_id,
                 content.confirm,
+                confirm,
                 forced,
             )))
             .flatten();
@@ -256,6 +467,7 @@ impl Theme {
                     .styled(Style::column().width(content_width))
                     .measured_group(ActionLayout {
                         rtl: options.direction == LayoutDirection::RightToLeft,
+                        filled_confirm: confirm.style == BasicDialogConfirmStyle::Filled,
                     }),
             )
             .children(actions),
@@ -306,7 +518,9 @@ impl Theme {
             .modal_dismissal(options.dismissal)
             .block_application_shortcuts();
         if let Some(target) = options.initial_focus {
-            panel = panel.modal_initial_focus(target);
+            if !(confirm.disabled && target == confirm_id) {
+                panel = panel.modal_initial_focus(target);
+            }
         }
         if let Some(target) = options.restore_focus_to {
             panel = panel.modal_focus_fallback(target);
@@ -341,11 +555,31 @@ impl Theme {
         &self,
         id: &str,
         (label, action): (&str, M),
+        confirm: BasicDialogConfirmOptions,
         forced: Option<SystemContrastColors>,
     ) -> [View<M>; 2] {
-        let ink = forced.map_or(self.colors.primary, |c| c.button.foreground);
+        let filled = confirm.style == BasicDialogConfirmStyle::Filled;
+        let disabled = confirm.disabled;
+        let (ink, background) = if let Some(colors) = forced {
+            if disabled {
+                (
+                    colors.disabled_text.unwrap_or(colors.canvas.foreground),
+                    Some(colors.canvas.background),
+                )
+            } else {
+                (colors.button.foreground, Some(colors.button.background))
+            }
+        } else if disabled {
+            let Color(r, g, b, _) = self.colors.on_surface;
+            (disabled_ink(self), filled.then_some(Color(r, g, b, 31)))
+        } else if filled {
+            (self.colors.on_primary, Some(self.colors.primary))
+        } else {
+            (self.colors.primary, None)
+        };
+        let message = (!disabled).then_some(action);
         [
-            self.dialog_action(id, label, Some(action), ink, forced, false),
+            self.dialog_action_with_background(id, label, message, ink, background, forced, false),
             View::new(
                 Node::new(Role::Group, "").text(label).styled(
                     Style::column()
@@ -366,11 +600,27 @@ impl Theme {
         forced: Option<SystemContrastColors>,
         icon_only: bool,
     ) -> View<M> {
+        let background = forced.map(|colors| colors.button.background);
+        self.dialog_action_with_background(id, name, message, ink, background, forced, icon_only)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn dialog_action_with_background<M>(
+        &self,
+        id: &str,
+        name: &str,
+        message: Option<M>,
+        ink: Color,
+        background: Option<Color>,
+        forced: Option<SystemContrastColors>,
+        icon_only: bool,
+    ) -> View<M> {
         let mut face = Style::column().corners(shape::FULL).state_layer(ink);
-        if let Some(colors) = forced {
-            face = face
-                .background(colors.button.background)
-                .border(2., colors.button.foreground);
+        if let Some(bg) = background {
+            face = face.background(bg);
+        }
+        if forced.is_some() {
+            face = face.border(2., ink);
         }
         let face = View::new(
             Node::new(Role::Group, "")
@@ -410,6 +660,7 @@ fn gap<M>(height: f32) -> View<M> {
 #[derive(Debug)]
 struct ActionLayout {
     rtl: bool,
+    filled_confirm: bool,
 }
 
 impl MeasuredGroupLayout for ActionLayout {
@@ -447,14 +698,21 @@ impl ActionLayout {
         width: f32,
         fonts: &mut dyn TextMeasurer,
     ) -> (Vec<Rect>, f32) {
+        let count = children.len() / 2;
         let metrics: Vec<_> = children
             .chunks_exact(2)
-            .map(|pair| {
+            .enumerate()
+            .map(|(index, pair)| {
                 let label = pair[1];
                 let text = label.text_value().unwrap_or_default();
                 let style = label.style().text_style();
                 let desired = fonts.measure_text(text, &style, None).0;
-                let side = ACTION_SIDE_INSET.min(width / 4.);
+                let base_side = if self.filled_confirm && index + 1 == count {
+                    FILLED_ACTION_SIDE_INSET
+                } else {
+                    ACTION_SIDE_INSET
+                };
+                let side = base_side.min(width / 4.);
                 let button_width = (desired + 2. * side).max(TOUCH_TARGET).min(width);
                 let line_width = (button_width - 2. * side).max(0.);
                 let (label_width, label_height) =

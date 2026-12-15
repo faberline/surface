@@ -8,19 +8,21 @@
 use crate::{HostError, UserEvent};
 use serde_json::{json, Value};
 use std::{
+    collections::HashMap,
     fs::OpenOptions,
     io::{Read, Write},
     net::{TcpListener, TcpStream},
     path::PathBuf,
     sync::{
-        atomic::{AtomicBool, AtomicUsize, Ordering},
-        mpsc, Arc,
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
+        mpsc, Arc, Mutex,
     },
     thread::JoinHandle,
     time::{Duration, Instant},
 };
 use surface_devtools_protocol::{
-    ErrorCode, Reply, Request, REQUEST_CAP_BYTES, RESPONSE_CAP_BYTES, VERSION,
+    ErrorCode, Reply, Request, REQUEST_CAP_BYTES, RESPONSE_CAP_BYTES, TRACE_MAX_SUBSCRIBERS,
+    TRACE_SUBSCRIBER_QUEUE_CAP, VERSION,
 };
 use winit::event_loop::EventLoopProxy;
 
@@ -38,6 +40,228 @@ const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(200);
 /// Open connections at one time. More are refused.
 const MAX_CONNECTIONS: usize = 8;
+
+/// Outbound event frame queued for one subscribed connection.
+#[derive(Debug)]
+pub(crate) enum OutboundEvent {
+    Line(String),
+    CloseWith(String),
+}
+
+struct SubscriberEntry {
+    conn_id: u64,
+    cursor: Option<u64>,
+    kinds: Option<Vec<String>>,
+    tx: mpsc::SyncSender<OutboundEvent>,
+    slow: Arc<AtomicBool>,
+    dropped_notified: bool,
+}
+
+/// Host-side registry of live `Trace.subscribe` connections (O17).
+///
+/// Never blocks on a slow consumer: uses `try_send` on bounded per-subscriber
+/// channels and drops overflowing subscribers with `slow_consumer`.
+pub(crate) struct SubscriberHub {
+    entries: Vec<SubscriberEntry>,
+    pending_channels: HashMap<u64, (mpsc::SyncSender<OutboundEvent>, Arc<AtomicBool>)>,
+}
+
+impl SubscriberHub {
+    pub(crate) fn new() -> Self {
+        Self {
+            entries: Vec::new(),
+            pending_channels: HashMap::new(),
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    pub(crate) fn register_pending(
+        &mut self,
+        conn_id: u64,
+        tx: mpsc::SyncSender<OutboundEvent>,
+        slow: Arc<AtomicBool>,
+    ) {
+        self.pending_channels.insert(conn_id, (tx, slow));
+    }
+
+    pub(crate) fn take_pending(
+        &mut self,
+        conn_id: u64,
+    ) -> Option<(mpsc::SyncSender<OutboundEvent>, Arc<AtomicBool>)> {
+        self.pending_channels.remove(&conn_id)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn subscribe(
+        &mut self,
+        conn_id: u64,
+        after_seq: Option<u64>,
+        kinds: Option<Vec<String>>,
+        tx: mpsc::SyncSender<OutboundEvent>,
+    ) -> Result<Arc<AtomicBool>, &'static str> {
+        let slow = Arc::new(AtomicBool::new(false));
+        self.subscribe_with_flag(conn_id, after_seq, kinds, tx, Arc::clone(&slow))?;
+        Ok(slow)
+    }
+
+    pub(crate) fn subscribe_with_flag(
+        &mut self,
+        conn_id: u64,
+        after_seq: Option<u64>,
+        kinds: Option<Vec<String>>,
+        tx: mpsc::SyncSender<OutboundEvent>,
+        slow: Arc<AtomicBool>,
+    ) -> Result<(), &'static str> {
+        self.entries.retain(|e| e.conn_id != conn_id);
+        if self.entries.len() >= TRACE_MAX_SUBSCRIBERS {
+            return Err("busy: subscriber limit reached (max 4)");
+        }
+        self.entries.push(SubscriberEntry {
+            conn_id,
+            cursor: after_seq,
+            kinds,
+            tx,
+            slow,
+            dropped_notified: false,
+        });
+        Ok(())
+    }
+
+    pub(crate) fn unsubscribe(&mut self, conn_id: u64) -> bool {
+        let before = self.entries.len();
+        self.entries.retain(|e| e.conn_id != conn_id);
+        self.pending_channels.remove(&conn_id);
+        self.entries.len() < before
+    }
+
+    #[cfg(test)]
+    pub(crate) fn broadcast_record(&mut self, seq: u64, kind: &str, record_json: &str) {
+        let mut i = 0;
+        while i < self.entries.len() {
+            let matches = self.entries[i]
+                .kinds
+                .as_ref()
+                .is_none_or(|allowed| allowed.iter().any(|k| k == kind));
+            if !matches {
+                self.entries[i].cursor = Some(seq);
+                i += 1;
+                continue;
+            }
+            let line =
+                format!("{{\"event\":\"Trace.record\",\"seq\":{seq},\"params\":{record_json}}}\n");
+            match self.entries[i].tx.try_send(OutboundEvent::Line(line)) {
+                Ok(()) => {
+                    self.entries[i].cursor = Some(seq);
+                    i += 1;
+                }
+                Err(mpsc::TrySendError::Full(_)) => {
+                    self.entries[i].slow.store(true, Ordering::Release);
+                    self.entries.swap_remove(i);
+                }
+                Err(mpsc::TrySendError::Disconnected(_)) => {
+                    self.entries.swap_remove(i);
+                }
+            }
+        }
+    }
+
+    pub(crate) fn publish_from_recorder(&mut self, recorder: &surface_app::trace::Recorder) {
+        if self.entries.is_empty() {
+            return;
+        }
+        let earliest = recorder.earliest_seq().unwrap_or(recorder.next_seq());
+        let mut json_buf = String::new();
+        let mut i = 0;
+        while i < self.entries.len() {
+            let mut drop_entry = false;
+            if !self.entries[i].dropped_notified {
+                self.entries[i].dropped_notified = true;
+                if let Some(after) = self.entries[i].cursor {
+                    let expected = after.saturating_add(1);
+                    if expected < earliest {
+                        let count = earliest - expected;
+                        let line = format!(
+                            "{{\"event\":\"Trace.dropped\",\"seq\":{earliest},\"params\":{{\"count\":{count}}}}}\n"
+                        );
+                        match self.entries[i].tx.try_send(OutboundEvent::Line(line)) {
+                            Ok(()) => {}
+                            Err(mpsc::TrySendError::Full(_)) => {
+                                self.entries[i].slow.store(true, Ordering::Release);
+                                drop_entry = true;
+                            }
+                            Err(mpsc::TrySendError::Disconnected(_)) => {
+                                drop_entry = true;
+                            }
+                        }
+                    }
+                }
+            }
+            if drop_entry {
+                self.entries.swap_remove(i);
+                continue;
+            }
+            let cursor = self.entries[i].cursor;
+            for record in recorder.records_after(cursor) {
+                let kind = record.kind().as_str();
+                let matches = self.entries[i]
+                    .kinds
+                    .as_ref()
+                    .is_none_or(|allowed| allowed.iter().any(|k| k == kind));
+                self.entries[i].cursor = Some(record.seq());
+                if !matches {
+                    continue;
+                }
+                json_buf.clear();
+                record.write_json(&mut json_buf);
+                let line = format!(
+                    "{{\"event\":\"Trace.record\",\"seq\":{},\"params\":{json_buf}}}\n",
+                    record.seq()
+                );
+                match self.entries[i].tx.try_send(OutboundEvent::Line(line)) {
+                    Ok(()) => {}
+                    Err(mpsc::TrySendError::Full(_)) => {
+                        self.entries[i].slow.store(true, Ordering::Release);
+                        drop_entry = true;
+                        break;
+                    }
+                    Err(mpsc::TrySendError::Disconnected(_)) => {
+                        drop_entry = true;
+                        break;
+                    }
+                }
+            }
+            if drop_entry {
+                self.entries.swap_remove(i);
+            } else {
+                i += 1;
+            }
+        }
+    }
+
+    pub(crate) fn notify_stopped(&mut self, next_seq: u64) {
+        let line = format!("{{\"event\":\"Trace.stopped\",\"seq\":{next_seq},\"params\":{{}}}}\n");
+        for entry in self.entries.drain(..) {
+            let _ = entry.tx.try_send(OutboundEvent::Line(line.clone()));
+        }
+    }
+
+    pub(crate) fn notify_closed(&mut self, next_seq: u64) {
+        let line = format!("{{\"event\":\"Trace.closed\",\"seq\":{next_seq},\"params\":{{}}}}\n");
+        for entry in self.entries.drain(..) {
+            let _ = entry.tx.try_send(OutboundEvent::CloseWith(line.clone()));
+        }
+    }
+}
+
+static NEXT_CONN_ID: AtomicU64 = AtomicU64::new(1);
 
 /// The reply channel for one native DevTools request.
 pub(crate) struct DevtoolsReply(mpsc::SyncSender<Reply>);
@@ -168,7 +392,7 @@ enum Next {
 
 /// Check one request line and run it. The token is checked before anything
 /// is dispatched.
-fn handle_line(line: &[u8], token: &str, dispatch: &impl Fn(Request) -> Reply) -> Next {
+fn handle_line(line: &[u8], token: &str, dispatch: &mut impl FnMut(Request) -> Reply) -> Next {
     let value: Value = match serde_json::from_slice(line) {
         Ok(value) => value,
         Err(error) => {
@@ -213,12 +437,59 @@ fn write_reply(stream: &mut TcpStream, reply: &Reply) -> bool {
         .is_ok()
 }
 
+fn drain_events(
+    stream: &mut TcpStream,
+    sub_rx: &mut Option<mpsc::Receiver<OutboundEvent>>,
+    slow_flag: &Option<Arc<AtomicBool>>,
+) -> bool {
+    if slow_flag
+        .as_ref()
+        .is_some_and(|flag| flag.load(Ordering::Acquire))
+    {
+        let msg = "{\"event\":\"Trace.dropped\",\"seq\":0,\"params\":{\"count\":1,\"reason\":\"slow_consumer\"}}\n";
+        let _ = stream
+            .write_all(msg.as_bytes())
+            .and_then(|_| stream.flush());
+        let _ = stream.shutdown(std::net::Shutdown::Both);
+        return false;
+    }
+    let Some(rx) = sub_rx.as_ref() else {
+        return true;
+    };
+    loop {
+        match rx.try_recv() {
+            Ok(OutboundEvent::Line(line)) => {
+                if stream
+                    .write_all(line.as_bytes())
+                    .and_then(|_| stream.flush())
+                    .is_err()
+                {
+                    return false;
+                }
+            }
+            Ok(OutboundEvent::CloseWith(line)) => {
+                let _ = stream
+                    .write_all(line.as_bytes())
+                    .and_then(|_| stream.flush());
+                let _ = stream.shutdown(std::net::Shutdown::Both);
+                return false;
+            }
+            Err(mpsc::TryRecvError::Empty) => return true,
+            Err(mpsc::TryRecvError::Disconnected) => {
+                *sub_rx = None;
+                return true;
+            }
+        }
+    }
+}
+
 /// Serve one connection until it closes, idles, fails or the server stops.
 fn serve(
     mut stream: TcpStream,
     token: &str,
     dispatch: &impl Fn(Request) -> Reply,
     stop: &AtomicBool,
+    hub: &Arc<Mutex<SubscriberHub>>,
 ) {
     if stream.set_nonblocking(false).is_err()
         || stream.set_read_timeout(Some(POLL)).is_err()
@@ -226,37 +497,96 @@ fn serve(
     {
         return;
     }
+    let conn_id = NEXT_CONN_ID.fetch_add(1, Ordering::Relaxed);
+    let mut sub_rx: Option<mpsc::Receiver<OutboundEvent>> = None;
+    let mut slow_flag: Option<Arc<AtomicBool>> = None;
     let mut reader = FrameReader::new(REQUEST_CAP_BYTES as usize);
+    let mut last_activity = Instant::now();
     loop {
-        match reader.next(&mut stream, stop, IDLE_TIMEOUT) {
+        if !drain_events(&mut stream, &mut sub_rx, &slow_flag) {
+            break;
+        }
+        let poll_window = if sub_rx.is_some() { POLL } else { IDLE_TIMEOUT };
+        match reader.next(&mut stream, stop, poll_window) {
+            Frame::Idle => {
+                if sub_rx.is_none() && last_activity.elapsed() >= IDLE_TIMEOUT {
+                    break;
+                }
+            }
             Frame::Line(line) if line.iter().all(u8::is_ascii_whitespace) => {}
-            Frame::Line(line) => match handle_line(&line, token, dispatch) {
-                Next::Reply(reply) => {
-                    if !write_reply(&mut stream, &reply) {
-                        return;
+            Frame::Line(line) => {
+                last_activity = Instant::now();
+                let mut pending_rx: Option<(mpsc::Receiver<OutboundEvent>, Arc<AtomicBool>)> = None;
+                let mut is_unsubscribe = false;
+                let mut wrapped = |mut req: Request| -> Reply {
+                    if req.method == "Trace.subscribe" {
+                        let (tx, rx) = mpsc::sync_channel(TRACE_SUBSCRIBER_QUEUE_CAP);
+                        let slow = Arc::new(AtomicBool::new(false));
+                        if let Ok(mut guard) = hub.lock() {
+                            guard.register_pending(conn_id, tx, Arc::clone(&slow));
+                        }
+                        if let Some(obj) = req.params.as_object_mut() {
+                            obj.insert("_conn_id".into(), json!(conn_id));
+                        } else {
+                            req.params = json!({ "_conn_id": conn_id });
+                        }
+                        pending_rx = Some((rx, slow));
+                    } else if req.method == "Trace.unsubscribe" {
+                        is_unsubscribe = true;
+                        if let Some(obj) = req.params.as_object_mut() {
+                            obj.insert("_conn_id".into(), json!(conn_id));
+                        } else {
+                            req.params = json!({ "_conn_id": conn_id });
+                        }
+                    }
+                    dispatch(req)
+                };
+                match handle_line(&line, token, &mut wrapped) {
+                    Next::Reply(reply) => {
+                        if reply.ok {
+                            if let Some((rx, slow)) = pending_rx.take() {
+                                sub_rx = Some(rx);
+                                slow_flag = Some(slow);
+                            } else if is_unsubscribe {
+                                sub_rx = None;
+                                slow_flag = None;
+                            }
+                        } else if pending_rx.is_some() {
+                            if let Ok(mut guard) = hub.lock() {
+                                guard.take_pending(conn_id);
+                            }
+                        }
+                        if !write_reply(&mut stream, &reply) {
+                            break;
+                        }
+                    }
+                    Next::Close(reply) => {
+                        write_reply(&mut stream, &reply);
+                        let _ = stream.shutdown(std::net::Shutdown::Both);
+                        break;
                     }
                 }
-                Next::Close(reply) => {
-                    write_reply(&mut stream, &reply);
-                    let _ = stream.shutdown(std::net::Shutdown::Both);
-                    return;
-                }
-            },
+            }
             Frame::TooLarge => {
+                log::warn!(
+                    target: "surface_platform",
+                    "devtools request line exceeded cap ({REQUEST_CAP_BYTES} bytes)"
+                );
                 let reply = Reply::error(
                     0,
                     ErrorCode::TooLarge,
                     format!("a request line is over the cap of {REQUEST_CAP_BYTES} bytes"),
                 );
                 write_reply(&mut stream, &reply);
-                // The line cannot be resynced. Read the rest for a moment, so
-                // the peer gets the reply and not a reset, then close.
                 let _ = stream.shutdown(std::net::Shutdown::Write);
                 drain(&mut stream, stop);
-                return;
+                break;
             }
-            Frame::Closed | Frame::Idle | Frame::Stopped | Frame::Failed => return,
+            Frame::Closed | Frame::Stopped | Frame::Failed => break,
         }
+    }
+    if let Ok(mut guard) = hub.lock() {
+        guard.unsubscribe(conn_id);
     }
 }
 
@@ -289,21 +619,29 @@ pub(crate) struct Server {
     path: PathBuf,
     token: String,
     stop: Arc<AtomicBool>,
+    hub: Arc<Mutex<SubscriberHub>>,
     worker: Option<JoinHandle<()>>,
 }
 
 type PendingRequest = (Request, DevtoolsReply);
+
+fn host_timeout_for(request: &Request) -> Duration {
+    surface_devtools_protocol::wait_host_timeout_ms(request)
+        .map(|ms| Duration::from_millis(ms) + Duration::from_secs(2))
+        .unwrap_or(HOST_TIMEOUT)
+}
 
 fn forward_to_host(
     request: Request,
     submit: impl FnOnce(Request, DevtoolsReply) -> Result<(), (ErrorCode, &'static str)>,
 ) -> Reply {
     let id = request.id;
+    let timeout = host_timeout_for(&request);
     let (sender, receiver) = mpsc::sync_channel(1);
     if let Err((code, message)) = submit(request, DevtoolsReply(sender)) {
         return Reply::error(id, code, message);
     }
-    receiver.recv_timeout(HOST_TIMEOUT).unwrap_or_else(|_| {
+    receiver.recv_timeout(timeout).unwrap_or_else(|_| {
         Reply::error(
             id,
             ErrorCode::HostTimeout,
@@ -313,6 +651,10 @@ fn forward_to_host(
 }
 
 impl Server {
+    pub(crate) fn hub(&self) -> &Arc<Mutex<SubscriberHub>> {
+        &self.hub
+    }
+
     pub(crate) fn session_path() -> Option<PathBuf> {
         std::env::var_os(ENV).map(PathBuf::from)
     }
@@ -398,11 +740,13 @@ impl Server {
             .open(&path)
             .map_err(|error| format!("session file {}: {error}", path.display()))?;
         let stop = Arc::new(AtomicBool::new(false));
+        let hub = Arc::new(Mutex::new(SubscriberHub::new()));
         // From here on, `Drop` removes the file we created.
         let mut server = Self {
             path,
             token: token.clone(),
             stop: stop.clone(),
+            hub: Arc::clone(&hub),
             worker: None,
         };
         serde_json::to_writer(&mut file, &session)?;
@@ -431,13 +775,17 @@ impl Server {
                                     continue;
                                 }
                                 let slot = Slot(open.clone());
-                                let (token, dispatch, stop) =
-                                    (token.clone(), dispatch.clone(), stop.clone());
+                                let (token, dispatch, stop, hub) = (
+                                    token.clone(),
+                                    dispatch.clone(),
+                                    stop.clone(),
+                                    Arc::clone(&hub),
+                                );
                                 let spawned = std::thread::Builder::new()
                                     .name("surface-devtools-conn".into())
                                     .spawn(move || {
                                         let _slot = slot;
-                                        serve(stream, &token, &dispatch, &stop);
+                                        serve(stream, &token, &dispatch, &stop, &hub);
                                     });
                                 // On a spawn error the closure, and its slot, drop here.
                                 drop(spawned);
@@ -751,5 +1099,61 @@ mod tests {
         let reply = call(&mut stream, &mut reader, &line);
         assert_eq!(reply["error"]["code"], "too_large");
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn non_wait_requests_keep_five_second_host_timeout() {
+        let non_wait = Request {
+            v: VERSION,
+            id: 1,
+            method: "DOM.snapshot".into(),
+            params: json!({}),
+        };
+        assert_eq!(host_timeout_for(&non_wait), Duration::from_secs(5));
+
+        let wait_default = Request {
+            v: VERSION,
+            id: 2,
+            method: "Wait.idle".into(),
+            params: json!({}),
+        };
+        assert_eq!(host_timeout_for(&wait_default), Duration::from_secs(7));
+
+        let wait_long = Request {
+            v: VERSION,
+            id: 3,
+            method: "Wait.node".into(),
+            params: json!({"id": "x", "state": "present", "timeout_ms": 12_000}),
+        };
+        assert_eq!(host_timeout_for(&wait_long), Duration::from_secs(14));
+    }
+
+    #[test]
+    fn subscriber_hub_enforces_limit_of_four_and_drops_slow_consumer_without_blocking() {
+        let mut hub = SubscriberHub::new();
+        let mut rxs = Vec::new();
+        for conn_id in 1..=4 {
+            let (tx, rx) = std::sync::mpsc::sync_channel(TRACE_SUBSCRIBER_QUEUE_CAP);
+            hub.subscribe(conn_id, None, None, tx).unwrap();
+            rxs.push(rx);
+        }
+        let (tx5, _rx5) = std::sync::mpsc::sync_channel(TRACE_SUBSCRIBER_QUEUE_CAP);
+        assert!(hub.subscribe(5, None, None, tx5).is_err());
+
+        // Push 2000 events into 1024-cap queues without reading: producer must not block
+        // and slow subscribers must be dropped.
+        let start = Instant::now();
+        for seq in 0..2000u64 {
+            hub.broadcast_record(seq, "Input", &format!("{{\"seq\":{seq}}}"));
+        }
+        assert!(
+            start.elapsed() < Duration::from_millis(500),
+            "broadcast blocked on slow consumer"
+        );
+        assert_eq!(
+            hub.len(),
+            0,
+            "all 4 slow consumers should have been dropped"
+        );
     }
 }

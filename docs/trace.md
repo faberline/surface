@@ -44,7 +44,16 @@ let recorder = runtime.detach_trace();   // stop; keeps the records
   reads records with `seq > n`. A cursor older than the ring returns what
   is left.
 - `Recorder::record_present(t_ms, dur_ms)` is for the host. The native
-  host calls it (see Host trace file).
+  host calls it whenever a recorder is attached, whether via
+  `SURFACE_TRACE` or via `Trace.start` over the devtools protocol.
+- Over the devtools protocol (`Trace.start`, `Trace.read`, `Trace.stop`),
+  the host installs a clock factory via `Runtime::set_trace_clock`.
+  `Trace.start {capacity?}` attaches a new ring (default 4096, max 65536)
+  and fails with `action_failed` if one is already running. `Trace.read
+  {after_seq?, limit?}` returns `records` (default limit 1000, max 10000),
+  `next_after_seq`, `more`, and `dropped`, returning `too_large` with a
+  fitting limit hint if the encoded array exceeds the response cap minus
+  64 KiB. `Trace.stop` detaches and discards the ring.
 
 ## Records
 
@@ -69,6 +78,7 @@ Each record has `seq`, `frame`, `kind`, `t_ms`, `dur_ms` and `data`.
 | `Paint` | `render`, motion and display list | `ops` |
 | `Present` | the host | `{}` |
 | `Error` | an `AppError` from an input call, `flush` or `render`; a host error (see Host trace file) | `message` |
+| `Log` | drained from `LogSink` when `install_logger` / `SURFACE_LOG=<level>` is active | `level`, `target`, `message` |
 
 The `Layout` span starts before the text-editing layout pass
 (`layout_editing`). It includes the reveal step, which scrolls the focused

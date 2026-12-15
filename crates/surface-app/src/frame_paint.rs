@@ -2,7 +2,7 @@ use crate::{controls::descendant, DisplayContrast, PaintTransformPainter};
 use std::{collections::BTreeMap, ops::Range};
 use surface::{
     ComputedDom, DisplayList, ExtendedDisplayList, InteractionState, MicroDom, NodeId,
-    PaintGroupEffect, PaintTransform, Rect, TextDecoration, TextSelectionColors,
+    PaintGroupEffect, PaintTransform, Rect, ScrollbarPaint, TextDecoration, TextSelectionColors,
 };
 
 pub(crate) fn selection_colors(contrast: DisplayContrast) -> Option<TextSelectionColors> {
@@ -85,6 +85,7 @@ pub(crate) fn extend_subtree_groups(
 pub(crate) trait FramePaint {
     const PAINT_GROUPS: bool = false;
 
+    #[allow(clippy::too_many_arguments)]
     fn compile(
         dom: &MicroDom,
         layout: &ComputedDom,
@@ -93,6 +94,7 @@ pub(crate) trait FramePaint {
         interaction: InteractionState,
         selection: Option<TextSelectionColors>,
         paint_groups: &[(Range<usize>, PaintGroupEffect)],
+        scrollbars: &ScrollbarPaint,
     ) -> Self;
 
     #[cfg(feature = "devtools")]
@@ -100,6 +102,7 @@ pub(crate) trait FramePaint {
 }
 
 impl FramePaint for DisplayList {
+    #[allow(clippy::too_many_arguments)]
     fn compile(
         dom: &MicroDom,
         layout: &ComputedDom,
@@ -108,8 +111,9 @@ impl FramePaint for DisplayList {
         interaction: InteractionState,
         _selection: Option<TextSelectionColors>,
         _paint_groups: &[(Range<usize>, PaintGroupEffect)],
+        scrollbars: &ScrollbarPaint,
     ) -> Self {
-        Self::compile_with_interaction(dom, layout, focused, decorations, interaction)
+        Self::compile_with_scrollbars(dom, layout, focused, decorations, interaction, scrollbars)
     }
 
     #[cfg(feature = "devtools")]
@@ -121,6 +125,7 @@ impl FramePaint for DisplayList {
 impl FramePaint for ExtendedDisplayList {
     const PAINT_GROUPS: bool = true;
 
+    #[allow(clippy::too_many_arguments)]
     fn compile(
         dom: &MicroDom,
         layout: &ComputedDom,
@@ -129,9 +134,10 @@ impl FramePaint for ExtendedDisplayList {
         interaction: InteractionState,
         selection: Option<TextSelectionColors>,
         paint_groups: &[(Range<usize>, PaintGroupEffect)],
+        scrollbars: &ScrollbarPaint,
     ) -> Self {
-        if !paint_groups.is_empty() {
-            return Self::compile_with_paint_groups(
+        if !paint_groups.is_empty() || !scrollbars.bars.is_empty() {
+            return Self::compile_with_paint_groups_and_scrollbars(
                 dom,
                 layout,
                 focused,
@@ -139,6 +145,7 @@ impl FramePaint for ExtendedDisplayList {
                 interaction,
                 selection,
                 paint_groups,
+                scrollbars,
             );
         }
         match selection {

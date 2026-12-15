@@ -91,6 +91,20 @@ pub fn run_with(
         cli::Command::SaveScreenshot { params, path } => {
             cli::execute_screenshot(conn.as_mut(), params, Path::new(&path), out, err)
         }
+        cli::Command::Follow {
+            after_seq,
+            kinds,
+            count,
+            timeout_ms,
+        } => cli::execute_follow(
+            conn.as_mut(),
+            after_seq,
+            &kinds,
+            count,
+            timeout_ms,
+            out,
+            err,
+        ),
         cli::Command::Mcp => match mcp::McpServer::new().serve(conn.as_mut(), input, out) {
             Ok(()) => 0,
             Err(error) => {
