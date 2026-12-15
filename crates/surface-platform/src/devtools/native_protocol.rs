@@ -1156,4 +1156,139 @@ mod tests {
             "all 4 slow consumers should have been dropped"
         );
     }
+
+    #[test]
+    fn subscriber_hub_publish_from_recorder_filters_kinds_notifies_dropped_stopped_and_closed() {
+        let mut recorder = surface_app::trace::Recorder::with_capacity(2, Box::new(|| 10.0));
+        recorder.record_present(1.0, 0.5);
+        recorder.record_present(2.0, 0.5);
+        recorder.record_present(3.0, 0.5);
+        recorder.record_present(4.0, 0.5);
+
+        let mut hub = SubscriberHub::new();
+        assert!(hub.is_empty());
+
+        // Subscribe with stale cursor 0 and filter `kinds: ["Present"]`.
+        let (tx, rx) = mpsc::sync_channel(16);
+        let _slow = hub
+            .subscribe(10, Some(0), Some(vec!["Present".into()]), tx)
+            .unwrap();
+        hub.publish_from_recorder(&recorder);
+
+        // First event must be Trace.dropped (seq 0..1 overwritten), followed by kept Present records.
+        let mut lines = Vec::new();
+        while let Ok(OutboundEvent::Line(l)) = rx.try_recv() {
+            lines.push(l);
+        }
+        assert!(
+            lines
+                .iter()
+                .any(|l| l.contains("\"event\":\"Trace.dropped\"")),
+            "expected Trace.dropped, got {lines:?}"
+        );
+        assert!(lines
+            .iter()
+            .any(|l| l.contains("\"event\":\"Trace.record\"")));
+
+        // Filter mismatch advances cursor without sending; disconnected receiver is pruned.
+        let (tx_drop, rx_drop) = mpsc::sync_channel(4);
+        hub.subscribe(12, None, Some(vec!["Input".into()]), tx_drop)
+            .unwrap();
+        hub.broadcast_record(99, "Present", "{\"seq\":99}");
+        let rec99 = rx.try_recv().unwrap();
+        assert!(matches!(rec99, OutboundEvent::Line(ref s) if s.contains("\"seq\":99")));
+        drop(rx_drop);
+        hub.broadcast_record(100, "Input", "{\"seq\":100}");
+
+        // notify_stopped sends Trace.stopped and clears hub.
+        hub.notify_stopped(recorder.next_seq());
+        let stopped = rx.try_recv().unwrap();
+        assert!(matches!(stopped, OutboundEvent::Line(ref s) if s.contains("Trace.stopped")));
+        assert!(hub.is_empty());
+
+        // notify_closed sends CloseWith(Trace.closed) and clears hub.
+        let (tx2, rx2) = mpsc::sync_channel(4);
+        hub.subscribe(11, None, None, tx2).unwrap();
+        hub.notify_closed(recorder.next_seq());
+        let closed = rx2.try_recv().unwrap();
+        assert!(matches!(closed, OutboundEvent::CloseWith(ref s) if s.contains("Trace.closed")));
+        assert!(hub.is_empty());
+    }
+
+    #[test]
+    fn server_multiplexes_subscribe_events_unsubscribe_and_enforces_max_connections() {
+        let dir = folder("sub-live");
+        let path = dir.join("session.json");
+        let server = Server::start(path.clone(), "SubApp", |req| {
+            if req.method == "Trace.subscribe" {
+                Reply::ok(req.id, json!({"subscribed": true, "next_seq": 1}))
+            } else if req.method == "Trace.unsubscribe" {
+                Reply::ok(req.id, json!({"unsubscribed": true}))
+            } else {
+                Reply::ok(req.id, json!({}))
+            }
+        })
+        .unwrap();
+        let session = session(&path);
+        let token = session["token"].as_str().unwrap().to_string();
+
+        // Connect and subscribe; verify reply, then unsubscribe.
+        let mut stream = connect(&session);
+        let mut reader = BufReader::new(stream.try_clone().unwrap());
+        let sub_req = json!({"v":1,"id":1,"method":"Trace.subscribe","token":token}).to_string();
+        let rep = call(&mut stream, &mut reader, &sub_req);
+        assert_eq!(rep["ok"], true);
+        assert_eq!(rep["result"]["subscribed"], true);
+
+        let unsub_req =
+            json!({"v":1,"id":2,"method":"Trace.unsubscribe","token":token}).to_string();
+        let rep2 = call(&mut stream, &mut reader, &unsub_req);
+        assert_eq!(rep2["ok"], true);
+        assert_eq!(rep2["result"]["unsubscribed"], true);
+
+        // Also test `drain_events` directly over a loopback pair for Line, CloseWith, and slow_consumer.
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let mut client = TcpStream::connect(addr).unwrap();
+        let (mut srv_sock, _) = listener.accept().unwrap();
+        let (tx, rx) = mpsc::sync_channel(4);
+        tx.send(OutboundEvent::Line("{\"event\":\"Trace.record\"}\n".into()))
+            .unwrap();
+        tx.send(OutboundEvent::CloseWith(
+            "{\"event\":\"Trace.closed\"}\n".into(),
+        ))
+        .unwrap();
+        let mut rx_opt = Some(rx);
+        assert!(!drain_events(&mut srv_sock, &mut rx_opt, &None));
+        let mut buf = String::new();
+        let _ = client.read_to_string(&mut buf);
+        assert!(buf.contains("Trace.record") && buf.contains("Trace.closed"));
+
+        let listener2 = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr2 = listener2.local_addr().unwrap();
+        let mut client2 = TcpStream::connect(addr2).unwrap();
+        let (mut srv_sock2, _) = listener2.accept().unwrap();
+        let slow = Some(Arc::new(AtomicBool::new(true)));
+        let mut none_rx = None;
+        assert!(!drain_events(&mut srv_sock2, &mut none_rx, &slow));
+        let mut buf2 = String::new();
+        let _ = client2.read_to_string(&mut buf2);
+        assert!(buf2.contains("slow_consumer"));
+
+        // Hold MAX_CONNECTIONS open and verify the next connection is refused with NotReady.
+        let mut held = vec![stream];
+        while held.len() < MAX_CONNECTIONS {
+            held.push(connect(&session));
+        }
+        let extra = connect(&session);
+        let mut extra_reader = BufReader::new(extra.try_clone().unwrap());
+        let mut line = String::new();
+        extra_reader.read_line(&mut line).unwrap();
+        let refused: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(refused["error"]["code"], "not_ready");
+
+        drop(held);
+        drop(server);
+        let _ = std::fs::remove_dir_all(dir);
+    }
 }

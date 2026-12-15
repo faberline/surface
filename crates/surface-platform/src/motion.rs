@@ -386,3 +386,17 @@ mod web {
         }
     }
 }
+
+#[cfg(test)]
+mod cov_tests {
+    use super::*;
+
+    #[test]
+    fn clock_is_monotonic_and_reduced_motion_env_parses() {
+        let clock = Clock::new();
+        let t0 = clock.now_ms().unwrap();
+        let t1 = clock.now_ms().unwrap();
+        assert!(t0.is_finite() && t1 >= t0);
+        let _ = reduced_motion_from_env();
+    }
+}

@@ -1316,4 +1316,71 @@ mod bundled_weight_tests {
         }
         assert!(system.shaped_cache_len() <= SHAPED_CACHE_CAPACITY);
     }
+
+    #[cfg(feature = "bundled-fonts")]
+    #[test]
+    fn rich_spans_cell_run_strike_metrics_and_alignment_cover_cpu_shaping() {
+        let mut system = TextSystem::default();
+        let style = TextStyle::new(14.);
+
+        // measure, cell_metrics, strike, missing_glyphs, add_shared_font.
+        let (w, h) = system.measure("Hello", 14., None);
+        assert!(w > 0. && h > 0.);
+        let metrics = system.cell_metrics(&style);
+        assert!(metrics.width > 0. && metrics.height > 0.);
+        let strike = system.strike(&style);
+        assert!(strike.baseline > 0. && strike.rise > 0.);
+        assert_eq!(system.missing_glyphs("Hello"), 0);
+        system.add_shared_font(std::sync::Arc::new(
+            include_bytes!("../assets/Tuffy.ttf").to_vec(),
+        ));
+
+        // rich_buffer & measure_spans with weight/color/family overrides.
+        let spans = vec![
+            surface::TextSpan::new("plain "),
+            surface::TextSpan::new("bold").weight(TextStyle::WEIGHT_BOLD),
+            surface::TextSpan::new(" red").color(Color::rgb(200, 10, 10)),
+        ];
+        let (sw, sh) = system.measure_spans(&spans, &style, Some(200.));
+        assert!(sw > 0. && sh > 0.);
+
+        // cell_run with normal and bold spans.
+        let run = system.cell_run(
+            &style,
+            &[
+                ("ab", Color::rgb(255, 255, 255), false),
+                ("cd", Color::rgb(100, 200, 50), true),
+            ],
+        );
+        assert!(run.layout_runs().count() >= 1);
+
+        // text_layout and text_layout_aligned_styled (Left, Center, Right, empty).
+        let l0 = system.text_layout("abc", 14., Some(120.));
+        assert!(l0.height > 0.);
+        for align in [
+            TextAlignment::Left,
+            TextAlignment::Center,
+            TextAlignment::Right,
+        ] {
+            let l_nonempty = system.text_layout_aligned_styled("hi", &style, 120., align);
+            assert!(l_nonempty.height > 0.);
+            let l_empty = system.text_layout_aligned_styled("", &style, 120., align);
+            assert!(l_empty.height > 0.);
+        }
+
+        // Empty font database fallback paths (blank_layout, strike, cell_metrics, measure_spans).
+        let mut empty =
+            TextSystem::from_database(glyphon::fontdb::Database::new(), Vec::new(), None);
+        let (ew, eh) = empty.measure_text("a\nb", &style, None);
+        assert_eq!(ew, 0.);
+        assert!(eh > 0.);
+        let (esw, esh) = empty.measure_spans(&spans, &style, None);
+        assert_eq!(esw, 0.);
+        assert!(esh > 0.);
+        let em = empty.cell_metrics(&style);
+        assert!((em.width - style.font_size * 0.6).abs() < 1e-3);
+        let es = empty.strike(&style);
+        assert!(es.baseline > 0. && es.rise > 0.);
+        let _ = empty.cell_run(&style, &[("x", Color::rgb(0, 0, 0), false)]);
+    }
 }

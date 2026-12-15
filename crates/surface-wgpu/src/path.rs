@@ -204,3 +204,45 @@ impl Pipeline {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use surface::{Color, Rect};
+
+    #[test]
+    fn path_frame_push_clips_skips_transparent_and_encodes_ndc() {
+        let space = super::super::RasterSpace {
+            width: 200,
+            height: 100,
+            scale: 2.0,
+        };
+        let pts = [[0., 0.], [20., 0.], [10., 20.]];
+        let mut frame = Frame::default();
+        assert!(frame.is_empty());
+
+        // Transparent path is skipped.
+        let invisible =
+            PathFill::new(pts, Color(255, 0, 0, 0), Rect::new(0., 0., 100., 50.)).unwrap();
+        assert_eq!(frame.push(&invisible, space, true), None);
+        assert!(frame.is_empty());
+
+        // Clipped completely outside viewport is skipped.
+        let outside = PathFill::new(
+            [[500., 500.], [520., 500.], [510., 520.]],
+            Color::rgb(255, 0, 0),
+            Rect::new(500., 500., 20., 20.),
+        )
+        .unwrap();
+        assert_eq!(frame.push(&outside, space, false), None);
+
+        // Visible path is accepted with index 0 and valid NDC clip rect.
+        let visible =
+            PathFill::new(pts, Color::rgb(200, 100, 50), Rect::new(0., 0., 100., 50.)).unwrap();
+        assert_eq!(frame.push(&visible, space, true), Some(0));
+        assert!(!frame.is_empty());
+        assert_eq!(frame.instances.len(), 1);
+        assert_eq!(frame.instances[0].point_count, 3);
+        assert_eq!(frame.points.len(), 1);
+    }
+}

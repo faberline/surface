@@ -460,4 +460,38 @@ mod tests {
             }
         });
     }
+
+    #[test]
+    fn raster_cache_limits_default_and_instance_cpu_clipping() {
+        let limits = RasterCacheLimits::default();
+        assert_eq!(limits.entries, 64);
+        assert_eq!(limits.bytes, 8 * 1024 * 1024);
+
+        let space = RasterSpace {
+            width: 200,
+            height: 100,
+            scale: 1.0,
+        };
+        let img = RasterImage::new(2, 2, vec![255; 16]).unwrap();
+        let vis = RasterPaint::new(
+            img.clone(),
+            surface::Rect::new(10., 20., 40., 30.),
+            surface::Rect::new(0., 0., 200., 100.),
+            surface::Corners::ZERO,
+        )
+        .unwrap();
+        let inst = Instance::new(&vis, space).expect("visible raster instance");
+        assert_eq!(inst.size, [40., 30.]);
+        assert!(inst.destination.iter().all(|v| v.is_finite()));
+
+        // Viewport-clipped raster (valid RasterPaint, but outside device viewport).
+        let offscreen = RasterPaint::new(
+            img,
+            surface::Rect::new(500., 500., 40., 30.),
+            surface::Rect::new(500., 500., 40., 30.),
+            surface::Corners::ZERO,
+        )
+        .unwrap();
+        assert!(Instance::new(&offscreen, space).is_none());
+    }
 }
