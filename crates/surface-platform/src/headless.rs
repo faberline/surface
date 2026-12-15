@@ -273,4 +273,90 @@ mod tests {
         .unwrap();
         assert_eq!(text(&mut runtime), "done");
     }
+
+    #[test]
+    fn answer_rejects_bad_version_and_handles_screenshot_and_missing_env() {
+        struct EmptyApp;
+        impl Application for EmptyApp {
+            type Message = ();
+            fn update(&mut self, (): ()) {}
+            fn view(&self) -> surface_app::View<()> {
+                surface_app::View::new(surface::Node::new(surface::Role::Window, "Empty"))
+            }
+        }
+        struct ShotStage;
+        impl Stage for ShotStage {
+            type Frame = ();
+            fn draw<A: Application>(&mut self, _: &mut Runtime<A>) -> Result<(), AppError> {
+                Ok(())
+            }
+            fn screenshot(&mut self, _: (), id: u64, _: &Value) -> Reply {
+                Reply::ok(id, serde_json::json!({"format": "png"}))
+            }
+        }
+        let mut rt = Runtime::new(EmptyApp).unwrap();
+        let bad = answer(
+            &mut rt,
+            &mut ShotStage,
+            Request {
+                v: 99,
+                id: 1,
+                method: "DOM.snapshot".into(),
+                params: serde_json::json!({}),
+            },
+        )
+        .unwrap();
+        assert_eq!(bad.error.unwrap().code, ErrorCode::UnsupportedVersion);
+
+        let shot = answer(
+            &mut rt,
+            &mut ShotStage,
+            Request {
+                v: VERSION,
+                id: 2,
+                method: PAGE_SCREENSHOT.into(),
+                params: serde_json::json!({}),
+            },
+        )
+        .unwrap();
+        assert!(shot.ok);
+
+        // Mutating request where post-action draw fails returns RenderFailed error tuple.
+        struct FailSecondDraw(usize);
+        impl Stage for FailSecondDraw {
+            type Frame = ();
+            fn draw<A: Application>(&mut self, _: &mut Runtime<A>) -> Result<(), AppError> {
+                self.0 += 1;
+                if self.0 == 1 {
+                    Ok(())
+                } else {
+                    Err(AppError::MissingId("boom".into()))
+                }
+            }
+            fn screenshot(&mut self, _: (), id: u64, _: &Value) -> Reply {
+                Reply::ok(id, serde_json::json!({}))
+            }
+        }
+        let mut fail_stage = FailSecondDraw(0);
+        let err = answer(
+            &mut rt,
+            &mut fail_stage,
+            Request {
+                v: VERSION,
+                id: 3,
+                method: "Input.dispatch".into(),
+                params: serde_json::json!({"events": [{"type": "pointer_move", "x": 1.0, "y": 1.0}]}),
+            },
+        )
+        .unwrap_err();
+        assert_eq!(err.0.error.unwrap().code, ErrorCode::RenderFailed);
+
+        // Native bridge Reply::Native::send forwards response over channel.
+        let (tx, rx) = mpsc::sync_channel(1);
+        crate::devtools::Reply::Native(tx).send(jet_bridge_protocol::Response::ok(
+            9,
+            serde_json::json!(true),
+        ));
+        assert_eq!(rx.recv().unwrap().id, 9);
+    }
 }

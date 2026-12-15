@@ -808,4 +808,94 @@ mod tests {
             ]
         );
     }
+
+    #[test]
+    fn supports_format_and_effect_constructors_cover_cpu_geometry_paths() {
+        assert!(supports_format(wgpu::TextureFormat::Rgba8Unorm));
+        assert!(supports_format(wgpu::TextureFormat::Rgba8UnormSrgb));
+        assert!(supports_format(wgpu::TextureFormat::Bgra8Unorm));
+        assert!(supports_format(wgpu::TextureFormat::Bgra8UnormSrgb));
+        assert!(supports_format(wgpu::TextureFormat::Rgba16Float));
+        assert!(!supports_format(wgpu::TextureFormat::Depth24Plus));
+
+        let space = RasterSpace {
+            width: 200,
+            height: 100,
+            scale: 2.0,
+        };
+        let full = Rect::new(0., 0., 100., 50.);
+
+        // Zero opacity short-circuits to Opacity(0.0).
+        let zero = Effect::transform(
+            PaintTransform {
+                source: full,
+                destination: full,
+                clip: full,
+                radius: 0.,
+                opacity: 0.,
+            },
+            space,
+        )
+        .unwrap();
+        assert!(matches!(zero, Effect::Opacity(v) if v == 0.));
+
+        // Identity covering full viewport optimizes to Opacity(opacity).
+        let ident = Effect::transform(
+            PaintTransform {
+                source: full,
+                destination: full,
+                clip: full,
+                radius: 0.,
+                opacity: 0.75,
+            },
+            space,
+        )
+        .unwrap();
+        assert!(matches!(ident, Effect::Opacity(v) if (v - 0.75).abs() < 1e-6));
+
+        // Disjoint clip collapses to Opacity(0.0).
+        let clipped = Effect::transform(
+            PaintTransform {
+                source: Rect::new(0., 0., 20., 20.),
+                destination: Rect::new(500., 500., 20., 20.),
+                clip: Rect::new(500., 500., 20., 20.),
+                radius: 4.,
+                opacity: 1.,
+            },
+            space,
+        )
+        .unwrap();
+        assert!(matches!(clipped, Effect::Opacity(v) if v == 0.));
+
+        // Visible sub-rect produces Transform with non-empty scissor.
+        let sub = Effect::transform(
+            PaintTransform {
+                source: Rect::new(10., 10., 30., 20.),
+                destination: Rect::new(15., 12., 30., 20.),
+                clip: Rect::new(0., 0., 100., 50.),
+                radius: 6.,
+                opacity: 0.9,
+            },
+            space,
+        )
+        .unwrap();
+        assert!(matches!(sub, Effect::Transform(_)));
+
+        // Rounded clip: empty clip -> Opacity(0), full-viewport -> Rounded, sub-rect -> Rounded.
+        let r_empty = Effect::rounded(full, Rect::new(0., 0., 0., 10.), 8., space).unwrap();
+        assert!(matches!(r_empty, Effect::Opacity(v) if v == 0.));
+        let r_full = Effect::rounded(full, full, 8., space).unwrap();
+        assert!(matches!(r_full, Effect::Rounded(_)));
+        let r_sub = Effect::rounded(Rect::new(10., 10., 40., 20.), full, 6., space).unwrap();
+        assert!(matches!(r_sub, Effect::Rounded(_)));
+
+        // EdgeFade: empty clip -> Opacity(0), full -> EdgeFade, sub-rect -> EdgeFade.
+        let fade = EdgeFade::horizontal(12., 12.);
+        let ef_empty = Effect::edge_fade(full, Rect::new(0., 0., 0., 10.), fade, space).unwrap();
+        assert!(matches!(ef_empty, Effect::Opacity(v) if v == 0.));
+        let ef_full = Effect::edge_fade(full, full, fade, space).unwrap();
+        assert!(matches!(ef_full, Effect::EdgeFade(_)));
+        let ef_sub = Effect::edge_fade(Rect::new(5., 5., 40., 20.), full, fade, space).unwrap();
+        assert!(matches!(ef_sub, Effect::EdgeFade(_)));
+    }
 }

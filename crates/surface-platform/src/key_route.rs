@@ -1349,4 +1349,33 @@ mod tests {
         });
         assert!(matches!(step, Ok(KeyOutcome::Unused)), "{step:?}");
     }
+
+    #[test]
+    fn winit_mods_named_navigation_keys_and_embedded_tab_route_cleanly() {
+        let all_mods = from_winit_mods(
+            ModifiersState::SHIFT
+                | ModifiersState::CONTROL
+                | ModifiersState::ALT
+                | ModifiersState::SUPER,
+        );
+        assert!(all_mods.shift && all_mods.control && all_mods.alt && all_mods.meta);
+
+        for (named, expected) in [
+            (NamedKey::Backspace, Key::Backspace),
+            (NamedKey::Delete, Key::Delete),
+            (NamedKey::ArrowRight, Key::ArrowRight),
+            (NamedKey::Home, Key::Home),
+            (NamedKey::End, Key::End),
+            (NamedKey::PageUp, Key::PageUp),
+            (NamedKey::PageDown, Key::PageDown),
+        ] {
+            assert_eq!(from_winit(&WinitKey::Named(named)), Some(expected));
+        }
+
+        let mut rt = sruntime(false, false);
+        let step = embedded_tab(&mut rt, false, false);
+        assert!(!matches!(step, TabStep::Fail(_)));
+        let rev = embedded_tab(&mut rt, true, false);
+        assert!(!matches!(rev, TabStep::Fail(_)));
+    }
 }
