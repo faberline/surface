@@ -2332,9 +2332,6 @@ impl Application for Gallery {
                     ],
                 ));
                 children.push(self.snackbar_demo.card(&t));
-                children.push(self.banner_demo.card(&t));
-                children.push(self.data_table_demo.card(&t));
-                children.push(self.select_demo.card(&t));
                 children.push(DatePickerDemo::show_button(&t));
                 children.push(DockedDateDemo::show_button(&t));
                 children.push(DateRangeDemo::show_button(&t));
@@ -2357,6 +2354,9 @@ impl Application for Gallery {
                 children.push(MenuDemo::show_choices_button(&t));
                 children.push(MenuDemo::show_submenus_button(&t));
                 children.push(MenuDemo::show_expressive_button(&t));
+                children.push(self.banner_demo.card(&t));
+                children.push(self.data_table_demo.card(&t));
+                children.push(self.select_demo.card(&t));
             }
             _ => {
                 children.push(ColorRolesDemo::show_button(&t));

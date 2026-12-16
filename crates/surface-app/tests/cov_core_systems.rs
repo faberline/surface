@@ -484,6 +484,8 @@ mod devtools_suite {
     };
     use surface_app::replay::{self, ReplayError, ReplayOptions, ReplayRecorder};
     use surface_app::trace::{Handler, LogSink, RecordKind, Recorder};
+
+    static LOG_SINK_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     use surface_app::{EditKey, ImeEvent};
     use surface_devtools_protocol::{
         ErrorCode, ImeEvent as ProtoImeEvent, InputEvent, Request, INPUT_MAX_SCROLL_DELTA,
@@ -1217,6 +1219,7 @@ mod devtools_suite {
                 v
             })
         }));
+        let _log_sink_guard = LOG_SINK_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         assert!(
             rt.execute_devtools(req(15, "Trace.start", json!({"capacity": 64})))
                 .ok
@@ -1482,6 +1485,7 @@ mod devtools_suite {
         assert!(jsonl.contains("\"kind\":\"Present\""));
 
         // Exercise LogSink across all 5 levels and overflow past LOG_SINK_CAPACITY
+        let _log_sink_guard = LOG_SINK_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let sink = LogSink::global();
         let logger = LogSink::logger();
         log::set_max_level(log::LevelFilter::Trace);
