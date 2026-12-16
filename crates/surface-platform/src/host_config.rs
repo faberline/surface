@@ -550,4 +550,27 @@ mod font_tests {
 
         let _ = std::fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn host_config_builders_store_raster_limits_window_size_titlebar_and_fonts() {
+        let limits = RasterCacheLimits {
+            entries: 16,
+            bytes: 1024,
+        };
+        let cfg = HostConfig::<()>::new(Options::default())
+            .with_raster_cache_limits(limits)
+            .with_min_inner_size(640, 480);
+        #[cfg(target_os = "macos")]
+        let cfg = cfg.with_titlebar(TitlebarStyle::FullSizeContent);
+        assert_eq!(cfg.raster_cache, limits);
+        assert_eq!(cfg.min_inner_size, Some((640, 480)));
+        #[cfg(target_os = "macos")]
+        assert_eq!(cfg.titlebar, TitlebarStyle::FullSizeContent);
+
+        #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+        {
+            let fonts = AppFonts::new(vec![vec![1, 2, 3]]);
+            assert_eq!(fonts.0.len(), 1);
+        }
+    }
 }

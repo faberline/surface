@@ -10,12 +10,39 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.96.1
         with:
           targets: wasm32-unknown-unknown
-          components: rustfmt, clippy
+          components: rustfmt, clippy, llvm-tools-preview
+      - uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037
+        with:
+          tool: cargo-llvm-cov
       - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev
       - run: cargo xtask provenance
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
-      - run: cargo test --locked --workspace --all-features
+      - name: Test headless framework crates with line coverage gate (>= 95%)
+        run: >-
+          cargo llvm-cov --locked
+          -p surface
+          -p ui-runtime
+          -p surface-app
+          -p surface-element
+          -p surface-driver
+          -p surface-devtools
+          -p surface-devtools-protocol
+          -p surface-material-tokens
+          -p surface-material-html
+          -p surface-material
+          --features ui-runtime/debug,surface-app/devtools,surface-app/bridge
+          --fail-under-lines 95
+      - name: Test remaining workspace crates with all features
+        run: >-
+          cargo test --locked --all-features
+          -p surface-wgpu
+          -p surface-platform
+          -p surface-driver
+          -p surface-showcase
+          -p surface-material-gallery
+          -p xtask
+          -p surface-e2e
       # The same text stack without the bundled fonts (`bundled-fonts` off).
       - run: cargo clippy --locked -p surface-wgpu -p surface-platform --no-default-features --all-targets -- -D warnings
       - run: cargo test --locked -p surface-wgpu -p surface-platform --no-default-features

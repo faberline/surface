@@ -37,6 +37,38 @@ impl Bridge {
         proxy: EventLoopProxy<UserEvent>,
         application: &str,
     ) -> Result<Self, Box<dyn std::error::Error>> {
+        Self::start_with(path, application, move |request| {
+            let id = request.id;
+            let (sender, receiver) = mpsc::sync_channel(1);
+            if proxy
+                .send_event(UserEvent::Bridge {
+                    request,
+                    reply: super::Reply::Native(sender),
+                })
+                .is_err()
+            {
+                return Response::error(id, "host_closed", "the application event loop closed");
+            }
+            receiver
+                .recv_timeout(Duration::from_secs(5))
+                .unwrap_or_else(|_| {
+                    Response::error(
+                        id,
+                        "host_timeout",
+                        "the application did not reply; a submitted action may already have run",
+                    )
+                })
+        })
+    }
+
+    fn start_with<D>(
+        path: PathBuf,
+        application: &str,
+        dispatch: D,
+    ) -> Result<Self, Box<dyn std::error::Error>>
+    where
+        D: Fn(jet_bridge_protocol::Request) -> Response + Send + 'static,
+    {
         let listener = TcpListener::bind("127.0.0.1:0")?;
         listener.set_nonblocking(true)?;
         let mut random = [0u8; 32];
@@ -66,33 +98,46 @@ impl Bridge {
         };
         serde_json::to_writer(&mut file, &session)?;
         file.flush()?;
-        bridge.worker = Some(std::thread::Builder::new().name("surface-bridge".into()).spawn(move || {
-            while !stop.load(Ordering::Acquire) {
-                match listener.accept() {
-                    Ok((mut stream, _)) => {
-                        let response = receive(&mut stream, &stop).and_then(|bytes| {
-                            let request: AuthenticatedRequest = serde_json::from_slice(&bytes).map_err(|_| "invalid request")?;
-                            let id = request.request.id;
-                            if request.token != token {
-                                return Ok(Response::error(id, "unauthorized", "invalid application session"));
+        bridge.worker = Some(
+            std::thread::Builder::new()
+                .name("surface-bridge".into())
+                .spawn(move || {
+                    while !stop.load(Ordering::Acquire) {
+                        match listener.accept() {
+                            Ok((mut stream, _)) => {
+                                let response = receive(&mut stream, &stop)
+                                    .and_then(|bytes| {
+                                        let request: AuthenticatedRequest =
+                                            serde_json::from_slice(&bytes)
+                                                .map_err(|_| "invalid request")?;
+                                        let id = request.request.id;
+                                        if request.token != token {
+                                            return Ok(Response::error(
+                                                id,
+                                                "unauthorized",
+                                                "invalid application session",
+                                            ));
+                                        }
+                                        Ok(dispatch(request.request))
+                                    })
+                                    .unwrap_or_else(|message| {
+                                        Response::error(0, "invalid_request", message)
+                                    });
+                                if let Ok(mut bytes) = serde_json::to_vec(&response) {
+                                    bytes.push(b'\n');
+                                    let _ =
+                                        stream.set_write_timeout(Some(Duration::from_millis(500)));
+                                    let _ = stream.write_all(&bytes);
+                                }
                             }
-                            let (sender, receiver) = mpsc::sync_channel(1);
-                            if proxy.send_event(UserEvent::Bridge { request:request.request, reply:super::Reply::Native(sender) }).is_err() {
-                                return Ok(Response::error(id, "host_closed", "the application event loop closed"));
+                            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                                std::thread::sleep(Duration::from_millis(20))
                             }
-                            Ok(receiver.recv_timeout(Duration::from_secs(5)).unwrap_or_else(|_| Response::error(id, "host_timeout", "the application did not reply; a submitted action may already have run")))
-                        }).unwrap_or_else(|message| Response::error(0, "invalid_request", message));
-                        if let Ok(mut bytes) = serde_json::to_vec(&response) {
-                            bytes.push(b'\n');
-                            let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
-                            let _ = stream.write_all(&bytes);
+                            Err(_) => break,
                         }
                     }
-                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(20)),
-                    Err(_) => break,
-                }
-            }
-        })?);
+                })?,
+        );
         Ok(bridge)
     }
 }
@@ -141,5 +186,119 @@ impl Drop for Bridge {
         if owned {
             let _ = std::fs::remove_file(&self.path);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{BufRead, BufReader};
+
+    fn roundtrip(endpoint: &str, payload: &[u8]) -> serde_json::Value {
+        let mut stream = TcpStream::connect(endpoint).unwrap();
+        stream.write_all(payload).unwrap();
+        stream.flush().unwrap();
+        let mut reader = BufReader::new(stream);
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        serde_json::from_str(&line).unwrap()
+    }
+
+    #[test]
+    fn bridge_authenticates_dispatches_rejects_bad_input_and_cleans_up_session_file() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!("surface-bridge-cov-{nanos}"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("bridge.json");
+
+        let bridge = Bridge::start_with(path.clone(), "BridgeTest", |req| {
+            Response::ok(req.id, serde_json::json!({"echo": req.id}))
+        })
+        .unwrap();
+
+        let session: NativeSession =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(session.application, "BridgeTest");
+        assert_eq!(session.pid, std::process::id());
+
+        // 1. Authorized request succeeds.
+        let ok_req = serde_json::to_string(&AuthenticatedRequest {
+            token: session.token.clone(),
+            request: jet_bridge_protocol::Request {
+                version: VERSION,
+                id: 7,
+                command: jet_bridge_protocol::Command::Snapshot,
+            },
+        })
+        .unwrap();
+        let resp = roundtrip(&session.endpoint, format!("{ok_req}\n").as_bytes());
+        assert_eq!(resp["id"], 7);
+        assert_eq!(resp["result"]["echo"], 7);
+        assert!(resp.get("error").is_none() || resp["error"].is_null());
+
+        // 2. Unauthorized token rejected.
+        let bad_tok = serde_json::to_string(&AuthenticatedRequest {
+            token: "wrong".into(),
+            request: jet_bridge_protocol::Request {
+                version: VERSION,
+                id: 8,
+                command: jet_bridge_protocol::Command::Snapshot,
+            },
+        })
+        .unwrap();
+        let resp = roundtrip(&session.endpoint, format!("{bad_tok}\n").as_bytes());
+        assert_eq!(
+            resp,
+            serde_json::to_value(Response::error(
+                8,
+                "unauthorized",
+                "invalid application session"
+            ))
+            .unwrap()
+        );
+
+        // 3. Invalid JSON rejected.
+        let resp = roundtrip(&session.endpoint, b"{not json}\n");
+        assert_eq!(
+            resp,
+            serde_json::to_value(Response::error(0, "invalid_request", "invalid request")).unwrap()
+        );
+
+        // 4. Incomplete request (EOF without newline).
+        {
+            let mut stream = TcpStream::connect(&session.endpoint).unwrap();
+            stream.write_all(b"partial").unwrap();
+            let _ = stream.shutdown(std::net::Shutdown::Write);
+            let mut reader = BufReader::new(stream);
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            let resp: serde_json::Value = serde_json::from_str(&line).unwrap();
+            assert_eq!(
+                resp,
+                serde_json::to_value(Response::error(0, "invalid_request", "incomplete request"))
+                    .unwrap()
+            );
+        }
+
+        // 5. Over 1 MiB request cap rejected.
+        let big = vec![b'x'; 1024 * 1024 + 16];
+        let resp = roundtrip(&session.endpoint, &big);
+        assert_eq!(
+            resp,
+            serde_json::to_value(Response::error(
+                0,
+                "invalid_request",
+                "request exceeds 1 MiB"
+            ))
+            .unwrap()
+        );
+
+        // 6. Drop removes owned session file.
+        drop(bridge);
+        assert!(!path.exists());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
