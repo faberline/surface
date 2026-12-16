@@ -1,13 +1,14 @@
 use surface::testing::FixedMetrics;
-use surface::{
-    Cell, CellCursor, CellCursorShape, CellGrid, Color, Direction, Easing, Length, Node, Position,
-    RangeValue, Role, Style, Transition,
-};
+#[cfg(feature = "devtools")]
+use surface::{Cell, CellCursor, CellCursorShape, CellGrid, Easing, RangeValue, Transition};
+use surface::{Color, Direction, Length, Node, Position, Role, Style};
 use surface_app::{
-    Application, Event, HorizontalDrag, Key, KeyPress, Modifiers, Roving, Runtime,
-    ScrollbarVisibility, SplitPane, SplitPaneState, TextOptions, VerticalDrag, View, VirtualList,
-    VirtualListEvent, VirtualListOptions, VirtualListState,
+    Application, Event, HorizontalDrag, Key, KeyPress, Modifiers, Runtime, ScrollbarVisibility,
+    SplitPane, SplitPaneState, VerticalDrag, View, VirtualList, VirtualListEvent,
+    VirtualListOptions, VirtualListState,
 };
+#[cfg(feature = "devtools")]
+use surface_app::{Roving, TextOptions};
 
 #[derive(Clone, Debug)]
 enum SplitMsg {
@@ -483,6 +484,8 @@ mod devtools_suite {
     };
     use surface_app::replay::{self, ReplayError, ReplayOptions, ReplayRecorder};
     use surface_app::trace::{Handler, LogSink, RecordKind, Recorder};
+
+    static LOG_SINK_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     use surface_app::{EditKey, ImeEvent};
     use surface_devtools_protocol::{
         ErrorCode, ImeEvent as ProtoImeEvent, InputEvent, Request, INPUT_MAX_SCROLL_DELTA,
@@ -1216,6 +1219,7 @@ mod devtools_suite {
                 v
             })
         }));
+        let _log_sink_guard = LOG_SINK_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         assert!(
             rt.execute_devtools(req(15, "Trace.start", json!({"capacity": 64})))
                 .ok
@@ -1481,6 +1485,7 @@ mod devtools_suite {
         assert!(jsonl.contains("\"kind\":\"Present\""));
 
         // Exercise LogSink across all 5 levels and overflow past LOG_SINK_CAPACITY
+        let _log_sink_guard = LOG_SINK_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let sink = LogSink::global();
         let logger = LogSink::logger();
         log::set_max_level(log::LevelFilter::Trace);

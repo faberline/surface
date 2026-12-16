@@ -1,6 +1,6 @@
 use surface::{
-    Cell, CellFlags, CellGrid, CellGridPaint, Color, Corners, EdgeFade, ExtendedDisplayList,
-    ExtendedPaintOp, PaintOp, PathFill, RasterImage, RasterPaint, Rect,
+    Cell, CellGrid, CellGridPaint, Color, Corners, EdgeFade, ExtendedDisplayList, ExtendedPaintOp,
+    PaintOp, PathFill, RasterImage, RasterPaint, Rect,
 };
 use surface_wgpu::{Capture, ExtendedRenderError, Renderer};
 
@@ -72,12 +72,7 @@ fn gpu_offscreen_edge_fade_masks_content_over_striped_background_and_nested_roun
             Corners::ZERO,
         )
         .unwrap();
-        let cell = Cell {
-            character: ' ',
-            foreground: content_color,
-            background: content_color,
-            flags: CellFlags::default(),
-        };
+        let cell = Cell::new(' ', content_color, content_color);
         let grid = CellGrid::new(24, 1, vec![cell; 24]).unwrap();
         let grid_paint =
             CellGridPaint::new(grid, Rect::new(16., 50., 128., 16.), container).unwrap();

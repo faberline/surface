@@ -262,7 +262,7 @@ fn quotes_nul_cells_and_a_cursor_outside_the_grid_are_reported_as_they_are() {
 fn a_glyph_after_a_wide_character_is_not_in_the_text() {
     let cell = Cell::new('x', INK, Color::TRANSPARENT);
     let wide = Cell::new('中', INK, Color::TRANSPARENT).flags(CellFlags::WIDE);
-    let grid = CellGrid::new(3, 1, vec![wide, cell, cell]).unwrap();
+    let grid = CellGrid::new(3, 1, vec![wide, cell.clone(), cell]).unwrap();
     let mut runtime = runtime(Some(grid));
     assert_eq!(field(&snapshot(&mut runtime))["text"], "中x");
 }

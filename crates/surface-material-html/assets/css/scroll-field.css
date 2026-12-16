@@ -1,0 +1,134 @@
+/* Material 3 Scroll Field */
+@layer surface-material {
+  .sm-scroll-field {
+    --sm-sf-row-h: max(
+      calc(var(--sm-scroll-field-row-height, 56px) + var(--sm-density-step, 0px)),
+      var(--sm-scroll-field-min-height, 40px)
+    );
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-inline-size: 280px;
+  }
+
+  .sm-scroll-field__label {
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+  }
+
+  .sm-scroll-field__body {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    background-color: var(--md-sys-color-surface-container-low);
+  }
+
+  .sm-scroll-field--error .sm-scroll-field__body {
+    border-color: var(--md-sys-color-error);
+  }
+
+  .sm-scroll-field__input,
+  .sm-scroll-field__select {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: var(--sm-sf-row-h);
+    border: 0;
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+    text-align: center;
+  }
+
+  .sm-scroll-field__input:focus-visible,
+  .sm-scroll-field__select:focus-visible,
+  .sm-scroll-field__step:focus-visible {
+    outline: var(--md-sys-state-focus-ring-width, 3px) solid var(--md-sys-color-secondary);
+    outline-offset: var(--md-sys-state-focus-ring-gap, 2px);
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+  }
+
+  .sm-scroll-field__step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: max(32px, var(--sm-hit-target-min, 0px));
+    min-block-size: max(32px, var(--sm-hit-target-min, 0px));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    cursor: pointer;
+  }
+
+  .sm-scroll-field__step-icon {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  .sm-scroll-field__unit {
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+  }
+
+  .sm-scroll-field__wheel {
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(var(--sm-sf-row-h) * 3);
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    background-color: var(--md-sys-color-surface);
+  }
+
+  .sm-scroll-field__option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--sm-sf-row-h);
+    scroll-snap-align: center;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+    cursor: pointer;
+  }
+
+  .sm-scroll-field__option--active {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-weight: 500;
+  }
+
+  .sm-scroll-field__support {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+  }
+
+  .sm-scroll-field--error .sm-scroll-field__support {
+    color: var(--md-sys-color-error);
+  }
+
+  @media (forced-colors: active) {
+    .sm-scroll-field__body,
+    .sm-scroll-field__wheel {
+      border-color: CanvasText;
+    }
+
+    .sm-scroll-field__option--active {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

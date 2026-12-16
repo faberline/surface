@@ -11,7 +11,7 @@ use crate::{
     VectorIcon,
 };
 use surface::{
-    Align, Color, Corners, Insets, Length, Node, RangeValue, Role, Style, TextAlignment,
+    Align, Color, Corners, Edges, Insets, Length, Node, RangeValue, Role, Style, TextAlignment,
     TextScaling,
 };
 use surface_app::{CursorStyle, DisplayContrast, Roving, SystemContrastColors, View};
@@ -242,11 +242,17 @@ impl Theme {
             ButtonKind::Tonal => (self.tonal, self.on_tonal),
             ButtonKind::Outlined | ButtonKind::Text => (Color::TRANSPARENT, self.primary),
         };
+        let visual_height = self.density.scale_height(
+            surface_material_tokens::components::button::BASELINE_MIN_HEIGHT,
+            surface_material_tokens::components::button::MIN_VISUAL_HEIGHT,
+        );
+        let touch_height = self.hit_target_size(visual_height, self.density);
+        let vertical_pad = ((touch_height - visual_height) / 2.).max(0.);
         let mut visual = Style::row()
             .align(Align::Center)
             .justify(Align::Center)
-            .padding(8.)
-            .height(Length::Px(40.))
+            .padding(self.density.scale_padding(8., 4.))
+            .height(Length::Px(visual_height))
             .corners(shape::FULL)
             .state_layer(foreground)
             .background(if disabled { self.disabled } else { background })
@@ -256,13 +262,17 @@ impl Theme {
             visual = visual.border(1., self.outline);
         }
         let mut touch = Style::row()
-            .padding(4.)
-            .height(Length::Px(48.))
+            .padding(vertical_pad)
+            .height(Length::Px(touch_height))
             .align(Align::Center)
             // The focus ring lands on this node. It follows the pill.
             .foreground(self.primary)
             .corners(shape::FULL);
-        touch.min_width = 80.;
+        touch.min_width = if self.density == crate::Density::Standard {
+            80.
+        } else {
+            touch_height.max(64.)
+        };
         let view = View::new(
             Node::new(Role::Button, text)
                 .id(id)
@@ -503,7 +513,8 @@ impl Theme {
                 (colors.canvas.background, colors.canvas.foreground),
                 (colors.button.background, colors.button.foreground),
                 self.is_dark,
-            );
+            )
+            .with_settings_from(self);
             theme.baseline_icon_button(
                 id,
                 name,
@@ -822,12 +833,16 @@ impl Theme {
         .on_press(message)
     }
     fn selection_style(&self) -> Style {
+        let visual_row = self.density.scale_height(
+            surface_material_tokens::components::checkbox::ROW_HEIGHT,
+            surface_material_tokens::components::checkbox::MIN_VISUAL_HEIGHT,
+        );
         let mut style = Style::row()
-            .padding(12.)
+            .padding(self.density.scale_padding(12., 6.))
             .gap(12.)
             .align(Align::Center)
             .foreground(self.primary);
-        style.min_height = 48.;
+        style.min_height = self.hit_target_size(visual_row, self.density);
         style
     }
     pub fn segmented_button<M>(
@@ -1465,8 +1480,11 @@ impl Theme {
                 Color::TRANSPARENT
             };
         }
+        let rail_item_height = self
+            .density
+            .resolve(surface_material_tokens::components::nav_rail::ITEM_DENSITY_HEIGHT);
         if !has_label {
-            indicator_style.height = Length::Px(56.);
+            indicator_style.height = Length::Px(rail_item_height);
         }
         let lane = motion.map(|m| {
             let fill = std::mem::replace(&mut indicator_style.background, Color::TRANSPARENT);
@@ -1501,7 +1519,7 @@ impl Theme {
             .gap(4.)
             .width(Length::Percent(1.))
             .padding(if has_label { 2. } else { 0. });
-        style.min_height = 56.;
+        style.min_height = rail_item_height;
         let node = Node::new(Role::Button, item.name())
             .id(item.id)
             .selected(state.selected)
@@ -1657,6 +1675,10 @@ impl Theme {
         } else {
             self.colors.on_surface_variant
         };
+        let item_height = self
+            .density
+            .resolve(surface_material_tokens::components::nav_drawer::ITEM_DENSITY_HEIGHT);
+        let pad_y = ((item_height - 24.) * 0.5).max(4.);
         View::new(
             Node::new(Role::Button, name)
                 .id(id)
@@ -1666,9 +1688,14 @@ impl Theme {
                     Style::row()
                         .align(Align::Center)
                         .gap(12.)
-                        .height(Length::Px(56.))
+                        .height(Length::Px(item_height))
                         .width(Length::Percent(1.))
-                        .padding(16.)
+                        .padding_edges(Edges {
+                            top: pad_y,
+                            right: 16.,
+                            bottom: pad_y,
+                            left: 16.,
+                        })
                         .corners(shape::FULL)
                         .background(if state.selected {
                             self.colors.secondary_container
@@ -2172,14 +2199,19 @@ impl Theme {
         }
     }
     pub fn menu_item<M>(&self, id: &str, text: &str, disabled: bool, message: M) -> View<M> {
+        let item_height = self.density.scale_height(
+            surface_material_tokens::components::menu::ITEM_HEIGHT,
+            surface_material_tokens::components::menu::MIN_VISUAL_HEIGHT,
+        );
+        let pad = self.density.scale_padding(12., 8.);
         View::new(
             Node::new(Role::MenuItem, text)
                 .id(id)
                 .disabled(disabled)
                 .styled(
                     Style::row()
-                        .padding(12.)
-                        .height(Length::Px(48.))
+                        .padding(pad)
+                        .height(Length::Px(item_height))
                         .align(Align::Center)
                         .foreground(self.primary),
                 ),
@@ -2227,6 +2259,11 @@ impl Theme {
             children.push(box_view(Style::default().grow(1.)));
             children.push(label(shortcut, muted, 14.));
         }
+        let item_height = self.density.scale_height(
+            surface_material_tokens::components::menu::ITEM_HEIGHT,
+            surface_material_tokens::components::menu::MIN_VISUAL_HEIGHT,
+        );
+        let pad = self.density.scale_padding(12., 8.);
         View::new(
             Node::new(Role::MenuItem, text)
                 .id(id)
@@ -2236,8 +2273,8 @@ impl Theme {
                     Style::row()
                         .align(Align::Center)
                         .gap(12.)
-                        .padding(12.)
-                        .height(Length::Px(48.))
+                        .padding(pad)
+                        .height(Length::Px(item_height))
                         .width(Length::Percent(1.))
                         .background(if state.selected {
                             self.colors.secondary_container
@@ -2260,23 +2297,133 @@ impl Theme {
         items: impl IntoIterator<Item = View<M>>,
         dismiss: M,
     ) -> View<M> {
+        self.menu_at_with_options(
+            crate::MenuAtOptions::new(id, name, position),
+            items,
+            dismiss,
+        )
+    }
+
+    /// Build a point-anchored context menu with viewport collision flipping
+    /// (`Below ↔ Above`, `Trailing ↔ Leading` within the 8 dp safe inset),
+    /// density scaling, vertical scroll clamping, and focus restoration.
+    ///
+    /// `options.viewport` set to `None` uses the runtime viewport
+    /// ([`surface_app::view_viewport`]), so [`Self::menu_at`] flips too.
+    /// Item views with a `MenuItem` root and a stable ID get the 500 ms
+    /// typeahead; the buffer is kept per menu ID. Use
+    /// [`Self::menu_at_with_typeahead_state`] to own the buffer.
+    pub fn menu_at_with_options<M>(
+        &self,
+        options: crate::MenuAtOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        dismiss: M,
+    ) -> View<M> {
+        self.menu_at_impl(options, items, None, dismiss)
+    }
+
+    /// [`Self::menu_at_with_options`] with a caller-owned typeahead buffer.
+    pub fn menu_at_with_typeahead_state<M>(
+        &self,
+        options: crate::MenuAtOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        state: &crate::SharedMenuTypeahead,
+        dismiss: M,
+    ) -> View<M> {
+        self.menu_at_impl(options, items, Some(state), dismiss)
+    }
+
+    fn menu_at_impl<M>(
+        &self,
+        options: crate::MenuAtOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        state: Option<&crate::SharedMenuTypeahead>,
+        dismiss: M,
+    ) -> View<M> {
+        let themed = self.with_density_override(options.density);
+        let items: Vec<_> = items.into_iter().collect();
+        let padding = themed.menu_outer_padding();
+        let item_height = themed.menu_item_height();
+        // Item views made elsewhere keep their own fixed or minimum height.
+        let rows_height: f32 = items
+            .iter()
+            .map(|item| {
+                let style = item.node().style();
+                match style.height {
+                    Length::Px(height) if height.is_finite() && height > 0. => height,
+                    _ => style.min_height.max(item_height),
+                }
+            })
+            .sum();
+        let desired_height = (2. * padding + rows_height).max(item_height);
+        let bounds = crate::command_menu::resolve_menu_at_bounds(&options, desired_height);
+        let typeahead_items: std::rc::Rc<Vec<crate::command_menu::OwnedTypeaheadItem>> =
+            std::rc::Rc::new(
+                items
+                    .iter()
+                    .filter(|item| item.node().role() == Role::MenuItem)
+                    .filter_map(|item| {
+                        let node = item.node();
+                        Some(crate::command_menu::OwnedTypeaheadItem {
+                            id: node.stable_id()?.to_owned(),
+                            label: node.name().to_owned(),
+                            disabled: node.is_disabled(),
+                        })
+                    })
+                    .collect(),
+            );
+        let items: Vec<View<M>> = if typeahead_items.is_empty() {
+            items
+        } else {
+            let state = crate::command_menu::typeahead_state_for(options.id, state);
+            items
+                .into_iter()
+                .map(|item| {
+                    let id = (item.node().role() == Role::MenuItem)
+                        .then(|| item.node().stable_id().map(str::to_owned))
+                        .flatten();
+                    match id {
+                        Some(id) => {
+                            item.on_key_focus(crate::command_menu::make_item_focus_handler(
+                                std::rc::Rc::clone(&state),
+                                std::rc::Rc::clone(&typeahead_items),
+                                id,
+                            ))
+                        }
+                        None => item,
+                    }
+                })
+                .collect()
+        };
         let mut style = Style::column()
-            .width(Length::Px(240.))
-            .padding(8.)
+            .width(Length::Px(bounds.width))
+            .padding(padding)
             .corners(shape::EXTRA_SMALL)
             .background(self.colors.surface_container_high)
             .clip(true)
-            .fixed(offset(Length::Px(position.0), Length::Px(position.1)));
+            .fixed(offset(Length::Px(bounds.x), Length::Px(bounds.y)));
+        if crate::command_menu::menu_at_viewport(&options).is_some() {
+            style = style.height(Length::Px(bounds.height));
+        }
         style.z_index = 1001;
-        View::new(
-            Node::new(Role::Menu, name)
-                .id(id)
+        let mut view = View::new(
+            Node::new(Role::Menu, options.name)
+                .id(options.id)
                 .tab_index(-1)
-                .styled(style),
+                .styled(style)
+                .box_shadows(self.elevation(Elevation::Level2)),
         )
         .children(items)
         .roving(Roving::vertical(false))
+        .menu_keyboard_navigation()
+        .vertical_touch_scroll()
+        .accessibility_scroll_pages()
         .modal(dismiss)
+        .dismiss_modal_on_tab();
+        if let Some(target) = options.restore_focus_to {
+            view = view.modal_focus_fallback(target);
+        }
+        view
     }
     pub fn divider<M>(&self, id: &str) -> View<M> {
         View::new(
@@ -2374,13 +2521,17 @@ impl Theme {
                 .on_press(clear),
             );
         }
+        let bar_height = self.density.scale_height(
+            surface_material_tokens::components::search::BAR_HEIGHT,
+            surface_material_tokens::components::search::MIN_VISUAL_HEIGHT,
+        );
         View::new(
             Node::new(Role::Group, name).id(id).styled(
                 Style::row()
                     .align(Align::Center)
                     .gap(16.)
-                    .padding(16.)
-                    .height(Length::Px(56.))
+                    .padding(self.density.scale_padding(16., 10.))
+                    .height(Length::Px(bar_height))
                     .width(Length::Percent(1.))
                     .corners(shape::FULL)
                     .background(self.colors.surface_container_high),
@@ -2442,9 +2593,17 @@ impl Theme {
         .accessible_activation()
     }
     fn card_style(&self, kind: CardKind, disabled: bool) -> Style {
+        let padding = self.density.scale_padding(
+            surface_material_tokens::components::card::CONTENT_PADDING,
+            surface_material_tokens::components::card::MIN_CONTENT_PADDING,
+        );
+        let gap = self.density.scale_padding(
+            surface_material_tokens::components::card::CONTENT_GAP,
+            surface_material_tokens::components::card::MIN_CONTENT_GAP,
+        );
         let style = Style::column()
-            .padding(16.)
-            .gap(8.)
+            .padding(padding)
+            .gap(gap)
             .corners(shape::MEDIUM)
             .foreground(self.colors.on_surface)
             .state_layer(self.colors.on_surface);

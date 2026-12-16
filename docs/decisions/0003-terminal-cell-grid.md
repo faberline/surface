@@ -2,7 +2,7 @@
 
 Status: Accepted. The owner chose option C on 2026-12-11. It is built; see
 "What was built".
-Date: 2026-12-11, updated 2026-12-13
+Date: 2026-12-11, updated 2026-12-14
 
 A terminal emulator needs a grid of fixed-width cells. 80x24 is the small
 case; a large window is about 250x70 (17,500 cells). Each cell has its own
@@ -160,13 +160,46 @@ sketch above in these points:
   and are not part of the row cache, so a frame full of them shapes nothing.
 - Added 2026-12-13: `CellFlags::STRIKETHROUGH`. Its height is half the
   x-height of the grid's face above the baseline.
+- Added 2026-12-14: `CellFlags::ITALIC` and `CellGrid::ligatures(bool)`
+  (enabled by default). Disabling ligatures (`grid.ligatures(false)`) passes
+  `Attrs::with_ligatures(false)` to vendored `cosmic-text`, which disables
+  `liga`, `clig`, `dlig`, `hlig`, and `calt` (contextual alternates used by
+  coding fonts such as JetBrains Mono and Fira Code) in `ShapePlanCache`. Both
+  `italic` and `ligatures` are part of the row cache key.
+- Added 2026-12-14: `surface::Cell` stores optional trailing zero-width
+  codepoints in `extra: Option<Arc<str>>` via `Cell::with_extra`,
+  `Cell::with_zerowidth(&[char])`, and `Cell::extra()`. Normal single-scalar
+  cells stay `None` with zero heap allocation, while multi-codepoint clusters
+  preserve variation selectors (`VS16` `\u{FE0F}`), combining marks, ZWJ
+  (`\u{200D}`) emoji chains (such as `👨‍💻`), and skin-tone modifiers. In
+  `crates/surface-wgpu/src/cell_grid.rs`, fallback splitting keeps Regional
+  Indicator flag pairs (`\u{1F1E6}..=\u{1F1FF}`, such as `🇹🇼`), ZWJ chains,
+  and trailing skin-tone modifiers together in one shaped segment anchored at
+  the starting column.
+- Added 2026-12-14: `TextSystem::add_font_file(path)` and
+  `HostConfig::with_font_file(path)` (non-`wasm32`) load application or system
+  fallback font files/collections via `fontdb`'s zero-copy memory-mapped loader
+  (`load_font_file`), avoiding copying large files such as the 183 MB
+  `/System/Library/Fonts/Apple Color Emoji.ttc` into heap memory (verified
+  under 250 ms across six macOS system fallback fonts in
+  `apple_color_emoji_mmap_rasterizes_color_bitmaps_for_single_vs16_and_zwj`).
+  Missing or unreadable paths passed to `HostConfig::with_font_file` are
+  ignored gracefully.
+- Added 2026-12-14: vendored `cosmic-text` macOS fallback ordering
+  (`third-party/cosmic-text/src/font/fallback/macos.rs`) places `.SF NS`,
+  `Menlo`, `Apple Symbols`, `STIX Two Math`, `Zapf Dingbats`, and
+  `Apple Braille` ahead of `Apple Color Emoji`, so plain TUI and math symbols
+  resolve to monochrome symbol/math faces first. Meanwhile, `shape_fallback`
+  (`third-party/cosmic-text/src/shape.rs`) checks whether a cluster contains
+  `VS16` (`\u{FE0F}`) when shaped by a non-color face (lacking `sbix`, `cbdt`,
+  `colr`, or `svg` tables) and marks it missing so fallback continues to a
+  loaded color emoji font such as `Apple Color Emoji` (falling back to the
+  monochrome glyphs if no color font is loaded).
 - glyphon still builds the glyph vertices of every visible row on each
   frame, because its atlas is trimmed per frame. Only shaping is cached.
 
-Not in the first version:
+Not in the first version (remaining limits):
 
-- Italic. cosmic-text matches faces of normal style only here.
-- Combining marks and other multi-scalar clusters. A cell holds one `char`.
 - Cursor blink. The application toggles the cursor.
 - Selection, copy and scrollback. They stay in the application.
 - Cells in DOM snapshots, DevTools and the accessibility tree. The

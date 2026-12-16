@@ -486,9 +486,13 @@ impl Theme {
         } else {
             12.
         };
+        let visual_row = self.density.scale_height(
+            surface_material_tokens::components::switch::ROW_HEIGHT,
+            surface_material_tokens::components::switch::MIN_VISUAL_HEIGHT,
+        );
         let mut row = Style::row().align(Align::Center).gap(gap);
         row.min_width = VISUAL_WIDTH;
-        row.min_height = 48.;
+        row.min_height = self.hit_target_size(visual_row, self.density);
         let mut root = Node::new(Role::Switch, name)
             .id(options.id)
             .checked(options.state.selected)

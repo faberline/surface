@@ -210,10 +210,15 @@ impl Theme {
         } else {
             8.
         };
+        let visual_row = self.density.scale_height(
+            surface_material_tokens::components::radio::ROW_HEIGHT,
+            surface_material_tokens::components::radio::MIN_VISUAL_HEIGHT,
+        );
+        let target = self.hit_target_size(visual_row, self.density);
         let mut row = Style::row().align(Align::Center).gap(gap);
-        row.min_width = TARGET_SIZE;
+        row.min_width = target;
         row.max_width = Length::Percent(1.);
-        row.min_height = TARGET_SIZE;
+        row.min_height = target;
         let mut node = Node::new(Role::Radio, name)
             .id(options.id)
             .checked(options.state.selected)

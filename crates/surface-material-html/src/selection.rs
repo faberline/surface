@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use surface_material_tokens::MaterialSymbol;
+use surface_material_tokens::{Density, MaterialSymbol};
 
 use crate::host::Host;
 use crate::icon::{icon_node, IconSource};
@@ -26,6 +26,7 @@ pub struct SwitchOptions<'a, H: Host> {
     pub unchecked_icon: Option<IconSource>,
     pub supporting_text: Option<&'a str>,
     pub on_change: Option<H::Handler>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -43,6 +44,7 @@ impl<'a, H: Host> SwitchOptions<'a, H> {
             unchecked_icon: None,
             supporting_text: None,
             on_change: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -96,6 +98,11 @@ impl<'a, H: Host> SwitchOptions<'a, H> {
 
     pub fn on_change(mut self, handler: H::Handler) -> Self {
         self.on_change = Some(handler);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -187,6 +194,7 @@ pub fn switch<H: Host>(options: SwitchOptions<'_, H>) -> Option<Node<H>> {
         .child(label.into_node());
 
     let mut root = Element::new("div").attr("class", root_classes.join(" "));
+    root.push_density(options.density);
     root.push_data_attrs(options.data_attrs)?;
     root.push_child(row.into_node());
 
@@ -266,6 +274,7 @@ pub struct RadioOptions<'a, H: Host> {
     pub required: bool,
     pub supporting_text: Option<&'a str>,
     pub on_change: Option<H::Handler>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -281,6 +290,7 @@ impl<'a, H: Host> RadioOptions<'a, H> {
             required: false,
             supporting_text: None,
             on_change: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -307,6 +317,11 @@ impl<'a, H: Host> RadioOptions<'a, H> {
 
     pub fn on_change(mut self, handler: H::Handler) -> Self {
         self.on_change = Some(handler);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -343,6 +358,7 @@ pub fn radio<H: Host>(options: RadioOptions<'_, H>) -> Option<Node<H>> {
         options.required,
         options.supporting_text,
         options.on_change,
+        options.density,
         options.data_attrs,
     )
 }
@@ -361,6 +377,7 @@ pub struct RadioGroupOptions<'a, H: Host> {
     pub supporting_text: Option<&'a str>,
     pub error: Option<&'a str>,
     pub on_change: Option<H::Handler>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -378,6 +395,7 @@ impl<'a, H: Host> RadioGroupOptions<'a, H> {
             supporting_text: None,
             error: None,
             on_change: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -424,6 +442,11 @@ impl<'a, H: Host> RadioGroupOptions<'a, H> {
 
     pub fn on_change(mut self, handler: H::Handler) -> Self {
         self.on_change = Some(handler);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -486,6 +509,7 @@ pub fn radio_group<H: Host>(options: RadioGroupOptions<'_, H>) -> Option<Node<H>
     if let Some(handler) = options.on_change {
         fieldset.push_event(Event::Change, handler);
     }
+    fieldset.push_density(options.density);
     fieldset.push_data_attrs(options.data_attrs)?;
 
     fieldset.push_child(
@@ -512,6 +536,7 @@ pub fn radio_group<H: Host>(options: RadioGroupOptions<'_, H>) -> Option<Node<H>
             item_disabled,
             item_required,
             opt.supporting_text,
+            None,
             None,
             Vec::new(),
         )?;
@@ -543,6 +568,7 @@ fn build_radio_node<H: Host>(
     required: bool,
     supporting_text: Option<&str>,
     on_change: Option<H::Handler>,
+    density: Option<Density>,
     data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 ) -> Option<Node<H>> {
     let support_text = supporting_text.filter(|s| !s.is_empty());
@@ -601,6 +627,7 @@ fn build_radio_node<H: Host>(
         .child(label_el.into_node());
 
     let mut root = Element::new("div").attr("class", root_classes.join(" "));
+    root.push_density(density);
     root.push_data_attrs(data_attrs)?;
     root.push_child(row.into_node());
 
@@ -696,6 +723,7 @@ pub struct SelectOptions<'a, H: Host> {
     pub supporting_text: Option<&'a str>,
     pub error: Option<&'a str>,
     pub on_change: Option<H::Handler>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -715,6 +743,7 @@ impl<'a, H: Host> SelectOptions<'a, H> {
             supporting_text: None,
             error: None,
             on_change: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -795,6 +824,11 @@ impl<'a, H: Host> SelectOptions<'a, H> {
 
     pub fn on_change(mut self, handler: H::Handler) -> Self {
         self.on_change = Some(handler);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -935,6 +969,7 @@ pub fn select<H: Host>(options: SelectOptions<'_, H>) -> Option<Node<H>> {
     }
 
     let mut root = Element::new("div").attr("class", root_classes.join(" "));
+    root.push_density(options.density);
     root.push_data_attrs(options.data_attrs)?;
     root.push_child(face.into_node());
 

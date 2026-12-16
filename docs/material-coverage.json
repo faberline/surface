@@ -404,6 +404,39 @@
       "web_evidence": "Headless Chrome WebGPU M69–M72 verify delayed hover, pointer across the gap, Escape and rearm, the browser accessibility description, nonmodal action focus, 320 dp RTL 200% paint and trusted touch long press without a release click. M399 samples plain tooltip entry, exit and the cleared pixels. It also checks rich tooltip focus return and reversal. M400 checks Reduce Motion in the 320 dp dark right-to-left profile. The exact headless WebGPU release candidate passed 455 ordered Material steps and 37,888 checks. M460 and M461 verified rich persistence, action and Escape, an outside pointer reaching its target once, focus handling, viewport flip, and the compact dark RTL state. The touch case uses Chrome-emulated input. Saved captures and accessibility observations are in the archive. https://github.com/faberline/surface/tree/618f64e8fa1b0bd9f9ab75e1e337f69ffc35d894/docs/evidence/md3/tooltip-v01108-local",
       "implemented": "Anchored plain and rich tooltips with caller-owned state, optional caret and title, automatic vertical flip and viewport clamp, focus and hover persistence, touch long press suppression and dismissal. Optional motion uses Fast Spatial and Fast Effects. It retains paint during exit and removes interaction and accessibility immediately. Reduce Motion settles directly. Physical device touch and live screen-reader speech remain open. TooltipState::activate_persistent keeps the rich action sample open after the pointer or focus leaves. An outside primary press dismisses the popup and still reaches the underlying control. Escape and the action also dismiss it. Focus returns to its anchor when dismissal removes the focused action. Focus stays on an outside control when it already moved there.",
       "unit_evidence": "Placement, layout, Runtime input and accessibility tests cover measurement, focus fallback, description scope, timing, cancellation and regular tap preservation. The exact workspace passed 1,774 Rust tests. Focused tests cover persistent owner lifetime, replacement, rearm, long-press suppression, and the nonmodal press route while modal and composition handling keep priority. https://github.com/faberline/surface/tree/618f64e8fa1b0bd9f9ab75e1e337f69ffc35d894/docs/evidence/md3/tooltip-v01108-local"
+    },
+    {
+      "id": "banner",
+      "stitch_audit": "docs/stitch-md3/expressive-ux-density.md",
+      "spec": "https://m3.material.io/components/banner/overview",
+      "status": "complete",
+      "variant_review": "Reviewed MD3 Banner across Info, Success, Warning, and Error severities with leading icon, optional title, multi-line supporting message, 1–2 action buttons, optional dismiss control, two-tier Density (0..-3), and M3 Expressive spatial corner morphing with reduced-motion fallback.",
+      "desktop_evidence": "Material Gallery mounts BannerDemo with severity, density (0/-2/-3), action, and dismiss controls on Canvas.",
+      "web_evidence": "Cross-track parity with surface-material-html banner builder sharing surface-material-tokens::components::banner metrics.",
+      "implemented": "Theme::banner with BannerSeverity (Info, Success, Warning, Error), BannerAction, BannerOptions (title, icon, dismiss_label, direction, density), Role::Status message semantics, keyboard-only 3 dp focus rings, Expressive fast-spatial pressed corner morphing, and 52..36 dp density clamping.",
+      "unit_evidence": "crates/surface-material/tests/md3_parity_and_ux.rs verifies Banner severity palettes, action activation, dismiss handling, RTL order, and Density 0..-3 scaling against surface-material-tokens."
+    },
+    {
+      "id": "table",
+      "stitch_audit": "docs/stitch-md3/expressive-ux-density.md",
+      "spec": "https://m3.material.io/components/data-tables/overview",
+      "status": "complete",
+      "variant_review": "Reviewed MD3 DataTable with Density 0..-3 header and row heights, sortable column headers with ascending/descending state, select-all checkbox with CheckValue::Mixed indeterminate state, per-row selection, right-aligned numeric cells, and vertical keyboard navigation.",
+      "desktop_evidence": "Material Gallery mounts DataTableDemo with sortable headers, select-all/per-row checkboxes, numeric alignment, and Density 0/-2/-3 switching on Canvas.",
+      "web_evidence": "Cross-track parity with surface-material-html table builder sharing surface-material-tokens::components::table metrics.",
+      "implemented": "Theme::data_table with DataTableAlign (Start, Center, End), DataTableSort (None, Ascending, Descending), DataTableColumn, DataTableRow, DataTableOptions, Role::Table/Row/ColumnHeader/Cell semantics, automatic CheckValue::Mixed select-all computation, and Density 0..-3 row (52..36 dp) and header (56..36 dp) clamping.",
+      "unit_evidence": "crates/surface-material/tests/md3_parity_and_ux.rs verifies DataTable sort headers, CheckValue::Mixed/Checked/Unchecked select-all states, numeric alignment, disabled row skipping, and Density 0..-3 geometry."
+    },
+    {
+      "id": "select",
+      "stitch_audit": "docs/stitch-md3/expressive-ux-density.md",
+      "spec": "https://m3.material.io/components/menus/guidelines",
+      "status": "complete",
+      "variant_review": "Reviewed MD3 Exposed Dropdown Menu (Select) in Outlined and Filled appearances with place_menu viewport collision flipping, Density 0..-3 face and popup option heights, roving ArrowUp/ArrowDown/Home/End navigation, 500 ms MenuTypeahead, active checkmark, and Escape focus restoration.",
+      "desktop_evidence": "Material Gallery mounts SelectDemo with Outlined/Filled appearance switching, SelectMeasurement anchoring, and Density 0/-2 controls on Canvas.",
+      "web_evidence": "Cross-track parity with surface-material-html select builder and <surface-select> sharing surface-material-tokens::components::select metrics.",
+      "implemented": "Theme::select and Theme::select_with_typeahead with SelectAppearance (Outlined, Filled), SelectOption, SelectOptions, SelectMeasurement, place_menu edge flipping within the 8 dp viewport inset, active checkmark icon, 500 ms typeahead matching, and modal Escape focus restoration to the trigger.",
+      "unit_evidence": "crates/surface-material/tests/md3_parity_and_ux.rs verifies Select Outlined/Filled states, popup opening via click and ArrowDown, place_menu edge flipping, selection checkmark, typeahead focus jumping, and Escape focus restoration."
     }
   ],
   "foundations": {

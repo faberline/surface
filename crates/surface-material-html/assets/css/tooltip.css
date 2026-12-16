@@ -1,0 +1,142 @@
+/* Material 3 Plain & Rich Tooltip */
+@layer surface-material {
+  .sm-tooltip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sm-tooltip__trigger {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sm-tooltip__popup {
+    position: absolute;
+    inset-block-end: calc(100% + 6px);
+    /* Centering is the same in LTR and RTL, so it uses the physical left.
+       `translate` applies outside `scale`, so the enter animation stays centered. */
+    left: 50%;
+    translate: -50% 0;
+    z-index: 60;
+    box-sizing: border-box;
+    min-inline-size: 40px;
+    max-inline-size: 320px;
+    transition: opacity var(--sm-motion-effects-fast, 100ms linear);
+  }
+
+  .sm-tooltip--plain .sm-tooltip__popup {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--sm-tooltip-plain-height, 24px);
+    padding-block: 4px;
+    padding-inline: 8px;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    background-color: var(--md-sys-color-inverse-surface);
+    color: var(--md-sys-color-inverse-on-surface);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .sm-tooltip--rich .sm-tooltip__popup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-inline-size: 200px;
+    padding: max(
+      calc(var(--sm-tooltip-rich-padding, 16px) + var(--sm-density-step, 0px) * 0.5),
+      var(--sm-tooltip-rich-min-padding, 12px)
+    );
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+    box-shadow: var(--md-sys-elevation-level2);
+  }
+
+  .sm-tooltip__subhead {
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-title-small-font);
+    font-size: var(--md-sys-typescale-title-small-size);
+    font-weight: var(--md-sys-typescale-title-small-weight);
+  }
+
+  .sm-tooltip__text {
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+  }
+
+  .sm-tooltip__actions {
+    display: flex;
+    gap: 8px;
+    padding-block-start: 4px;
+  }
+
+  /* Placement variants toggled by viewport collision flip */
+  .sm-tooltip[data-sm-placement="bottom"] .sm-tooltip__popup {
+    inset-block-end: auto;
+    inset-block-start: calc(100% + 6px);
+  }
+
+  .sm-tooltip[data-sm-placement="start"] .sm-tooltip__popup {
+    inset-block-end: auto;
+    inset-block-start: 50%;
+    left: auto;
+    right: auto;
+    inset-inline-end: calc(100% + 6px);
+    translate: 0 -50%;
+  }
+
+  .sm-tooltip[data-sm-placement="end"] .sm-tooltip__popup {
+    inset-block-end: auto;
+    inset-block-start: 50%;
+    left: auto;
+    right: auto;
+    inset-inline-start: calc(100% + 6px);
+    translate: 0 -50%;
+  }
+
+  /* A hidden popup stays hidden. This rule comes after the plain and rich
+     variants and is more specific than both, so their `display` never wins. */
+  .sm-tooltip .sm-tooltip__popup[hidden] {
+    display: none;
+  }
+
+  /* Zero-JS fallback: before `surface-elements.js` defines the element, a
+     plain tooltip shows while its trigger has keyboard focus. Once the
+     element is defined, JS owns visibility, so Escape can hide it
+     (WCAG 1.4.13). */
+  surface-tooltip:not(:defined) .sm-tooltip--plain:has(:focus-visible) .sm-tooltip__popup[hidden] {
+    display: inline-flex;
+  }
+
+  @media (forced-colors: active) {
+    .sm-tooltip__popup {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+      color: CanvasText;
+      box-shadow: none;
+    }
+  }
+
+  /* M3 Expressive spatial enter motion (Spatial Fast). `translate` applies
+     outside `scale`, so centering never drifts while scaling. */
+  .sm-tooltip--open .sm-tooltip__popup:not([hidden]) {
+    animation: sm-tooltip-enter
+      var(--sm-motion-spatial-fast, 150ms cubic-bezier(0.38, 1.21, 0.22, 1)) both;
+  }
+
+  @keyframes sm-tooltip-enter {
+    from {
+      opacity: 0;
+      scale: 0.8;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+}

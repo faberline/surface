@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use surface::{
-    Cell, CellFlags, CellGrid, Color, EdgeFade, ExtendedDisplayList, ExtendedPaintOp, FillContour,
+    Cell, CellGrid, Color, EdgeFade, ExtendedDisplayList, ExtendedPaintOp, FillContour,
     InteractionState, LayoutEngine, Length, MicroDom, Node, RasterImage, Rect, Role, Style,
     TextMeasurer,
 };
@@ -75,12 +75,7 @@ fn build_scene(clip: bool, fade: Option<EdgeFade>, rounded: Option<f32>) -> Micr
     .unwrap();
 
     // CellGrid child
-    let cell = Cell {
-        character: 'A',
-        foreground: Color::rgb(255, 255, 255),
-        background: Color::rgb(12, 34, 56),
-        flags: CellFlags::default(),
-    };
+    let cell = Cell::new('A', Color::rgb(255, 255, 255), Color::rgb(12, 34, 56));
     let grid = CellGrid::new(4, 1, vec![cell; 4]).unwrap();
     dom.append(
         strip,

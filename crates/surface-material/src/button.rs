@@ -4,7 +4,10 @@ use surface::{
 };
 use surface_app::{CursorStyle, DisplayContrast, View};
 
-use crate::{shape::LayoutDirection, typography, Elevation, Theme, VectorIcon};
+use crate::{
+    motion::MotionSpeed, shape::LayoutDirection, typography, Density, Elevation, Theme, VectorIcon,
+};
+use surface_material_tokens::components::button as tok;
 
 pub(crate) const MIN_TARGET: f32 = 48.;
 pub(crate) const DENSE_TARGET: f32 = 32.;
@@ -153,13 +156,7 @@ impl Theme {
         options: ButtonOptions<'_>,
         message: M,
     ) -> Option<View<M>> {
-        self.build_button(
-            options,
-            message,
-            DisplayContrast::Normal,
-            false,
-            ButtonTargetDensity::Touch,
-        )
+        self.build_button(options, message, DisplayContrast::Normal, false, None)
     }
 
     /// Build a Material 3 button with an explicit target density.
@@ -172,7 +169,13 @@ impl Theme {
         density: ButtonTargetDensity,
         message: M,
     ) -> Option<View<M>> {
-        self.build_button(options, message, DisplayContrast::Normal, false, density)
+        self.build_button(
+            options,
+            message,
+            DisplayContrast::Normal,
+            false,
+            Some(density),
+        )
     }
 
     /// Build an Expressive button using caller-selected host contrast colors.
@@ -182,13 +185,7 @@ impl Theme {
         message: M,
         contrast: DisplayContrast,
     ) -> Option<View<M>> {
-        self.build_button(
-            options,
-            message,
-            contrast,
-            false,
-            ButtonTargetDensity::Touch,
-        )
+        self.build_button(options, message, contrast, false, None)
     }
 
     /// Build an Expressive button using caller-selected host contrast colors and target density.
@@ -202,7 +199,7 @@ impl Theme {
         density: ButtonTargetDensity,
         message: M,
     ) -> Option<View<M>> {
-        self.build_button(options, message, contrast, false, density)
+        self.build_button(options, message, contrast, false, Some(density))
     }
 
     /// Build a Baseline command using caller-selected host contrast colors.
@@ -212,12 +209,7 @@ impl Theme {
         message: M,
         contrast: DisplayContrast,
     ) -> Option<View<M>> {
-        self.baseline_button_with_display_contrast_and_target_density(
-            options,
-            contrast,
-            ButtonTargetDensity::Touch,
-            message,
-        )
+        self.build_baseline_button(options, contrast, None, message)
     }
 
     /// Build a Baseline command using caller-selected host contrast colors and target density.
@@ -229,6 +221,16 @@ impl Theme {
         options: BaselineButtonOptions<'_>,
         contrast: DisplayContrast,
         density: ButtonTargetDensity,
+        message: M,
+    ) -> Option<View<M>> {
+        self.build_baseline_button(options, contrast, Some(density), message)
+    }
+
+    fn build_baseline_button<M>(
+        &self,
+        options: BaselineButtonOptions<'_>,
+        contrast: DisplayContrast,
+        target_density: Option<ButtonTargetDensity>,
         message: M,
     ) -> Option<View<M>> {
         let options = ButtonOptions {
@@ -245,7 +247,7 @@ impl Theme {
             max_width: options.max_width,
             text_scale: options.text_scale,
         };
-        self.build_button(options, message, contrast, true, density)
+        self.build_button(options, message, contrast, true, target_density)
     }
 
     fn build_button<M>(
@@ -254,9 +256,13 @@ impl Theme {
         message: M,
         contrast: DisplayContrast,
         baseline: bool,
-        density: ButtonTargetDensity,
+        target_density: Option<ButtonTargetDensity>,
     ) -> Option<View<M>> {
-        let min_target = density.min_target();
+        let mut tokens = options.size.tokens_for_density(self.density);
+        let min_target = match target_density {
+            Some(density) => density.min_target(),
+            None => self.hit_target_size(tokens.height.min(MIN_TARGET), self.density),
+        };
         if options.id.trim().is_empty()
             || options.label.trim().is_empty()
             || !options.max_width.is_finite()
@@ -267,7 +273,6 @@ impl Theme {
         {
             return None;
         }
-        let mut tokens = options.size.tokens();
         let (icon_padding, label_padding) = if baseline {
             tokens.icon = 18.;
             match (options.appearance, options.icon.is_some()) {
@@ -364,11 +369,15 @@ impl Theme {
             .box_shadows(self.elevation(palette.elevation))
             .interaction_box_shadows(Some(self.elevation(palette.hover_elevation)), None, None)
             .interaction_box_shadows_from_parent();
+        let corner_spring = self.spatial_spring(MotionSpeed::Fast);
         if !baseline {
             face_node = face_node
                 .interaction_corners(None, press(0.), None)
                 .interaction_corners_from_parent()
-                .animate_interaction_corners_with_spring(800., 0.6);
+                .animate_interaction_corners_with_spring(
+                    corner_spring.stiffness(),
+                    corner_spring.damping_ratio(),
+                );
         }
         let face = View::new(face_node.measured_group(layout))
             .children(std::iter::once(label).chain(icon))
@@ -386,7 +395,10 @@ impl Theme {
             focus_node = focus_node
                 .interaction_corners(None, press(FOCUS_OUTSET), None)
                 .interaction_corners_from_parent()
-                .animate_interaction_corners_with_spring(800., 0.6);
+                .animate_interaction_corners_with_spring(
+                    corner_spring.stiffness(),
+                    corner_spring.damping_ratio(),
+                );
         }
         let focus = View::new(focus_node).without_interaction(None);
         let focused_border = focused_border.then(|| {
@@ -430,16 +442,63 @@ pub(crate) struct Tokens {
 }
 
 impl ButtonSize {
+    #[cfg(test)]
     pub(crate) fn tokens(self) -> Tokens {
+        self.tokens_for_density(Density::Standard)
+    }
+
+    pub(crate) fn tokens_for_density(self, density: Density) -> Tokens {
         // Google M3 Button Size 399c, DSDB 41.1.12. The glyph gap of
         // a standalone extra-small button is 4 dp.
-        let (height, side, icon, gap, square, pressed, outline, font) = match self {
-            Self::ExtraSmall => (32., 12., 20., 4., 12., 8., 1., typography::LABEL_LARGE),
-            Self::Small => (40., 16., 20., 8., 12., 8., 1., typography::LABEL_LARGE),
-            Self::Medium => (56., 24., 24., 8., 16., 12., 1., typography::TITLE_MEDIUM),
-            Self::Large => (96., 48., 32., 12., 28., 16., 2., typography::HEADLINE_SMALL),
+        let (base_height, min_height, side, icon, gap, square, pressed, outline, font) = match self
+        {
+            Self::ExtraSmall => (
+                32.,
+                tok::XS_MIN_VISUAL_HEIGHT,
+                12.,
+                20.,
+                4.,
+                12.,
+                8.,
+                1.,
+                typography::LABEL_LARGE,
+            ),
+            Self::Small => (
+                40.,
+                tok::SM_MIN_VISUAL_HEIGHT,
+                16.,
+                20.,
+                8.,
+                12.,
+                8.,
+                1.,
+                typography::LABEL_LARGE,
+            ),
+            Self::Medium => (
+                56.,
+                tok::MD_MIN_VISUAL_HEIGHT,
+                24.,
+                24.,
+                8.,
+                16.,
+                12.,
+                1.,
+                typography::TITLE_MEDIUM,
+            ),
+            Self::Large => (
+                96.,
+                tok::LG_MIN_VISUAL_HEIGHT,
+                48.,
+                32.,
+                12.,
+                28.,
+                16.,
+                2.,
+                typography::HEADLINE_SMALL,
+            ),
             Self::ExtraLarge => (
                 136.,
+                tok::XL_MIN_VISUAL_HEIGHT,
                 64.,
                 40.,
                 16.,
@@ -450,7 +509,7 @@ impl ButtonSize {
             ),
         };
         Tokens {
-            height,
+            height: density.scale_height(base_height, min_height),
             side,
             icon,
             gap,

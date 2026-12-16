@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use surface_material_tokens::MaterialSymbol;
+use surface_material_tokens::{Density, MaterialSymbol};
 
 use crate::host::Host;
 use crate::icon::{icon_node, IconSource};
@@ -31,6 +31,7 @@ pub struct CheckboxOptions<'a, H: Host> {
     pub supporting_text: Option<&'a str>,
     pub error: Option<&'a str>,
     pub on_change: Option<H::Handler>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -47,6 +48,7 @@ impl<'a, H: Host> CheckboxOptions<'a, H> {
             supporting_text: None,
             error: None,
             on_change: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -101,6 +103,11 @@ impl<'a, H: Host> CheckboxOptions<'a, H> {
 
     pub fn on_change(mut self, handler: H::Handler) -> Self {
         self.on_change = Some(handler);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -206,6 +213,7 @@ pub fn checkbox<H: Host>(options: CheckboxOptions<'_, H>) -> Option<Node<H>> {
         .child(label.into_node());
 
     let mut root = Element::new("div").attr("class", root_classes.join(" "));
+    root.push_density(options.density);
     root.push_data_attrs(options.data_attrs)?;
     root.push_child(row.into_node());
 

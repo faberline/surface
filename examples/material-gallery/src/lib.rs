@@ -3,6 +3,7 @@ mod adaptive_window_classes_demo;
 mod app_bar_badge_demo;
 mod app_bar_demo;
 mod badge_demo;
+mod banner_demo;
 mod bottom_sheet_demo;
 mod button_demo;
 mod button_group_demo;
@@ -12,6 +13,7 @@ mod checkbox_demo;
 mod chip_demo;
 mod chip_reorder_demo;
 mod color_roles_demo;
+mod data_table_demo;
 mod date_picker_demo;
 mod date_range_picker_demo;
 mod dialog_demo;
@@ -50,6 +52,7 @@ mod scroll_pair_demo;
 mod scroll_popup_demo;
 mod search_overlay_demo;
 mod segmented_demo;
+mod select_demo;
 mod shape_foundation_demo;
 mod side_sheet_demo;
 mod slider_demo;
@@ -80,6 +83,7 @@ use adaptive_window_classes_demo::{AdaptiveWindowClassesDemo, AdaptiveWindowClas
 use app_bar_badge_demo::{AppBarBadgeDemo, AppBarBadgeEvent};
 use app_bar_demo::{AppBarDemo, AppBarEvent};
 use badge_demo::{BadgeDemo, BadgeEvent};
+use banner_demo::{BannerDemo, BannerDemoEvent};
 use bottom_sheet_demo::{BottomSheetDemo, BottomSheetEvent};
 use button_demo::{ButtonDemo, ButtonDemoEvent};
 use button_group_demo::{ButtonGroupDemo, ButtonGroupEvent};
@@ -88,6 +92,7 @@ use carousel_demo::{CarouselDemo, CarouselEvent};
 use checkbox_demo::{CheckboxDemo, CheckboxDemoEvent};
 use chip_demo::{ChipDemo, ChipDemoEvent};
 use color_roles_demo::{ColorRolesDemo, ColorRolesEvent};
+use data_table_demo::{DataTableDemo, DataTableDemoEvent};
 use date_picker_demo::{DatePickerDemo, DatePickerDemoEvent};
 use date_range_picker_demo::{DateRangeDemo, DateRangeDemoEvent};
 use dialog_demo::{DialogDemo, DialogDemoEvent};
@@ -126,6 +131,7 @@ use scroll_pair_demo::{ScrollPairDemo, ScrollPairDemoEvent};
 use scroll_popup_demo::{ScrollPopupDemo, ScrollPopupDemoEvent};
 use search_overlay_demo::{SearchOverlayDemo, SearchOverlayDemoEvent};
 use segmented_demo::{SegmentedDemo, SegmentedDemoEvent};
+use select_demo::{SelectDemo, SelectDemoEvent};
 use shape_foundation_demo::{ShapeFoundationDemo, ShapeFoundationEvent};
 use side_sheet_demo::{SideSheetDemo, SideSheetEvent};
 use slider_demo::{SliderDemo, SliderDemoEvent};
@@ -193,6 +199,9 @@ pub struct Gallery {
     wide_navigation_badge_demo: WideNavigationBadgeDemo,
     modal_wide_rail_demo: ModalWideRailDemo,
     snackbar_demo: SnackbarDemo,
+    banner_demo: BannerDemo,
+    data_table_demo: DataTableDemo,
+    select_demo: SelectDemo,
     state_layers_demo: StateLayersDemo,
     badge_demo: BadgeDemo,
     divider_demo: DividerDemo,
@@ -294,6 +303,9 @@ impl Default for Gallery {
             wide_navigation_badge_demo: WideNavigationBadgeDemo::default(),
             modal_wide_rail_demo: ModalWideRailDemo::default(),
             snackbar_demo: SnackbarDemo::default(),
+            banner_demo: BannerDemo::default(),
+            data_table_demo: DataTableDemo::default(),
+            select_demo: SelectDemo::default(),
             state_layers_demo: StateLayersDemo::default(),
             badge_demo: BadgeDemo::default(),
             divider_demo: DividerDemo::default(),
@@ -424,6 +436,9 @@ pub enum Message {
     WideNavigationBadge(WideNavigationBadgeEvent),
     ModalWideRail(ModalWideRailEvent),
     Snackbar(SnackbarEvent),
+    BannerDemo(BannerDemoEvent),
+    DataTableDemo(DataTableDemoEvent),
+    SelectDemo(SelectDemoEvent),
     StateLayers(StateLayersEvent),
     Badge(BadgeEvent),
     DividerDemo(DividerDemoEvent),
@@ -1033,6 +1048,7 @@ impl Application for Gallery {
         let inline = self.wide_rail_demo.frame(&frame);
         let modal = self.modal_wide_rail_demo.frame(&frame);
         let snackbar = self.snackbar_demo.frame(&frame);
+        let select_demo = self.select_demo.frame(&frame);
         let drawer = self.drawer_demo.frame(&frame);
         let navigation_bar = self.flexible_navigation_bar_demo.frame(&frame);
         let navigation_badges = self.flexible_navigation_badge_demo.frame(&frame);
@@ -1064,6 +1080,7 @@ impl Application for Gallery {
                 || inline.rebuild
                 || modal.rebuild
                 || snackbar.rebuild
+                || select_demo.rebuild
                 || drawer.rebuild
                 || navigation_bar.rebuild
                 || navigation_badges.rebuild
@@ -1095,6 +1112,7 @@ impl Application for Gallery {
                 || inline.request_next
                 || modal.request_next
                 || snackbar.request_next
+                || select_demo.request_next
                 || drawer.request_next
                 || navigation_bar.request_next
                 || navigation_badges.request_next
@@ -1314,6 +1332,9 @@ impl Application for Gallery {
             Message::WideNavigationBadge(event) => self.wide_navigation_badge_demo.update(event),
             Message::ModalWideRail(event) => self.modal_wide_rail_demo.update(event),
             Message::Snackbar(event) => self.snackbar_demo.update(event),
+            Message::BannerDemo(event) => self.banner_demo.update(event),
+            Message::DataTableDemo(event) => self.data_table_demo.update(event),
+            Message::SelectDemo(event) => self.select_demo.update(event),
             Message::StateLayers(event) => self.state_layers_demo.update(event),
             Message::Badge(event) => self.badge_demo.update(event),
             Message::DividerDemo(event) => self.divider_demo.update(event),
@@ -2333,6 +2354,9 @@ impl Application for Gallery {
                 children.push(MenuDemo::show_choices_button(&t));
                 children.push(MenuDemo::show_submenus_button(&t));
                 children.push(MenuDemo::show_expressive_button(&t));
+                children.push(self.banner_demo.card(&t));
+                children.push(self.data_table_demo.card(&t));
+                children.push(self.select_demo.card(&t));
             }
             _ => {
                 children.push(ColorRolesDemo::show_button(&t));

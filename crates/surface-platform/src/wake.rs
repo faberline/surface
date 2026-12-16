@@ -32,6 +32,12 @@ impl WakeHandle {
             (self.0.notify)();
         }
     }
+    /// Request an immediate wake even if a redraw-deferred wake is already
+    /// pending. Use this together with `Application::wake_is_urgent`.
+    pub fn wake_urgent(&self) {
+        self.0.pending.store(true, Ordering::Release);
+        (self.0.notify)();
+    }
     /// The host calls this when it takes the pending wake, before it runs
     /// the app or holds the wake. A swap with `AcqRel`, not a plain store: a worker whose
     /// `wake` saw the old `true` skipped the notify, so the host must see
@@ -174,6 +180,53 @@ impl WakeDelivery {
         let due = self.pending && (can_draw || self.delay(now) <= 0.);
         if due {
             self.run(now);
+        }
+        due
+    }
+
+    /// Receive a wake event while keeping `handle` armed when the wake is
+    /// deferred (`NextFrame` or `Limited`). That prevents worker threads from
+    /// flooding `EventLoopProxy::send_event(UserEvent::Wake)` while a redraw
+    /// or hidden-window deadline is already pending; `handle` is acknowledged
+    /// right before `Application::wake` runs.
+    pub(crate) fn receive_with(
+        &mut self,
+        handle: &WakeHandle,
+        mode: WakeMode,
+        now: Option<f64>,
+    ) -> WakeStep {
+        let step = self.receive(mode, now);
+        if step == WakeStep::RunNow {
+            handle.acknowledge();
+        }
+        step
+    }
+
+    /// Poll a held wake before sleeping, acknowledging `handle` when it runs.
+    pub(crate) fn poll_with(
+        &mut self,
+        handle: &WakeHandle,
+        can_draw: bool,
+        now: Option<f64>,
+    ) -> WakePoll {
+        let poll = self.poll(can_draw, now);
+        if poll == WakePoll::Run {
+            handle.acknowledge();
+        }
+        poll
+    }
+
+    /// Take a held wake before drawing a frame, acknowledging `handle` right
+    /// before `Application::wake` runs.
+    pub(crate) fn take_for_redraw_with(
+        &mut self,
+        handle: &WakeHandle,
+        can_draw: bool,
+        now: Option<f64>,
+    ) -> bool {
+        let due = self.take_for_redraw(can_draw, now);
+        if due {
+            handle.acknowledge();
         }
         due
     }
@@ -658,5 +711,96 @@ mod tests {
             !delivery.take_for_redraw(true, None),
             "a second redraw only draws"
         );
+    }
+
+    #[test]
+    fn next_frame_wake_prevents_runloop_send_event_flood_until_redraw() {
+        let (tx, rx) = mpsc::channel();
+        let handle = WakeHandle::new(move || tx.send(()).unwrap());
+        let mut delivery = WakeDelivery::default();
+
+        // First worker wake notifies the event loop once.
+        handle.wake();
+        assert_eq!(rx.try_iter().count(), 1);
+        assert_eq!(
+            delivery.receive_with(&handle, WakeMode::NextFrame, Some(0.)),
+            WakeStep::RequestRedraw
+        );
+
+        // Thousands of worker wakes before RedrawRequested must NOT send
+        // redundant UserEvent::Wake notifications into the event loop.
+        for _ in 0..1_000 {
+            handle.wake();
+        }
+        assert_eq!(
+            rx.try_iter().count(),
+            0,
+            "no redundant wake events while NextFrame redraw is pending"
+        );
+
+        // RedrawRequested takes the held wake and re-arms the handle.
+        assert!(delivery.take_for_redraw_with(&handle, true, Some(16.)));
+        assert!(!delivery.take_for_redraw_with(&handle, true, Some(17.)));
+
+        // A worker wake after redraw notifies once for the next frame.
+        handle.wake();
+        assert_eq!(rx.try_iter().count(), 1);
+    }
+
+    #[test]
+    fn wake_urgent_still_wakes_immediately_while_next_frame_is_pending() {
+        let (tx, rx) = mpsc::channel();
+        let handle = WakeHandle::new(move || tx.send(()).unwrap());
+        let mut delivery = WakeDelivery::default();
+
+        handle.wake();
+        assert_eq!(rx.try_iter().count(), 1);
+        assert_eq!(
+            delivery.receive_with(&handle, WakeMode::NextFrame, Some(0.)),
+            WakeStep::RequestRedraw
+        );
+
+        // Ordinary wake is coalesced; urgent wake still reaches the loop.
+        handle.wake();
+        assert_eq!(rx.try_iter().count(), 0);
+        handle.wake_urgent();
+        assert_eq!(rx.try_iter().count(), 1);
+        assert_eq!(
+            delivery.receive_with(&handle, WakeMode::Now, Some(1.)),
+            WakeStep::RunNow
+        );
+        assert!(!delivery.take_for_redraw_with(&handle, true, Some(16.)));
+    }
+
+    #[test]
+    fn hidden_limited_wake_also_avoids_flooding_until_deadline_runs() {
+        let (tx, rx) = mpsc::channel();
+        let handle = WakeHandle::new(move || tx.send(()).unwrap());
+        let mut delivery = WakeDelivery::default();
+
+        // First wake while hidden runs immediately and acknowledges.
+        handle.wake();
+        assert_eq!(rx.try_iter().count(), 1);
+        assert_eq!(
+            delivery.receive_with(&handle, WakeMode::Limited, Some(0.)),
+            WakeStep::RunNow
+        );
+
+        // Second wake within the hidden interval is held; subsequent wakes do not flood.
+        handle.wake();
+        assert_eq!(rx.try_iter().count(), 1);
+        assert_eq!(
+            delivery.receive_with(&handle, WakeMode::Limited, Some(1.)),
+            WakeStep::AwaitDeadline
+        );
+        for _ in 0..500 {
+            handle.wake();
+        }
+        assert_eq!(rx.try_iter().count(), 0);
+
+        // Once the deadline expires, poll_with runs and re-arms the handle.
+        assert_eq!(delivery.poll_with(&handle, false, Some(20.)), WakePoll::Run);
+        handle.wake();
+        assert_eq!(rx.try_iter().count(), 1);
     }
 }

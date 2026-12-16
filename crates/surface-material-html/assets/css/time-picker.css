@@ -1,0 +1,183 @@
+/* Material 3 Time Picker (Input, Dial, Scroll) */
+@layer surface-material {
+  .sm-time-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-inline-size: 328px;
+  }
+
+  .sm-time-picker__label {
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+  }
+
+  .sm-time-picker__native {
+    box-sizing: border-box;
+    min-block-size: max(
+      calc(var(--sm-time-input-height, 56px) + var(--sm-density-step, 0px)),
+      var(--sm-time-input-min-height, 40px)
+    );
+    padding-inline: 12px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+  }
+
+  .sm-time-picker--error .sm-time-picker__native,
+  .sm-time-picker--error .sm-time-picker__segment {
+    border-color: var(--md-sys-color-error);
+  }
+
+  .sm-time-picker__segments {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .sm-time-picker__field {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sm-time-picker__segment {
+    box-sizing: border-box;
+    inline-size: 80px;
+    min-block-size: max(
+      calc(var(--sm-time-input-height, 56px) + var(--sm-density-step, 0px)),
+      var(--sm-time-input-min-height, 40px)
+    );
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-headline-medium-font);
+    font-size: var(--md-sys-typescale-headline-medium-size);
+    text-align: center;
+  }
+
+  .sm-time-picker__segment:focus-visible,
+  .sm-time-picker__native:focus-visible,
+  .sm-time-picker__period-btn:focus-visible,
+  .sm-time-picker__dial-mark:focus-visible {
+    outline: var(--md-sys-state-focus-ring-width, 3px) solid var(--md-sys-color-secondary);
+    outline-offset: var(--md-sys-state-focus-ring-gap, 2px);
+  }
+
+  .sm-time-picker__colon {
+    align-self: center;
+    margin-block-end: 18px;
+    font-family: var(--md-sys-typescale-headline-medium-font);
+    font-size: var(--md-sys-typescale-headline-medium-size);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .sm-time-picker__unit {
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+  }
+
+  .sm-time-picker__period {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+    overflow: hidden;
+  }
+
+  .sm-time-picker__period-btn {
+    min-inline-size: 48px;
+    min-block-size: 28px;
+    border: 0;
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-large-size);
+    cursor: pointer;
+  }
+
+  .sm-time-picker__period-btn + .sm-time-picker__period-btn {
+    border-block-start: 1px solid var(--md-sys-color-outline);
+  }
+
+  .sm-time-picker__period-btn--active {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  /* Dial mode (CSP-safe data-sm-dial-step hand rotation, zero inline styles) */
+  .sm-time-picker__dial {
+    --sm-dial-size: max(
+      calc(var(--sm-time-dial-size, 256px) + var(--sm-density-step, 0px) * 2.5),
+      var(--sm-time-dial-min-size, 224px)
+    );
+
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    align-items: center;
+    justify-items: center;
+    box-sizing: border-box;
+    inline-size: var(--sm-dial-size);
+    padding: 16px;
+    border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  .sm-time-picker__dial-hand {
+    display: none;
+  }
+
+  .sm-time-picker__dial-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-body-large-font);
+    font-size: var(--md-sys-typescale-body-large-size);
+    cursor: pointer;
+  }
+
+  .sm-time-picker__dial-mark--active {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .sm-time-picker__support {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+  }
+
+  .sm-time-picker--error .sm-time-picker__support {
+    color: var(--md-sys-color-error);
+  }
+
+  @media (forced-colors: active) {
+    .sm-time-picker__native,
+    .sm-time-picker__segment,
+    .sm-time-picker__dial {
+      border: 1px solid CanvasText;
+    }
+
+    .sm-time-picker__period-btn--active,
+    .sm-time-picker__dial-mark--active {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

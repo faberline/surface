@@ -1,6 +1,6 @@
 use crate::{
-    AppError, Application, EditKey, Event, ImeEvent, PlaceholderPresentation, Runtime,
-    SingleLineVerticalPlacement, TextEditor, TextSelection,
+    app_requests::TextSelectionTarget, AppError, Application, EditKey, Event, ImeEvent,
+    PlaceholderPresentation, Runtime, SingleLineVerticalPlacement, TextEditor, TextSelection,
 };
 use std::collections::BTreeMap;
 use surface::{
@@ -210,6 +210,49 @@ impl<A: Application> Runtime<A> {
                 }
             }
         }
+    }
+
+    pub(crate) fn apply_text_selection_requests(&mut self) -> bool {
+        let requests = self.take_text_selection_requests();
+        if requests.is_empty() {
+            return false;
+        }
+        let mut changed = false;
+        for request in requests {
+            let Some(editor) = self.editors.get_mut(&request.id) else {
+                continue;
+            };
+            if editor.is_composing() {
+                continue;
+            }
+            let (anchor, cursor) = match request.target {
+                TextSelectionTarget::Range { anchor, cursor } => (anchor, cursor),
+                TextSelectionTarget::End => {
+                    let end = editor.value().len();
+                    (end, end)
+                }
+            };
+            let before = editor.selection().clone();
+            editor.select(anchor, cursor);
+            if *editor.selection() != before {
+                changed = true;
+            }
+            if let Some(geometry) = self.text_geometry.get_mut(&request.id) {
+                geometry.manual_scroll = false;
+                geometry.vertical_goal = None;
+            }
+            if self.focused.as_deref() == Some(request.id.as_str()) {
+                self.ime_area = None;
+                self.text_drag = None;
+                if self.focused_uses_multiline_viewport() {
+                    self.pending_multiline_caret_reveal = Some(request.id);
+                }
+            }
+        }
+        if changed {
+            self.computed = None;
+        }
+        changed
     }
     pub(crate) fn cancel_composition(&mut self) {
         if self.editors.values().any(|editor| editor.is_composing()) {

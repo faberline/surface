@@ -938,8 +938,12 @@ impl<'a> TextFieldTheme<'a> {
                 Color::TRANSPARENT,
             ));
         }
+        let face_min = self.theme.density.scale_height(
+            surface_material_tokens::components::text_field::FACE_MIN_HEIGHT,
+            surface_material_tokens::components::text_field::MIN_VISUAL_HEIGHT,
+        );
         let mut shell = Style::column().width(Length::Percent(1.));
-        shell.min_width = FACE_MIN;
+        shell.min_width = face_min;
         let layout = FieldLayout {
             appearance,
             paints_background: filled || system.is_some(),
@@ -954,6 +958,7 @@ impl<'a> TextFieldTheme<'a> {
             rtl,
             disabled_text: disabled_text.map(|(kind, _)| kind),
             adornments: field_adornments,
+            face_min,
         };
         let layer = |part, color, corners| {
             View::new(
@@ -1290,6 +1295,7 @@ struct FieldLayout {
     rtl: bool,
     disabled_text: Option<DisabledText>,
     adornments: FieldAdornments,
+    face_min: f32,
 }
 
 impl FieldLayout {
@@ -1317,10 +1323,14 @@ impl FieldLayout {
                 .max(self.caption_height)
                 .ceil()
         };
+        let density_half = ((FACE_MIN - self.face_min) / 2.).max(0.);
         let (face_padding, label_slot) = if filled {
-            (FILLED_VERTICAL_PADDING, self.caption_height)
+            (
+                (FILLED_VERTICAL_PADDING - density_half).max(2.),
+                self.caption_height,
+            )
         } else {
-            (SIDE, 0.)
+            ((SIDE - density_half).max(8.), 0.)
         };
         let top = if label_fits {
             if filled {
@@ -1351,8 +1361,9 @@ impl FieldLayout {
                     .max(self.line_height)
             }
         };
-        let first_face_height =
-            FACE_MIN.max((self.line_height + label_slot + 2. * face_padding).ceil());
+        let first_face_height = self
+            .face_min
+            .max((self.line_height + label_slot + 2. * face_padding).ceil());
         let face_height = first_face_height + (value_height - self.line_height);
         let face = Rect::new(0., top, width, face_height);
         let empty = Rect::new(0., 0., 0., 0.);

@@ -21,7 +21,6 @@ const FOCUS_STROKE: f32 = 3.;
 const FOCUS_GAP: f32 = 2.;
 const VISUAL_SIZE: f32 = LAYER_SIZE + 2. * (FOCUS_STROKE + FOCUS_GAP);
 const LAYER_INSET: f32 = (VISUAL_SIZE - LAYER_SIZE) / 2.;
-const MIN_TARGET: f32 = 48.;
 const DISABLED_ALPHA: u8 = 97;
 const HOVER_ALPHA: u8 = 20;
 const FOCUS_ALPHA: u8 = 26;
@@ -236,9 +235,14 @@ impl Theme {
         } else {
             8.
         };
+        let visual_row = self.density.scale_height(
+            surface_material_tokens::components::checkbox::ROW_HEIGHT,
+            surface_material_tokens::components::checkbox::MIN_VISUAL_HEIGHT,
+        );
+        let target = self.hit_target_size(visual_row, self.density);
         let mut row = Style::row().align(Align::Center).gap(gap);
-        row.min_width = MIN_TARGET;
-        row.min_height = MIN_TARGET;
+        row.min_width = target;
+        row.min_height = target;
         let mut root = Node::new(Role::Checkbox, name)
             .id(options.id)
             .checked(options.selected())

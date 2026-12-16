@@ -101,6 +101,72 @@ layout before a query. The renderer and editing code remain shared.
 The imported MCP contract is `2025-06-18`. The UI mode has seven tools;
 the default browser mode retains its 27 tools.
 
+## Host Runtime APIs
+
+### Raw pointer input (`View::on_pointer_input`)
+
+`View::on_pointer_input` delivers raw pointer events (`PointerInput`) directly
+to a node with a `0 px` slop threshold—before `PointDrag`, `on_press`, or
+`on_context_menu` run:
+
+- **`PointerInput` fields:** `phase` (`PointerPhase::Down`, `Move`, `Up`,
+  `Cancel`), `button: Option<PointerButton>` (`Primary`, `Secondary`, `Middle`,
+  `Other(u16)`, with `Back`/`Forward` mapped to `Other(3)`/`Other(4)`),
+  logical window `position`, target `bounds`, `modifiers: Modifiers`, and
+  `click_count: u8` (`1`, `2`, `3`, ... on `Down` within `500 ms` and `5 px`
+  of the previous press on the same button; `0` otherwise).
+- **Capture lifecycle:** On `Down`, `Runtime::try_pointer_input` (and
+  `Runtime::dispatch_pointer_input`) walks `on_pointer_input` handlers in
+  reverse paint order from the hit target up its ancestors, skipping disabled
+  nodes, out-of-scope nodes, and nodes protected by an active IME composition.
+  Returning `Some(message)` consumes the event, clears any prior `PointDrag` or
+  slider capture, cancels active composition, focuses the node on a `Primary`
+  press (unless deferred to release), and captures subsequent `Move` and `Up`
+  events directly—bypassing the 6 px `PointDrag` drag threshold. Returning
+  `None` declines the event so ordinary `PointDrag`, `on_press`, and
+  `on_context_menu` routing proceeds.
+- **Release and cancellation:** A `PointerPhase::Up` matching the captured
+  button completes and releases the capture. On the native host,
+  `PointerRoute::note_raw_handled` also suppresses legacy `PointerUp` fallback
+  for a consumed primary press even if the capture is cancelled mid-drag. If
+  the captured node is removed, changes role, becomes disabled, leaves the
+  active scope, or receives `PointerPhase::Cancel`, the runtime dispatches
+  `PointerPhase::Cancel` to the handler and clears the capture.
+
+### Programmatic caret and selection (`Queue`)
+
+Controlled `TextInput` fields can request caret or selection updates through
+`Queue`:
+
+- `Queue::set_text_selection(id, anchor, cursor)` sets the selection (or caret
+  when `anchor == cursor`) in UTF-8 byte offsets, clamped to valid grapheme
+  boundaries and text length.
+- `Queue::move_caret_to_end(id)` collapses the selection to the end of the
+  field's text (for example after programmatic autocomplete).
+
+Requests are queued and applied via `apply_text_selection_requests` after the
+view rebuild (so controlled value updates from `update` sync into `TextEditor`
+first), or before the next input or `render`. Requests are ignored if the target
+editor is missing or currently in an active IME composition. Applying a request
+clears manual vertical scroll state and, when focused, resets cached IME area
+and reveals the caret in multiline viewports.
+
+### Dynamic window titles and `WakeDelivery` coalescing
+
+- **Window title sync:** The native host tracks the last applied title and
+  checks `Application::title()` after input dispatch and after
+  `Application::wake()`, calling `window.set_title` whenever the title string
+  changes.
+- **Runloop wake flood prevention (`WakeDelivery`):** When
+  `Application::wake_on_redraw` is enabled, `WakeDelivery` (`receive_with`,
+  `poll_with`, `take_for_redraw_with`) keeps `WakeHandle` armed while a wake is
+  deferred (`WakeMode::NextFrame` or `WakeMode::Limited`). `WakeHandle::acknowledge()`
+  is called only immediately before `Application::wake()` runs (`RunNow`,
+  `WakePoll::Run`, or `take_for_redraw_with`). Because `WakeHandle::wake()`
+  skips `EventLoopProxy::send_event` while armed, background threads cannot
+  flood the OS event loop while waiting for the next frame or the hidden-window
+  `~60 Hz` (`HIDDEN_WAKE_INTERVAL_MS`) deadline.
+
 ## Runtime verification
 
 `cargo xtask web e2e` builds the native and WASM gallery with

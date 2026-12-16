@@ -12,10 +12,10 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--sm-card-gap, 8px);
+    gap: max(calc(var(--sm-card-gap, 8px) + var(--sm-density-step, 0px) * 0.33), 4px);
     box-sizing: border-box;
     inline-size: 100%;
-    padding: var(--sm-card-padding, 16px);
+    padding: max(calc(var(--sm-card-padding, 16px) + var(--sm-density-step, 0px) * 0.5), 10px);
     margin: 0;
     border: var(--sm-card-border-width, 1px) solid var(--sm-card-border-color);
     border-radius: var(--sm-card-corner, 12px);

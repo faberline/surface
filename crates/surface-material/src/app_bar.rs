@@ -341,10 +341,13 @@ impl Theme {
                 EDGE_SPACE
             })
             .align(Align::Center);
+        let small_height = self
+            .density
+            .resolve(surface_material_tokens::components::app_bar::SMALL_DENSITY_HEIGHT);
         row.min_height = if lower_heading {
-            SMALL_HEIGHT - 16. * collapse
+            small_height - 16. * collapse
         } else {
-            SMALL_HEIGHT
+            small_height
         };
         let controls = View::new(logical_row(
             Node::new(Role::Group, "")
@@ -362,7 +365,7 @@ impl Theme {
             })
             .transition(STATE_CHANGE);
         let expanded_space = options.collapse_distance() * (1. - collapse);
-        style.min_height = SMALL_HEIGHT + expanded_space;
+        style.min_height = small_height + expanded_space;
         let heading = lower_heading.then(|| {
             // The title row and bottom space shrink before the heading moves
             // into the controls. Their measured minimums still fit large text.

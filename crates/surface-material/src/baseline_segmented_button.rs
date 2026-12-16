@@ -6,16 +6,16 @@ use surface::{
 };
 use surface_app::{CursorStyle, DisplayContrast, Roving, SystemContrastColors, View};
 
-use crate::{shape::LayoutDirection, typography, Theme, VectorIcon};
+use crate::{motion::MotionSpeed, shape::LayoutDirection, typography, Theme, VectorIcon};
+use surface_material_tokens::components::segmented_button as tok;
 
-const FACE_HEIGHT: f32 = 40.;
-const TARGET: f32 = 48.;
-const BORDER: f32 = 1.;
-const INSET: f32 = 12.;
-const GAP: f32 = 8.;
-const ICON: f32 = 18.;
-const BLOCK_PADDING: f32 = 10.;
-const HIT_SLACK: f32 = TARGET - FACE_HEIGHT;
+const FACE_HEIGHT: f32 = tok::HEIGHT;
+const BORDER: f32 = tok::BORDER_WIDTH;
+const INSET: f32 = tok::PADDING_INLINE;
+const GAP: f32 = tok::GAP;
+const ICON: f32 = tok::ICON_SIZE;
+const BLOCK_PADDING: f32 = tok::PADDING_BLOCK;
+const PRESSED_CORNER: f32 = tok::PRESSED_CORNER_RADIUS;
 const FOCUS_WIDTH: f32 = 3.;
 const FOCUS_OUTSET: f32 = 2. + FOCUS_WIDTH;
 const CHECK: [[f32; 2]; 6] = [
@@ -61,6 +61,42 @@ pub struct BaselineClearableSegmentedButtonOptions<'a> {
     pub selected: Option<&'a str>,
 }
 
+/// Optional presentation of a Baseline segmented button
+/// ([`Theme::baseline_segmented_button_styled`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BaselineSegmentedStyle {
+    /// Show the 18 dp check on a selected labeled segment (M3
+    /// `showSelectedIcon`). Defaults to `true`. With `false` the label keeps
+    /// its full width and selection shows only through the container fill.
+    pub show_selected_icon: bool,
+    /// Keep every label on one line. Defaults to `false` (long labels wrap
+    /// and the face grows). With `true` the face keeps its density height,
+    /// and a label wider than its segment is clipped at the face edge, so
+    /// give the group at least `label + 18 dp check + 2 × inset` per segment.
+    pub single_line_labels: bool,
+}
+
+impl Default for BaselineSegmentedStyle {
+    fn default() -> Self {
+        Self {
+            show_selected_icon: true,
+            single_line_labels: false,
+        }
+    }
+}
+
+impl BaselineSegmentedStyle {
+    pub fn with_selected_icon(mut self, show: bool) -> Self {
+        self.show_selected_icon = show;
+        self
+    }
+
+    pub fn with_single_line_labels(mut self, single_line: bool) -> Self {
+        self.single_line_labels = single_line;
+        self
+    }
+}
+
 /// A segment's visual content, accessibility name and activation message.
 pub struct BaselineSegmentedItem<'a, M> {
     pub id: &'a str,
@@ -93,7 +129,24 @@ impl Theme {
         options: BaselineSegmentedButtonOptions<'a>,
         items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
     ) -> Option<View<M>> {
-        self.baseline_segmented_button_inner(options, items, None, None)
+        self.baseline_segmented_button_inner(
+            options,
+            items,
+            None,
+            None,
+            BaselineSegmentedStyle::default(),
+        )
+    }
+
+    /// [`Self::baseline_segmented_button`] with a [`BaselineSegmentedStyle`]
+    /// (hide the selected check, keep labels on one line).
+    pub fn baseline_segmented_button_styled<'a, M>(
+        &self,
+        options: BaselineSegmentedButtonOptions<'a>,
+        items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
+        style: BaselineSegmentedStyle,
+    ) -> Option<View<M>> {
+        self.baseline_segmented_button_inner(options, items, None, None, style)
     }
 
     /// Build the existing selection model with host system colors.
@@ -103,7 +156,13 @@ impl Theme {
         items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
         colors: SystemContrastColors,
     ) -> Option<View<M>> {
-        self.baseline_segmented_button_inner(options, items, Some(colors), None)
+        self.baseline_segmented_button_inner(
+            options,
+            items,
+            Some(colors),
+            None,
+            BaselineSegmentedStyle::default(),
+        )
     }
 
     /// Build a controlled single-select group that can also be cleared.
@@ -112,6 +171,23 @@ impl Theme {
         options: BaselineClearableSegmentedButtonOptions<'a>,
         items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
         contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.baseline_clearable_segmented_button_styled(
+            options,
+            items,
+            contrast,
+            BaselineSegmentedStyle::default(),
+        )
+    }
+
+    /// [`Self::baseline_clearable_segmented_button`] with a
+    /// [`BaselineSegmentedStyle`].
+    pub fn baseline_clearable_segmented_button_styled<'a, M>(
+        &self,
+        options: BaselineClearableSegmentedButtonOptions<'a>,
+        items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
+        contrast: DisplayContrast,
+        style: BaselineSegmentedStyle,
     ) -> Option<View<M>> {
         let base = BaselineSegmentedButtonOptions {
             id: options.id,
@@ -125,7 +201,7 @@ impl Theme {
             DisplayContrast::Forced(colors) => Some(colors),
             _ => None,
         };
-        self.baseline_segmented_button_inner(base, items, colors, Some(options.selected))
+        self.baseline_segmented_button_inner(base, items, colors, Some(options.selected), style)
     }
 
     fn baseline_segmented_button_inner<'a, M>(
@@ -134,14 +210,22 @@ impl Theme {
         items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
         colors: Option<SystemContrastColors>,
         clearable: Option<Option<&str>>,
+        style: BaselineSegmentedStyle,
     ) -> Option<View<M>> {
+        let face_height = self
+            .density
+            .scale_height(FACE_HEIGHT, tok::MIN_VISUAL_HEIGHT);
+        let target = self.hit_target_size(face_height, self.density);
+        let hit_slack = (target - face_height).max(0.);
+        let block_padding = self.density.scale_padding(BLOCK_PADDING, 4.);
+        let inset = self.density.scale_padding(INSET, tok::MIN_PADDING_INLINE);
         let items: Vec<_> = items.into_iter().collect();
         let font = typography::LABEL_LARGE.scaled(options.text_scale);
         if text(options.id).is_none()
             || text(options.name).is_none()
             || !(2..=5).contains(&items.len())
             || !options.available_width.is_finite()
-            || options.available_width < TARGET + 2. * FOCUS_OUTSET
+            || options.available_width < target + 2. * FOCUS_OUTSET
             || !options.text_scale.is_finite()
             || options.text_scale <= 0.
             || !font.line_height.is_some_and(f32::is_finite)
@@ -180,6 +264,11 @@ impl Theme {
                 rtl,
                 icon: item.icon.is_some(),
                 checked,
+                check_slot: style.show_selected_icon,
+                single_line: style.single_line_labels,
+                inset,
+                block_padding,
+                target,
             };
             let disabled = item.disabled;
             outlines.push(outline(self, edge, disabled, colors));
@@ -202,20 +291,25 @@ impl Theme {
                 edge,
                 (single, clearable.is_some()),
                 colors,
+                hit_slack,
             )?);
             contents.push(layout);
         }
 
         let minimum_slot = if contents.iter().any(|item| item.label.is_some()) {
-            TARGET.max(2. * INSET + font.font_size.ceil())
+            target.max(2. * inset + font.font_size.ceil())
         } else {
-            TARGET
+            target
         };
         let geometry = TrackLayout {
             contents,
             minimum_slot,
             rtl,
             available: options.available_width,
+            face_height,
+            block_padding,
+            target,
+            hit_slack,
         };
         let min_width = geometry.min_width();
         let scroll = min_width > options.available_width;
@@ -271,6 +365,7 @@ impl Theme {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn baseline_segment<M>(
         &self,
         item: BaselineSegmentedItem<'_, M>,
@@ -279,6 +374,7 @@ impl Theme {
         edge: Edge,
         selection: (bool, bool),
         colors: Option<SystemContrastColors>,
+        hit_slack: f32,
     ) -> Option<View<M>> {
         let (single, clearable) = selection;
         let checked = layout.checked;
@@ -314,13 +410,13 @@ impl Theme {
                     ),
             ));
         }
-        if checked || item.icon.is_some() {
-            let contour = if checked && layout.label.is_some() {
+        let show_check = checked && layout.check_slot;
+        if show_check || item.icon.is_some() {
+            let contour = if show_check && layout.label.is_some() {
                 FillContour::new(CHECK, ink)?
-            } else if let Some(icon) = item.icon {
-                icon.contour_dp(ICON, ink)?
             } else {
-                return None;
+                let icon = item.icon?;
+                icon.contour_dp(ICON, ink)?
             };
             children.push(passive(
                 Node::new(Role::Group, "")
@@ -328,47 +424,67 @@ impl Theme {
                     .fill_contour(contour),
             ));
         }
-        if checked && layout.label.is_none() {
+        if show_check && layout.label.is_none() {
             children.push(passive(
                 Node::new(Role::Group, "")
                     .id(format!("{}-check", item.id))
                     .fill_contour(FillContour::new(CHECK, ink)?),
             ));
         }
-        let face = passive(
-            Node::new(Role::Group, "")
-                .id(&face_id)
-                .styled(
-                    Style::column()
-                        .corners(edge.corners())
-                        .background(if let Some(c) = colors {
-                            if checked && !disabled {
-                                c.highlight.background
-                            } else {
-                                c.canvas.background
-                            }
-                        } else if checked {
-                            self.colors.secondary_container
+        let target = layout.target;
+        let corner_spring = self.spatial_spring(MotionSpeed::Fast);
+        let pressed_face = (!disabled).then_some(Corners::all(PRESSED_CORNER));
+        let pressed_focus = (!disabled).then_some(Corners::all(PRESSED_CORNER + FOCUS_OUTSET));
+        let mut face_node = Node::new(Role::Group, "")
+            .id(&face_id)
+            .styled(
+                Style::column()
+                    .corners(edge.corners())
+                    .background(if let Some(c) = colors {
+                        if checked && !disabled {
+                            c.highlight.background
                         } else {
-                            Color::TRANSPARENT
-                        })
-                        .state_layer(if disabled { Color::TRANSPARENT } else { ink }),
-                )
-                .keyboard_focus_only()
-                .state_layer_alphas(20, 26, 26)
-                .measured_group(layout),
-        )
-        .children(children);
-        let focus = passive(
-            Node::new(Role::Group, "")
-                .id(format!("{}-focus", item.id))
-                .styled(Style::column().corners(edge.focus_corners()))
-                .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
-                .focus_outline_width(FOCUS_WIDTH)
-                .keyboard_focus_only()
-                .focus_outline_from_parent()
-                .paint_above_parent_siblings(),
-        );
+                            c.canvas.background
+                        }
+                    } else if checked {
+                        self.colors.secondary_container
+                    } else {
+                        Color::TRANSPARENT
+                    })
+                    .state_layer(if disabled { Color::TRANSPARENT } else { ink })
+                    .clip(layout.single_line),
+            )
+            .keyboard_focus_only()
+            .state_layer_alphas(20, 26, 26)
+            .measured_group(layout);
+        if !disabled {
+            face_node = face_node
+                .interaction_corners(None, pressed_face, None)
+                .interaction_corners_from_parent()
+                .animate_interaction_corners_with_spring(
+                    corner_spring.stiffness(),
+                    corner_spring.damping_ratio(),
+                );
+        }
+        let face = passive(face_node).children(children);
+        let mut focus_node = Node::new(Role::Group, "")
+            .id(format!("{}-focus", item.id))
+            .styled(Style::column().corners(edge.focus_corners()))
+            .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
+            .focus_outline_width(FOCUS_WIDTH)
+            .keyboard_focus_only()
+            .focus_outline_from_parent()
+            .paint_above_parent_siblings();
+        if !disabled {
+            focus_node = focus_node
+                .interaction_corners(None, pressed_focus, None)
+                .interaction_corners_from_parent()
+                .animate_interaction_corners_with_spring(
+                    corner_spring.stiffness(),
+                    corner_spring.damping_ratio(),
+                );
+        }
+        let focus = passive(focus_node);
         let selected_required = single && checked && !clearable;
         let mut node = Node::new(if single { Role::Radio } else { Role::Checkbox }, name)
             .id(item.id)
@@ -377,7 +493,7 @@ impl Theme {
             .focus_color(Color::TRANSPARENT)
             .keyboard_focus_only()
             .press_ripple_to(face_id)
-            .measured_group(ActionLayout);
+            .measured_group(ActionLayout { target, hit_slack });
         if selected_required {
             node = node.press_ripple_without_activation();
         }
@@ -534,28 +650,43 @@ struct ContentLayout {
     rtl: bool,
     icon: bool,
     checked: bool,
+    /// The selected check has a slot ([`BaselineSegmentedStyle::show_selected_icon`]).
+    check_slot: bool,
+    /// Labels never wrap ([`BaselineSegmentedStyle::single_line_labels`]).
+    single_line: bool,
+    inset: f32,
+    block_padding: f32,
+    target: f32,
 }
 
 impl ContentLayout {
     fn natural(&self, fonts: &mut dyn TextMeasurer) -> f32 {
-        let content = self.label.as_ref().map_or(2. * ICON, |label| {
-            fonts.measure_text(label, &self.font, None).0 + ICON
-        });
-        (content + GAP + 2. * INSET).ceil()
+        let second = if self.label.is_some() {
+            self.check_slot || self.icon
+        } else {
+            self.check_slot
+        };
+        let first = self
+            .label
+            .as_ref()
+            .map_or(ICON, |label| fonts.measure_text(label, &self.font, None).0);
+        let content = if second { first + GAP + ICON } else { first };
+        (content + 2. * self.inset).ceil()
     }
 
     fn layout(&self, width: f32, fonts: &mut dyn TextMeasurer, reserve: bool) -> (f32, Vec<Rect>) {
-        let usable = width - 2. * INSET;
+        let usable = width - 2. * self.inset;
         let first = self.label.as_ref().map_or((ICON, ICON), |label| {
             fonts.measure_text(label, &self.font, None)
         });
+        let check = (reserve || self.checked) && self.check_slot;
         let second = if self.label.is_some() {
-            reserve || self.checked || self.icon
+            check || self.icon
         } else {
-            reserve || self.checked
+            check
         };
         let minimum = first.0.min(self.font.font_size.max(ICON));
-        let mut stacked = second && usable < minimum + GAP + ICON;
+        let mut stacked = !self.single_line && second && usable < minimum + GAP + ICON;
         let limit = if second && !stacked {
             usable - GAP - ICON
         } else {
@@ -563,13 +694,18 @@ impl ContentLayout {
         };
         let measure_label = |max_width: f32, fonts: &mut dyn TextMeasurer| {
             self.label.as_ref().map_or((ICON, ICON), |label| {
+                if self.single_line {
+                    // One line at its natural width; the face clips overflow.
+                    return (first.0.max(1.), first.1.ceil());
+                }
                 let width = first.0.min(max_width).max(1.);
                 let height = fonts.measure_text(label, &self.font, Some(width)).1.ceil();
                 (width, height)
             })
         };
         let (mut label_width, mut label_height) = measure_label(limit, fonts);
-        if second && !stacked && self.label.is_some() && label_width < first.0 {
+        if !self.single_line && second && !stacked && self.label.is_some() && label_width < first.0
+        {
             let (width, height) = measure_label(usable, fonts);
             // At larger text sizes a leading icon can force extra lines.
             // Stack the icon where it makes the whole content block shorter.
@@ -618,10 +754,12 @@ impl MeasuredGroupLayout for ContentLayout {
         width: Option<f32>,
         fonts: &mut dyn TextMeasurer,
     ) -> (f32, f32) {
-        let width = width.unwrap_or_else(|| self.natural(fonts)).max(TARGET);
+        let width = width
+            .unwrap_or_else(|| self.natural(fonts))
+            .max(self.target);
         (
             width,
-            self.layout(width, fonts, true).0 + 2. * BLOCK_PADDING,
+            self.layout(width, fonts, true).0 + 2. * self.block_padding,
         )
     }
 
@@ -645,6 +783,10 @@ struct TrackLayout {
     minimum_slot: f32,
     rtl: bool,
     available: f32,
+    face_height: f32,
+    block_padding: f32,
+    target: f32,
+    hit_slack: f32,
 }
 impl TrackLayout {
     fn min_width(&self) -> f32 {
@@ -658,8 +800,8 @@ impl TrackLayout {
     fn face_height(&self, slot: f32, fonts: &mut dyn TextMeasurer) -> f32 {
         self.contents
             .iter()
-            .map(|layout| layout.layout(slot, fonts, true).0 + 2. * BLOCK_PADDING)
-            .fold(FACE_HEIGHT, f32::max)
+            .map(|layout| layout.layout(slot, fonts, true).0 + 2. * self.block_padding)
+            .fold(self.face_height, f32::max)
     }
 }
 impl MeasuredGroupLayout for TrackLayout {
@@ -677,14 +819,12 @@ impl MeasuredGroupLayout for TrackLayout {
             .contents
             .iter()
             .map(|item| item.natural(fonts))
-            .fold(TARGET, f32::max);
+            .fold(self.target, f32::max);
         let width = (intrinsic * self.contents.len() as f32 + 2. * FOCUS_OUTSET)
             .min(available.unwrap_or(self.available).min(self.available))
             .max(self.min_width());
-        (
-            width,
-            self.face_height(self.slot_width(width), fonts) + 2. * FOCUS_OUTSET,
-        )
+        let face = self.face_height(self.slot_width(width), fonts);
+        (width, (face + self.hit_slack).max(face + 2. * FOCUS_OUTSET))
     }
 
     fn place(
@@ -696,7 +836,7 @@ impl MeasuredGroupLayout for TrackLayout {
         let count = self.contents.len();
         let slot = self.slot_width(width);
         let face = self.face_height(slot, fonts);
-        let action = face + HIT_SLACK;
+        let action = face + self.hit_slack;
         let y = (height - action) / 2.;
         let actions = (0..count).map(|i| {
             let x = logical_index(count, i, self.rtl) as f32 * slot + FOCUS_OUTSET;
@@ -730,7 +870,10 @@ fn logical_index(count: usize, index: usize, rtl: bool) -> usize {
 }
 
 #[derive(Debug)]
-struct ActionLayout;
+struct ActionLayout {
+    target: f32,
+    hit_slack: f32,
+}
 impl MeasuredGroupLayout for ActionLayout {
     fn places_measured_groups(&self) -> bool {
         true
@@ -741,7 +884,7 @@ impl MeasuredGroupLayout for ActionLayout {
         _width: Option<f32>,
         _fonts: &mut dyn TextMeasurer,
     ) -> (f32, f32) {
-        (TARGET, TARGET)
+        (self.target, self.target)
     }
     fn place(
         &self,
@@ -749,7 +892,7 @@ impl MeasuredGroupLayout for ActionLayout {
         (width, height): (f32, f32),
         _fonts: &mut dyn TextMeasurer,
     ) -> Vec<Rect> {
-        let face = height - HIT_SLACK;
+        let face = (height - self.hit_slack).max(0.);
         let y = (height - face) / 2.;
         vec![
             Rect::new(0., y, width, face),

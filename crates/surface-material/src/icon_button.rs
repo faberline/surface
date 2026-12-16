@@ -4,14 +4,12 @@ use surface::{
 };
 use surface_app::{CursorStyle, DisplayContrast, SystemColorPair, View};
 
-use crate::{ButtonTargetDensity, IconButtonKind, Theme, VectorIcon};
+use crate::{motion::MotionSpeed, ButtonTargetDensity, Density, IconButtonKind, Theme, VectorIcon};
+use surface_material_tokens::components::icon_button as tok;
 
 const MIN_TARGET: f32 = 48.;
 const FOCUS_STROKE: f32 = 3.;
 const FOCUS_OUTSET: f32 = 2. + FOCUS_STROKE;
-// Material 3 Expressive Fast Spatial.
-const CORNER_STIFFNESS: f32 = 800.;
-const CORNER_DAMPING_RATIO: f32 = 0.6;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum IconButtonSize {
@@ -83,7 +81,7 @@ impl Theme {
             IconButtonArtwork::Glyph(icon),
             None,
             true,
-            ButtonTargetDensity::Touch,
+            None,
             message,
         )
     }
@@ -104,7 +102,7 @@ impl Theme {
             IconButtonArtwork::Glyph(icon),
             None,
             true,
-            density,
+            Some(density),
             message,
         )
     }
@@ -119,14 +117,7 @@ impl Theme {
         contrast: DisplayContrast,
         message: M,
     ) -> Option<View<M>> {
-        self.icon_button_with_contrast(
-            options,
-            icon,
-            contrast,
-            true,
-            ButtonTargetDensity::Touch,
-            message,
-        )
+        self.icon_button_with_contrast(options, icon, contrast, true, None, message)
     }
 
     /// Build a standalone icon button using resolved host contrast colors and target density.
@@ -141,7 +132,7 @@ impl Theme {
         density: ButtonTargetDensity,
         message: M,
     ) -> Option<View<M>> {
-        self.icon_button_with_contrast(options, icon, contrast, true, density, message)
+        self.icon_button_with_contrast(options, icon, contrast, true, Some(density), message)
     }
 
     /// Use anonymous artwork when embedding a button in a component whose
@@ -153,14 +144,7 @@ impl Theme {
         contrast: DisplayContrast,
         message: M,
     ) -> Option<View<M>> {
-        self.icon_button_with_contrast(
-            options,
-            icon,
-            contrast,
-            false,
-            ButtonTargetDensity::Touch,
-            message,
-        )
+        self.icon_button_with_contrast(options, icon, contrast, false, None, message)
     }
 
     fn icon_button_with_contrast<M>(
@@ -169,16 +153,19 @@ impl Theme {
         icon: MaterialIcon<'_>,
         contrast: DisplayContrast,
         named_artwork: bool,
-        density: ButtonTargetDensity,
+        density: Option<ButtonTargetDensity>,
         message: M,
     ) -> Option<View<M>> {
         let (forced, disabled_text) = match contrast {
             DisplayContrast::Forced(colors) => (
-                Some(Theme::from_forced_colors(
-                    (colors.canvas.background, colors.canvas.foreground),
-                    (colors.button.background, colors.button.foreground),
-                    self.is_dark,
-                )),
+                Some(
+                    Theme::from_forced_colors(
+                        (colors.canvas.background, colors.canvas.foreground),
+                        (colors.button.background, colors.button.foreground),
+                        self.is_dark,
+                    )
+                    .with_settings_from(self),
+                ),
                 colors.disabled_text,
             ),
             _ => (None, None),
@@ -220,7 +207,7 @@ impl Theme {
             },
             None,
             true,
-            ButtonTargetDensity::Touch,
+            Some(ButtonTargetDensity::Touch),
             message,
         )
     }
@@ -231,7 +218,7 @@ impl Theme {
         artwork: IconButtonArtwork<'_>,
         disabled_text: Option<Color>,
         named_artwork: bool,
-        density: ButtonTargetDensity,
+        density: Option<ButtonTargetDensity>,
         message: M,
     ) -> Option<View<M>> {
         if options.id.trim().is_empty() || options.name.trim().is_empty() {
@@ -249,7 +236,7 @@ impl Theme {
             ),
             IconButtonArtwork::FieldAdornment { ink, pair } => (None, None, Some(ink), pair),
         };
-        let tokens = options.size.tokens();
+        let tokens = options.size.tokens_for_density(self.density);
         let [narrow, default, wide] = tokens.widths;
         let width = match options.width {
             IconButtonWidth::Narrow => narrow,
@@ -257,9 +244,16 @@ impl Theme {
             IconButtonWidth::Wide => wide,
         };
         let height = tokens.height;
-        let min_target = density.min_target();
-        let target_width = width.max(min_target);
-        let target_height = height.max(min_target);
+        let (target_width, target_height) = match density {
+            Some(target_density) => {
+                let min_target = target_density.min_target();
+                (width.max(min_target), height.max(min_target))
+            }
+            None => (
+                self.hit_target_size(width, self.density),
+                self.hit_target_size(height, self.density),
+            ),
+        };
         let mut palette = Palette::resolve(self, options.kind, checked, options.disabled);
         if options.disabled {
             if let Some(ink) = disabled_text {
@@ -281,6 +275,7 @@ impl Theme {
         let artwork_owner = named_artwork.then_some(options.id);
         let face_node = artwork_node(artwork_owner, "face");
         let face_id = face_node.stable_id().map(str::to_owned);
+        let corner_spring = self.spatial_spring(MotionSpeed::Fast);
         let mut face = View::new(
             face_node
                 .styled(
@@ -302,7 +297,10 @@ impl Theme {
                 .interaction_corners(None, pressed_corners(0.), None)
                 .interaction_corners_from_parent()
                 .keyboard_focus_only()
-                .animate_interaction_corners_with_spring(CORNER_STIFFNESS, CORNER_DAMPING_RATIO)
+                .animate_interaction_corners_with_spring(
+                    corner_spring.stiffness(),
+                    corner_spring.damping_ratio(),
+                )
                 .state_layer_alphas(20, 26, 26),
         )
         .without_interaction(None);
@@ -337,7 +335,10 @@ impl Theme {
                 .interaction_corners(None, pressed_corners(FOCUS_OUTSET), None)
                 .interaction_corners_from_parent()
                 .keyboard_focus_only()
-                .animate_interaction_corners_with_spring(CORNER_STIFFNESS, CORNER_DAMPING_RATIO)
+                .animate_interaction_corners_with_spring(
+                    corner_spring.stiffness(),
+                    corner_spring.damping_ratio(),
+                )
                 .focus_outline_from_parent()
                 .focus_color(field_pair.map_or(self.colors.secondary, |pair| pair.foreground))
                 .focus_outline_width(FOCUS_STROKE),
@@ -460,18 +461,66 @@ struct SizeTokens {
 }
 
 impl IconButtonSize {
-    fn tokens(self) -> SizeTokens {
-        let (height, icon, widths, square_radius, pressed_radius, outline) = match self {
-            Self::ExtraSmall => (32., 20., [28., 32., 40.], 12., 8., 1.),
-            Self::Small => (40., 24., [32., 40., 52.], 12., 8., 1.),
-            Self::Medium => (56., 24., [48., 56., 72.], 16., 12., 1.),
-            Self::Large => (96., 32., [64., 96., 128.], 28., 16., 2.),
-            Self::ExtraLarge => (136., 40., [104., 136., 184.], 28., 16., 3.),
-        };
+    fn tokens_for_density(self, density: Density) -> SizeTokens {
+        let (base_height, min_height, icon, widths, square_radius, pressed_radius, outline) =
+            match self {
+                Self::ExtraSmall => (
+                    32.,
+                    tok::XS_MIN_VISUAL_HEIGHT,
+                    20.,
+                    [28., 32., 40.],
+                    12.,
+                    8.,
+                    1.,
+                ),
+                Self::Small => (
+                    40.,
+                    tok::SM_MIN_VISUAL_HEIGHT,
+                    24.,
+                    [32., 40., 52.],
+                    12.,
+                    8.,
+                    1.,
+                ),
+                Self::Medium => (
+                    56.,
+                    tok::MD_MIN_VISUAL_HEIGHT,
+                    24.,
+                    [48., 56., 72.],
+                    16.,
+                    12.,
+                    1.,
+                ),
+                Self::Large => (
+                    96.,
+                    tok::LG_MIN_VISUAL_HEIGHT,
+                    32.,
+                    [64., 96., 128.],
+                    28.,
+                    16.,
+                    2.,
+                ),
+                Self::ExtraLarge => (
+                    136.,
+                    tok::XL_MIN_VISUAL_HEIGHT,
+                    40.,
+                    [104., 136., 184.],
+                    28.,
+                    16.,
+                    3.,
+                ),
+            };
+        let height = density.scale_height(base_height, min_height);
+        let delta = base_height - height;
+        let scaled_widths = [
+            (widths[0] - delta).max(min_height.min(widths[0])),
+            (widths[1] - delta).max(min_height),
+            (widths[2] - delta).max(min_height),
+        ];
         SizeTokens {
             height,
             icon,
-            widths,
+            widths: scaled_widths,
             square_radius,
             pressed_radius,
             outline,

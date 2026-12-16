@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use surface_material_tokens::MaterialSymbol;
+use surface_material_tokens::{Density, MaterialSymbol};
 
 use crate::button::SubmitAction;
 use crate::host::Host;
@@ -150,6 +150,7 @@ pub struct CardOptions<'a, H: Host> {
     pub heading_level: u8,
     pub disabled: bool,
     pub action: Option<CardAction<H>>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -163,6 +164,7 @@ impl<'a, H: Host> CardOptions<'a, H> {
             heading_level: 3,
             disabled: false,
             action: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -212,6 +214,11 @@ impl<'a, H: Host> CardOptions<'a, H> {
         self
     }
 
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
+        self
+    }
+
     pub fn data(
         mut self,
         name: impl Into<Cow<'static, str>>,
@@ -245,7 +252,7 @@ pub fn card<H: Host>(options: CardOptions<'_, H>, content: CardContent<'_, H>) -
         return None;
     }
 
-    let inner = match options.action {
+    let mut inner = match options.action {
         None => build_passive_card(
             options.id,
             name,
@@ -307,6 +314,8 @@ pub fn card<H: Host>(options: CardOptions<'_, H>, content: CardContent<'_, H>) -
             options.data_attrs,
         )?,
     };
+
+    inner.push_density(options.density);
 
     Some(
         Element::new("surface-card")

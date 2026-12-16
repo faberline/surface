@@ -16,6 +16,7 @@ mod devtools;
 pub mod devtools_input;
 #[cfg(feature = "devtools")]
 pub mod devtools_wait;
+mod dispatch_context;
 mod display_contrast;
 mod drag_motion;
 mod editing;
@@ -35,6 +36,7 @@ mod nested_touch_route;
 #[cfg(feature = "devtools")]
 mod paint_export;
 mod placeholder_motion;
+mod pointer_input;
 mod press_ripple;
 #[cfg(feature = "devtools")]
 pub mod replay;
@@ -65,6 +67,7 @@ pub use color_spring::ColorSpring as FastEffectsColor;
 pub use context::PointerPoint;
 pub use controls::{FocusNavigation, Roving};
 pub use cursor::CursorStyle;
+pub use dispatch_context::{input_scope_epoch, input_time_ms, view_viewport};
 pub use display_contrast::{DisplayContrast, SystemColorPair, SystemContrastColors};
 pub use editing::{
     utf16_to_utf8, utf8_to_utf16, Composition, EditKey, ImeEvent, TextEditor, TextOptions,
@@ -86,6 +89,7 @@ pub use nested_touch::{
 pub use nested_touch_route::{NestedSheetBounds, NestedSheetEvent, NestedTouchSession};
 #[cfg(feature = "devtools")]
 pub use paint_export::{AttributedOp, PaintExport, PaintOwner, PAINT_SCHEMA};
+pub use pointer_input::{PointerButton, PointerInput, PointerPhase};
 pub use scroll_control::{
     HorizontalScroll, HorizontalScrollResponse, KeyboardScrollSession, ScrollMetrics, ScrollPage,
     ScrollTarget, VerticalScroll, VerticalScrollResponse,
@@ -226,6 +230,7 @@ struct Rare<M> {
     drag_vertical_touch: Option<(HorizontalDragSession, String)>,
     nested_touch: Option<nested_touch_route::Binding<M>>,
     gestures: gesture_input::Bindings<M>,
+    pointer_input: Option<pointer_input::PointerInputHandler<M>>,
     drag_bindings: captured_drag::Bindings<M>,
     keyboard_scroll: KeyboardScroll,
     press_lease: Option<AccessibilityPress<M>>,
@@ -244,6 +249,7 @@ impl<M> Default for Rare<M> {
             drag_vertical_touch: None,
             nested_touch: None,
             gestures: gesture_input::Bindings::default(),
+            pointer_input: None,
             drag_bindings: captured_drag::Bindings::default(),
             keyboard_scroll: KeyboardScroll::default(),
             press_lease: None,
@@ -287,7 +293,23 @@ pub enum ModalDismissal {
 
 /// A key handler. `Some(message)` consumes the press, `None` passes it on.
 type KeyHandler<M> = Rc<dyn Fn(&KeyPress) -> Option<M>>;
-type KeyFocusNavigationHandler<M> = Rc<dyn Fn(&KeyPress) -> Option<FocusNavigation<M>>>;
+type NavigationKeyHandler<M> = Rc<dyn Fn(&KeyPress) -> Option<FocusNavigation<M>>>;
+type FocusOnlyKeyHandler = Rc<dyn Fn(&KeyPress) -> Option<String>>;
+
+/// A key handler that moves focus, with or without a message.
+enum KeyFocusNavigationHandler<M> {
+    Navigation(NavigationKeyHandler<M>),
+    FocusOnly(FocusOnlyKeyHandler),
+}
+
+impl<M> Clone for KeyFocusNavigationHandler<M> {
+    fn clone(&self) -> Self {
+        match self {
+            Self::Navigation(handler) => Self::Navigation(Rc::clone(handler)),
+            Self::FocusOnly(handler) => Self::FocusOnly(Rc::clone(handler)),
+        }
+    }
+}
 impl<M> View<M> {
     fn rare_mut(&mut self) -> &mut Rare<M> {
         self.rare.get_or_insert_with(Box::default)
@@ -299,6 +321,12 @@ impl<M> View<M> {
         if let Some(rare) = self.rare.as_mut() {
             rare.press_lease = None;
         }
+    }
+
+    /// The root node of this view, for builders that wrap views made
+    /// elsewhere (a menu reading the IDs and names of its item views).
+    pub fn node(&self) -> &Node {
+        &self.node
     }
 
     pub fn new(node: Node) -> Self {
@@ -1190,7 +1218,20 @@ impl<M> View<M> {
         mut self,
         handler: impl Fn(&KeyPress) -> Option<FocusNavigation<M>> + 'static,
     ) -> Self {
-        self.key_focus_navigation = Some(Rc::new(handler));
+        self.key_focus_navigation = Some(KeyFocusNavigationHandler::Navigation(Rc::new(handler)));
+        self.key_focus_input = KeyFocusInput::Control;
+        self
+    }
+
+    /// Move focus from this focused non-editor control to the stable ID
+    /// that `handler` returns, without running a message. The target must
+    /// be focusable in the active scope. Use it for keys that only move
+    /// focus, such as a menu typeahead.
+    ///
+    /// A focused `on_key` handler runs first. IME composition keeps its keys.
+    /// A repeated press that matches is consumed without moving focus.
+    pub fn on_key_focus(mut self, handler: impl Fn(&KeyPress) -> Option<String> + 'static) -> Self {
+        self.key_focus_navigation = Some(KeyFocusNavigationHandler::FocusOnly(Rc::new(handler)));
         self.key_focus_input = KeyFocusInput::Control;
         self
     }
@@ -1203,7 +1244,7 @@ impl<M> View<M> {
         mut self,
         handler: impl Fn(&KeyPress) -> Option<FocusNavigation<M>> + 'static,
     ) -> Self {
-        self.key_focus_navigation = Some(Rc::new(handler));
+        self.key_focus_navigation = Some(KeyFocusNavigationHandler::Navigation(Rc::new(handler)));
         self.key_focus_input = KeyFocusInput::EditorArrows;
         self
     }
@@ -1215,7 +1256,7 @@ impl<M> View<M> {
         mut self,
         handler: impl Fn(&KeyPress) -> Option<FocusNavigation<M>> + 'static,
     ) -> Self {
-        self.key_focus_navigation = Some(Rc::new(handler));
+        self.key_focus_navigation = Some(KeyFocusNavigationHandler::Navigation(Rc::new(handler)));
         self.key_focus_input = KeyFocusInput::Editor;
         self
     }
@@ -1380,6 +1421,20 @@ impl<M> View<M> {
     /// `None` to use the ordinary scroll route. The node needs a stable ID.
     pub fn on_scroll_input(mut self, handler: impl Fn(ScrollInput) -> Option<M> + 'static) -> Self {
         self.rare_mut().gestures.scroll = Some(Rc::new(handler));
+        self
+    }
+    /// Handle raw pointer events (`Down`, `Move`, `Up`, `Cancel`) on this node,
+    /// including non-primary buttons, modifier keys, and multi-click counts.
+    ///
+    /// Returning `Some(message)` consumes the event — on `Down`, this captures
+    /// subsequent `Move` and `Up` events directly, bypassing the 6px drag slop
+    /// threshold. Returning `None` declines the event so ordinary `PointDrag`,
+    /// `on_press`, or `on_context_menu` handling proceeds.
+    pub fn on_pointer_input(
+        mut self,
+        handler: impl Fn(PointerInput) -> Option<M> + 'static,
+    ) -> Self {
+        self.rare_mut().pointer_input = Some(Rc::new(handler));
         self
     }
     /// Opt in to sharing a vertical touch with one descendant scroll region.
@@ -1974,6 +2029,7 @@ struct Binding<M> {
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
     gestures: gesture_input::Bindings<M>,
+    pointer_input: Option<pointer_input::PointerInputHandler<M>>,
     cursor: Option<CursorStyle>,
     drag_bindings: captured_drag::Bindings<M>,
     accessible_activation: bool,
@@ -2087,8 +2143,11 @@ pub struct Runtime<A: Application> {
     ime_area: Option<surface::Rect>,
     text_drag: Option<String>,
     scopes: Vec<controls::FocusScope>,
+    /// Monotonic token updated whenever `scopes` changes (or on `Runtime::new`).
+    scope_epoch: u64,
     range_drag: Option<controls::RangeDrag>,
     captured_drag: Option<captured_drag::Tracking<A::Message>>,
+    raw_pointer_capture: Option<pointer_input::RawPointerCapture<A::Message>>,
     pointer_geometry_current: bool,
     modal_layers: Vec<(Option<NodeId>, NodeId)>,
     accessibility: Option<accessibility::Revision>,
@@ -2097,6 +2156,8 @@ pub struct Runtime<A: Application> {
     pending_accessibility_scroll: Option<accessibility::PendingScroll>,
     app_viewport: Option<(f32, f32)>,
     viewport_rebuild_pending: bool,
+    /// The last built view read [`view_viewport`].
+    view_reads_viewport: std::cell::Cell<bool>,
     appearance: Option<Appearance>,
     appearance_rebuild_pending: bool,
     display_contrast: DisplayContrast,
@@ -2160,8 +2221,10 @@ impl<A: Application> Runtime<A> {
             ime_area: None,
             text_drag: None,
             scopes: Vec::new(),
+            scope_epoch: dispatch_context::next_scope_epoch(),
             range_drag: None,
             captured_drag: None,
+            raw_pointer_capture: None,
             pointer_geometry_current: false,
             modal_layers: Vec::new(),
             accessibility: None,
@@ -2169,6 +2232,7 @@ impl<A: Application> Runtime<A> {
             pending_accessibility_scroll: None,
             app_viewport: None,
             viewport_rebuild_pending: false,
+            view_reads_viewport: std::cell::Cell::new(false),
             appearance: None,
             appearance_rebuild_pending: false,
             display_contrast: DisplayContrast::Normal,
@@ -2245,6 +2309,7 @@ impl<A: Application> Runtime<A> {
             changed = self.pointer_geometry_changed()?;
             self.app.viewport_focus(self.focused.as_deref());
             self.viewport_rebuild_pending |= self.app.viewport_changed(width, height);
+            self.viewport_rebuild_pending |= self.view_reads_viewport.get();
             self.app_viewport = Some((width, height));
         }
         if self.viewport_rebuild_pending {
@@ -2339,10 +2404,15 @@ impl<A: Application> Runtime<A> {
             || self.modal_outside;
         self.clear_modal_pointer();
         let drag = self.cancel_drag();
+        let raw = self.cancel_raw_pointer_capture(
+            self.pointer_position.unwrap_or((0., 0.)),
+            Modifiers::default(),
+        );
         rollback?;
         let drag = drag?;
+        let raw = raw?;
         let nested_changed = self.message(nested_message)?;
-        Ok(changed || drag || nested_changed)
+        Ok(changed || drag || raw || nested_changed)
     }
 
     /// Cancel a pending or claimed contact on a paired slider.
@@ -2378,7 +2448,9 @@ impl<A: Application> Runtime<A> {
         {
             self.cancel_pointer()?
         } else {
-            self.cancel_drag()?
+            let drag = self.cancel_drag()?;
+            let raw = self.cancel_raw_pointer_capture((0., 0.), Modifiers::default())?;
+            drag || raw
         };
         Ok(cancelled || ripple_changed || (pointer_changed && self.app.observes_frame_input()))
     }
@@ -2542,6 +2614,7 @@ impl<A: Application> Runtime<A> {
             self.retained_presses.clear();
             self.cancel_press_ripple();
             self.discard_drag();
+            self.discard_raw_pointer_capture();
             if let Some(route) = self.touch.as_mut().and_then(|touch| touch.nested.take()) {
                 self.nested_abort = Some(route);
             }
@@ -2567,6 +2640,7 @@ impl<A: Application> Runtime<A> {
         }
         self.reconcile_nested_touch()?;
         self.reconcile_touch_scroll()?;
+        self.reconcile_raw_pointer_capture()?;
         self.reconcile_drag_binding()
     }
     fn prepare_view(&self) -> Result<PreparedView<A::Message>, AppError> {
@@ -2726,6 +2800,7 @@ impl<A: Application> Runtime<A> {
                     vertical_scroll: view.vertical_scroll,
                     horizontal_scroll: view.horizontal_scroll,
                     gestures: rare.gestures,
+                    pointer_input: rare.pointer_input,
                     cursor: view.cursor,
                     drag_bindings: rare.drag_bindings,
                     accessible_activation: view.accessible_activation,
@@ -2757,7 +2832,9 @@ impl<A: Application> Runtime<A> {
             }
             Ok(())
         }
-        let view = self.app.view();
+        let (view, reads_viewport) =
+            dispatch_context::build_with_viewport(self.app_viewport, || self.app.view());
+        self.view_reads_viewport.set(reads_viewport);
         if view.parked {
             return Err(DomError::InvalidTree(0).into());
         }
@@ -2838,6 +2915,7 @@ impl<A: Application> Runtime<A> {
             self.follow_rebuild_focus(&before);
         }
         self.settle_focus_request(false);
+        self.apply_text_selection_requests();
         self.retain_slider_space_focus();
         self.hovered = self.hovered.take().filter(|key| {
             self.dom
@@ -2932,6 +3010,7 @@ impl<A: Application> Runtime<A> {
         // A frame ends the wait for a commit after an empty preedit.
         let scroll_focus = self.keyboard_scroll_focus();
         self.settle_focus_request(true);
+        self.apply_text_selection_requests();
         self.end_keyboard_scroll_focus(scroll_focus);
         let text_scale = self.app.text_scale();
         let text_scale = if text_scale.is_finite() && text_scale > 0. {
@@ -3198,6 +3277,7 @@ impl<A: Application> Runtime<A> {
         // A focus request that waits moves focus first. Then the handler of
         // the old focus does not run, and the key goes to the target.
         self.settle_focus_request(true);
+        self.apply_text_selection_requests();
         let result = self.key_press(press);
         self.end_keyboard_scroll_focus(scroll_focus);
         self.retain_slider_space_focus();
@@ -3231,6 +3311,8 @@ impl<A: Application> Runtime<A> {
     }
 
     fn key_press(&mut self, press: &KeyPress) -> Result<bool, AppError> {
+        let _input_time =
+            dispatch_context::enter_input_time(self.input_time_ms(), self.scope_epoch);
         // The composition owns the keys. Enter commits the candidate.
         if self.editors.values().any(|editor| editor.is_composing()) {
             return Ok(false);
@@ -3328,7 +3410,7 @@ impl<A: Application> Runtime<A> {
         let Some(binding) = self.bindings.get(&id) else {
             return Ok(false);
         };
-        let Some(handler) = binding.key_focus_navigation.as_ref() else {
+        let Some(handler) = binding.key_focus_navigation.clone() else {
             return Ok(false);
         };
         let from_editor = binding.key_focus_input != KeyFocusInput::Control;
@@ -3346,8 +3428,15 @@ impl<A: Application> Runtime<A> {
         {
             return Ok(false);
         }
-        let Some(navigation) = handler(press) else {
-            return Ok(false);
+        let navigation = match handler {
+            KeyFocusNavigationHandler::Navigation(handler) => match handler(press) {
+                Some(navigation) => Ok(navigation),
+                None => return Ok(false),
+            },
+            KeyFocusNavigationHandler::FocusOnly(handler) => match handler(press) {
+                Some(target) => Err(target),
+                None => return Ok(false),
+            },
         };
         if press.repeat {
             return Ok(true);
@@ -3356,7 +3445,24 @@ impl<A: Application> Runtime<A> {
         if let (Some(recorder), Some(focused)) = (&mut self.trace, &self.focused) {
             recorder.set_source(focused, trace::Handler::Key);
         }
-        self.apply_focus_navigation(navigation)
+        match navigation {
+            Ok(navigation) => self.apply_focus_navigation(navigation),
+            Err(target) => {
+                if self
+                    .dom
+                    .by_id(&target)
+                    .is_some_and(|node| self.in_scope(node) && self.focus_eligible(node))
+                    && self.focused.as_deref() != Some(target.as_str())
+                {
+                    self.set_focus(Some(target));
+                    self.computed = None;
+                    self.layout_focus = None;
+                    self.ime_area = None;
+                    self.text_drag = None;
+                }
+                Ok(true)
+            }
+        }
     }
 
     fn focus_shortcut(&mut self, source: NodeId, press: &KeyPress) -> bool {
@@ -3410,6 +3516,7 @@ impl<A: Application> Runtime<A> {
     pub fn shortcut(&mut self, press: &KeyPress) -> Result<bool, AppError> {
         let scroll_focus = self.keyboard_scroll_focus();
         self.settle_focus_request(true);
+        self.apply_text_selection_requests();
         self.end_keyboard_scroll_focus(scroll_focus);
         if self.editors.values().any(|editor| editor.is_composing()) {
             return Ok(false);
@@ -3437,6 +3544,7 @@ impl<A: Application> Runtime<A> {
         // A focus request that waits is older than this activation. Apply
         // it first, so a later rebuild cannot pull focus back to it.
         self.settle_focus_request(true);
+        self.apply_text_selection_requests();
         let result = self.activate_id(stable_id);
         self.end_keyboard_scroll_focus(scroll_focus);
         #[cfg(feature = "devtools")]
@@ -3522,11 +3630,13 @@ impl<A: Application> Runtime<A> {
             Event::Ime(_) | Event::ImeFor { .. } | Event::InputValue { .. }
         );
         let settled = !text_input && self.settle_focus_request(true);
+        let selection_changed = !text_input && self.apply_text_selection_requests();
         let result = dispatch(self, event);
         // No short circuit: the request is settled whatever the event did.
         let settled = self.settle_focus_request(false) | settled;
+        let selection_changed = self.apply_text_selection_requests() | selection_changed;
         self.end_keyboard_scroll_focus(scroll_focus);
-        let result = result.map(|changed| changed | settled);
+        let result = result.map(|changed| changed | settled | selection_changed);
         self.retain_slider_space_focus();
         if let (Some(visible), Ok(true)) = (keyboard, &result) {
             self.keyboard_focus_visible = visible;
@@ -3850,7 +3960,9 @@ impl<A: Application> Runtime<A> {
                 if self.end_scrollbar_drag() {
                     return Ok(true);
                 }
-                let dragging = self.has_captured_drag() || self.has_slider_pair_capture();
+                let dragging = self.has_captured_drag()
+                    || self.has_slider_pair_capture()
+                    || self.raw_pointer_capture.is_some();
                 let pointer = self.cancel_pointer()?;
                 if dragging {
                     return Ok(true);

@@ -1,0 +1,173 @@
+/* Material 3 Progress Indicators & Expressive Loading Indicator */
+@layer surface-material {
+  .sm-progress--linear {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 4px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: var(--md-sys-color-secondary-container);
+    overflow: hidden;
+  }
+
+  .sm-progress__native {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    background: transparent;
+    accent-color: var(--md-sys-color-primary);
+  }
+
+  .sm-progress--indeterminate .sm-progress__native {
+    opacity: 0;
+  }
+
+  .sm-progress__bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 40%;
+    border-radius: inherit;
+    background-color: var(--md-sys-color-primary);
+    animation: sm-linear-indeterminate 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes sm-linear-indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(350%);
+    }
+  }
+
+  .sm-progress--circular {
+    --sm-prog-size: max(
+      calc(var(--sm-progress-circular-size, 48px) + var(--sm-density-step, 0px) * 1.33),
+      var(--sm-progress-circular-min-size, 32px)
+    );
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--sm-prog-size);
+    block-size: var(--sm-prog-size);
+  }
+
+  .sm-progress__svg {
+    inline-size: 100%;
+    block-size: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .sm-progress--circular.sm-progress--indeterminate .sm-progress__svg {
+    animation: sm-circular-spin 1.4s linear infinite;
+  }
+
+  .sm-progress__track-circle {
+    fill: none;
+    stroke: var(--md-sys-color-secondary-container);
+    stroke-width: 4;
+  }
+
+  .sm-progress__indicator-circle {
+    fill: none;
+    stroke: var(--md-sys-color-primary);
+    stroke-width: 4;
+    stroke-linecap: round;
+    transition: stroke-dashoffset var(--sm-motion-spatial-default, 300ms ease);
+  }
+
+  .sm-progress--circular.sm-progress--indeterminate .sm-progress__indicator-circle {
+    stroke-dasharray: 70 100;
+    stroke-dashoffset: 25;
+  }
+
+  @keyframes sm-circular-spin {
+    100% {
+      transform: rotate(270deg);
+    }
+  }
+
+  /* M3 Expressive Loading Indicator */
+  .sm-loading {
+    --sm-load-size: max(
+      calc(var(--sm-loading-size, 48px) + var(--sm-density-step, 0px) * 1.33),
+      var(--sm-loading-min-size, 32px)
+    );
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--sm-load-size);
+    block-size: var(--sm-load-size);
+    color: var(--md-sys-color-primary);
+  }
+
+  .sm-loading--contained {
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .sm-loading__svg {
+    inline-size: 78%;
+    block-size: 78%;
+    animation: sm-loading-morph 2.4s cubic-bezier(0.38, 1.12, 0.22, 1) infinite;
+  }
+
+  .sm-loading__shape {
+    fill: currentColor;
+  }
+
+  @keyframes sm-loading-morph {
+    0% {
+      transform: rotate(0deg) scale(1);
+    }
+    25% {
+      transform: rotate(90deg) scale(0.92);
+    }
+    50% {
+      transform: rotate(180deg) scale(1.04);
+    }
+    75% {
+      transform: rotate(270deg) scale(0.94);
+    }
+    100% {
+      transform: rotate(360deg) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sm-progress__bar,
+    .sm-progress--circular.sm-progress--indeterminate .sm-progress__svg,
+    .sm-loading__svg {
+      animation: none;
+    }
+
+    .sm-loading {
+      opacity: 0.85;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sm-progress--linear {
+      border: 1px solid CanvasText;
+    }
+
+    .sm-progress__bar,
+    .sm-loading__shape {
+      background-color: Highlight;
+      fill: Highlight;
+    }
+
+    .sm-progress__indicator-circle {
+      stroke: Highlight;
+    }
+
+    .sm-progress__track-circle {
+      stroke: GrayText;
+    }
+  }
+}

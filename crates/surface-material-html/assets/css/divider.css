@@ -1,0 +1,53 @@
+/* Material 3 Divider */
+@layer surface-material {
+  .sm-divider {
+    margin: 0;
+    border: 0;
+    background-color: var(--md-sys-color-outline-variant);
+    flex: none;
+  }
+
+  .sm-divider--horizontal {
+    inline-size: 100%;
+    block-size: 1px;
+  }
+
+  .sm-divider--horizontal.sm-divider--heavy {
+    block-size: 8px;
+  }
+
+  .sm-divider--horizontal.sm-divider--inset {
+    margin-inline-start: 16px;
+    inline-size: calc(100% - 16px);
+  }
+
+  .sm-divider--horizontal.sm-divider--middle-inset {
+    margin-inline: 16px;
+    inline-size: calc(100% - 32px);
+  }
+
+  .sm-divider--vertical {
+    display: inline-block;
+    inline-size: 1px;
+    align-self: stretch;
+    min-block-size: 16px;
+  }
+
+  .sm-divider--vertical.sm-divider--heavy {
+    inline-size: 8px;
+  }
+
+  .sm-divider--vertical.sm-divider--inset {
+    margin-block-start: 16px;
+  }
+
+  .sm-divider--vertical.sm-divider--middle-inset {
+    margin-block: 16px;
+  }
+
+  @media (forced-colors: active) {
+    .sm-divider {
+      background-color: CanvasText;
+    }
+  }
+}

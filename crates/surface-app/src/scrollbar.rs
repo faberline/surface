@@ -74,6 +74,10 @@ impl State {
     pub(crate) fn needs_frame(&self) -> bool {
         self.visibility == ScrollbarVisibility::Auto && self.animating
     }
+
+    pub(crate) fn is_dragging(&self) -> bool {
+        self.drag.is_some()
+    }
 }
 
 impl<A: Application> Runtime<A> {

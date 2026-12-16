@@ -700,7 +700,9 @@ impl ActionLayout {
     ) -> (Vec<Rect>, f32) {
         let count = children.len() / 2;
         let metrics: Vec<_> = children
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .enumerate()
             .map(|(index, pair)| {
                 let label = pair[1];

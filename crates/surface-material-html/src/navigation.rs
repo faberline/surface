@@ -3,6 +3,8 @@
 
 use std::borrow::Cow;
 
+use surface_material_tokens::Density;
+
 use crate::host::Host;
 use crate::href::Href;
 use crate::icon::{icon_node, IconSource};
@@ -114,6 +116,7 @@ pub struct TopAppBarOptions<'a, H: Host> {
     pub elevated: bool,
     pub leading: Option<H::Slot>,
     pub actions: Vec<H::Slot>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -127,6 +130,7 @@ impl<'a, H: Host> TopAppBarOptions<'a, H> {
             elevated: false,
             leading: None,
             actions: Vec::new(),
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -161,6 +165,11 @@ impl<'a, H: Host> TopAppBarOptions<'a, H> {
         self
     }
 
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
+        self
+    }
+
     pub fn data(
         mut self,
         name: impl Into<Cow<'static, str>>,
@@ -189,6 +198,7 @@ pub fn top_app_bar<H: Host>(options: TopAppBarOptions<'_, H>) -> Option<Node<H>>
     let mut header = Element::new("header")
         .attr("id", options.id.to_owned())
         .attr("class", classes.join(" "));
+    header.push_density(options.density);
     header.push_data_attrs(options.data_attrs)?;
 
     if let Some(leading) = options.leading {
@@ -230,6 +240,7 @@ pub struct NavRailOptions<'a, H: Host> {
     pub header: Option<H::Slot>,
     pub destinations: Vec<NavDestination<'a>>,
     pub footer: Option<H::Slot>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -241,6 +252,7 @@ impl<'a, H: Host> NavRailOptions<'a, H> {
             header: None,
             destinations: Vec::new(),
             footer: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -265,6 +277,11 @@ impl<'a, H: Host> NavRailOptions<'a, H> {
 
     pub fn footer(mut self, slot: H::Slot) -> Self {
         self.footer = Some(slot);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -295,6 +312,7 @@ pub fn nav_rail<H: Host>(options: NavRailOptions<'_, H>) -> Option<Node<H>> {
         .attr("id", options.id.to_owned())
         .attr("class", "sm-nav-rail")
         .attr("aria-label", options.label.to_owned());
+    nav.push_density(options.density);
     nav.push_data_attrs(options.data_attrs)?;
 
     if let Some(header) = options.header {
@@ -442,6 +460,7 @@ pub struct NavDrawerOptions<'a, H: Host> {
     pub header: Option<H::Slot>,
     pub sections: Vec<NavDrawerSection<'a>>,
     pub footer: Option<H::Slot>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -456,6 +475,7 @@ impl<'a, H: Host> NavDrawerOptions<'a, H> {
             header: None,
             sections: Vec::new(),
             footer: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -470,6 +490,7 @@ impl<'a, H: Host> NavDrawerOptions<'a, H> {
             header: None,
             sections: Vec::new(),
             footer: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -504,6 +525,11 @@ impl<'a, H: Host> NavDrawerOptions<'a, H> {
         self
     }
 
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
+        self
+    }
+
     pub fn data(
         mut self,
         name: impl Into<Cow<'static, str>>,
@@ -535,6 +561,7 @@ pub fn nav_drawer<H: Host>(options: NavDrawerOptions<'_, H>) -> Option<Node<H>> 
         .attr("id", options.id.to_owned())
         .attr("class", classes.join(" "))
         .flag("data-sm-open", options.open);
+    root.push_density(options.density);
     root.push_data_attrs(options.data_attrs)?;
 
     if options.kind == NavDrawerKind::Modal {

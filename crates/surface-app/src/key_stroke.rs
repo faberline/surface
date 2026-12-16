@@ -146,6 +146,7 @@ impl<A: Application> Runtime<A> {
         }
         // Global shortcuts run on native targets only (decision 0001, D-B;
         // browsers reserve many chords).
+        let mut cmd_translated = None;
         if !cfg!(target_arch = "wasm32") {
             if let Some(press) = &press {
                 if self.shortcut(press)? {
@@ -160,19 +161,18 @@ impl<A: Application> Runtime<A> {
                     None => translated,
                 };
                 if let Some(key) = alternate {
-                    if self.shortcut(&with_key(key))? {
+                    if self.shortcut(&with_key(key.clone()))? {
                         self.cancel_keyboard_press();
                         return Ok(KeyOutcome::Consumed);
+                    }
+                    if mods.meta && !mods.control && !mods.alt {
+                        cmd_translated = Some(key);
                     }
                 }
             }
         }
-        let action = default_action(
-            stroke.key.as_ref(),
-            stroke.text.as_deref(),
-            mods,
-            input.as_ref(),
-        );
+        let default_key = cmd_translated.as_ref().or(stroke.key.as_ref());
+        let action = default_action(default_key, stroke.text.as_deref(), mods, input.as_ref());
         Ok(match action {
             // Meta chords do not type. Enter keeps its newline.
             KeyOutcome::Dispatch(Event::Text(_))

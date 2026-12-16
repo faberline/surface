@@ -15,9 +15,7 @@ use crate::{
     ChipKind, Elevation, Theme, VectorIcon,
 };
 
-const TOUCH: f32 = 48.;
 const HEIGHT: f32 = 32.;
-const VERTICAL_SLACK: f32 = (TOUCH - HEIGHT) / 2.;
 const ICON: f32 = 18.;
 const AVATAR: f32 = 24.;
 const GAP: f32 = 8.;
@@ -346,7 +344,12 @@ struct Geometry {
 }
 
 impl Geometry {
-    fn new<M>(chip: &Chip<'_, M>, typography: &TextStyle, max_width: f32) -> Option<Self> {
+    fn new<M>(
+        chip: &Chip<'_, M>,
+        typography: &TextStyle,
+        max_width: f32,
+        target: f32,
+    ) -> Option<Self> {
         let start = match chip.leading {
             Some(Leading::Art(ChipLeading::Avatar(_))) => 4.,
             Some(_) => ICON_EDGE,
@@ -369,9 +372,9 @@ impl Geometry {
         let min_body = (start + leading_width + label_space + trailing_width + end).max(if split {
             MIN_SPLIT_PAINT - face_extension
         } else {
-            TOUCH
+            target
         });
-        let max_body = max_width - if split { TOUCH } else { 0. };
+        let max_body = max_width - if split { target } else { 0. };
         (max_body.is_finite() && max_body >= min_body).then_some(Self {
             start,
             end,
@@ -666,7 +669,13 @@ impl Theme {
         } else {
             1.
         });
-        let geometry = Geometry::new(&chip, &font, options.max_width)?;
+        let face_height = self.density.scale_height(
+            surface_material_tokens::components::chip::HEIGHT,
+            surface_material_tokens::components::chip::MIN_VISUAL_HEIGHT,
+        );
+        let target = self.hit_target_size(face_height, self.density);
+        let vertical_slack = ((target - face_height) / 2.).max(0.);
+        let geometry = Geometry::new(&chip, &font, options.max_width, target)?;
         let mut palette = forced.map_or_else(
             || Palette::new(self, &chip, options.disabled),
             |colors| Palette::forced(self, &chip, options.disabled, colors),
@@ -690,14 +699,21 @@ impl Theme {
             }
         }
         let can_press = !options.disabled && !dragged;
-        let face = self.chip_face(options, &chip, &geometry, &palette, can_press);
-        let content = body_content(options, &chip, &geometry, font, &palette);
+        let face = self.chip_face(
+            options,
+            &chip,
+            &geometry,
+            &palette,
+            can_press,
+            vertical_slack,
+        );
+        let content = body_content(options, &chip, &geometry, font, &palette, face_height);
         let inset = |outset: f32| {
             logical_insets(
                 options.direction,
                 -outset,
                 -geometry.face_extension - outset,
-                VERTICAL_SLACK - outset,
+                vertical_slack - outset,
             )
         };
         let focus = focus_node(
@@ -722,7 +738,7 @@ impl Theme {
         let mut body_style = Style::column();
         body_style.min_width = geometry.min_body;
         body_style.max_width = Length::Px(geometry.max_body);
-        body_style.min_height = TOUCH;
+        body_style.min_height = target;
         let mut body = Node::new(chip.body_role, chip.body_name)
             .id(options.id)
             .press_ripple_to(format!("{}-face", options.id))
@@ -743,6 +759,7 @@ impl Theme {
                 geometry.gap,
                 keyboard_removal,
                 presentation.grid,
+                target,
             )
         });
         let drag = drag.map(|binding| (binding, chip.body_message.clone()));
@@ -756,9 +773,9 @@ impl Theme {
         .children(
             [
                 face,
-                fixed_space(0., VERTICAL_SLACK),
+                fixed_space(0., vertical_slack),
                 content,
-                fixed_space(0., VERTICAL_SLACK),
+                fixed_space(0., vertical_slack),
                 focus,
             ]
             .into_iter()
@@ -770,7 +787,7 @@ impl Theme {
             body
         };
         let mut root_style = Style::row();
-        root_style.min_width = geometry.min_body + if second.is_some() { TOUCH } else { 0. };
+        root_style.min_width = geometry.min_body + if second.is_some() { target } else { 0. };
         root_style.max_width = Length::Px(options.max_width);
         Some(
             View::new(directed(
@@ -792,13 +809,14 @@ impl Theme {
         geometry: &Geometry,
         palette: &Palette,
         can_press: bool,
+        vertical_slack: f32,
     ) -> View<M> {
         let style = Style::row()
             .absolute(logical_insets(
                 options.direction,
                 0.,
                 -geometry.face_extension,
-                VERTICAL_SLACK,
+                vertical_slack,
             ))
             .corners(chip.corners(0.))
             .background(palette.background)
@@ -825,6 +843,7 @@ impl Theme {
         View::new(chip.animate_corners(node, 0., can_press)).without_interaction(None)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn chip_secondary<M: Clone + 'static>(
         &self,
         options: ChipOptions<'_>,
@@ -833,6 +852,7 @@ impl Theme {
         gap: f32,
         keyboard_removal: bool,
         grid: bool,
+        target: f32,
     ) -> View<M> {
         let glyph_kind = part.glyph();
         let suffix = if part.expanded.is_some() {
@@ -891,9 +911,9 @@ impl Theme {
                 .focus_outline_width(FOCUS_STROKE),
         )
         .without_interaction(None);
-        let mut hit = Style::row().align(Align::Center).width(Length::Px(TOUCH));
-        hit.min_width = TOUCH;
-        hit.min_height = TOUCH;
+        let mut hit = Style::row().align(Align::Center).width(Length::Px(target));
+        hit.min_width = target;
+        hit.min_height = target;
         let remove_key = keyboard_removal.then(|| part.message.clone());
         let action = bind_action(
             Node::new(Role::Button, part.name)
@@ -930,6 +950,7 @@ fn body_content<M>(
     geometry: &Geometry,
     font: TextStyle,
     palette: &Palette,
+    face_height: f32,
 ) -> View<M> {
     let label = View::new(
         Node::new(Role::Text, "")
@@ -958,6 +979,7 @@ fn body_content<M>(
         direction: options.direction,
         leading_size: chip.leading.map(Leading::size),
         trailing: chip.body_icon.is_some(),
+        face_height,
     }))
     .children(std::iter::once(label).chain(leading).chain(trailing))
     .without_interaction(None)
@@ -969,6 +991,7 @@ struct ContentsLayout {
     direction: LayoutDirection,
     leading_size: Option<f32>,
     trailing: bool,
+    face_height: f32,
 }
 
 impl ContentsLayout {
@@ -1024,7 +1047,8 @@ impl MeasuredGroupLayout for ContentsLayout {
             .ceil()
             .min(width_cap);
         let height = self.label_height(label, width - overhead, fonts);
-        (width, HEIGHT.max(height + 12.))
+        let vertical_pad = if self.face_height < HEIGHT { 8. } else { 12. };
+        (width, self.face_height.max(height + vertical_pad))
     }
 
     fn place(
@@ -1172,7 +1196,7 @@ fn glyph(icon: Glyph, color: Color) -> FillContour {
 
 fn dimmed(image: &RasterImage) -> RasterImage {
     let mut pixels = image.rgba8().to_vec();
-    for pixel in pixels.chunks_exact_mut(4) {
+    for pixel in pixels.as_chunks_mut::<4>().0 {
         pixel[3] = ((u16::from(pixel[3]) * u16::from(DISABLED_CONTENT) + 127) / 255) as u8;
     }
     RasterImage::new(image.width(), image.height(), pixels).expect("same image size")

@@ -12,6 +12,13 @@
     --sm-switch-thumb-bg: var(--md-sys-color-outline);
     --sm-switch-thumb-color: var(--md-sys-color-surface-container-highest);
     --sm-switch-thumb-size: 16px;
+    /* Row: max(base + density step, min), expanded to 48px by
+       --sm-hit-target-min on coarse pointers and data-sm-target="touch". */
+    --sm-switch-target: max(
+      calc(var(--sm-switch-row-height, 40px) + var(--sm-density-step, 0px)),
+      var(--sm-switch-min-height, 32px),
+      var(--sm-hit-target-min, 0px)
+    );
 
     display: flex;
     flex-direction: column;
@@ -27,7 +34,7 @@
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    min-block-size: var(--md-sys-state-min-touch-target, 48px);
+    min-block-size: var(--sm-switch-target);
   }
 
   .sm-switch__control {
@@ -37,7 +44,7 @@
     align-items: center;
     justify-content: center;
     inline-size: var(--sm-switch-track-width);
-    min-block-size: var(--md-sys-state-min-touch-target, 48px);
+    min-block-size: var(--sm-switch-target);
   }
 
   .sm-switch__input {
@@ -263,7 +270,13 @@
 
   .sm-radio {
     --sm-radio-size: 20px;
-    --sm-radio-target: var(--md-sys-state-min-touch-target, 48px);
+    /* Row: max(base + density step, min), expanded to 48px by
+       --sm-hit-target-min on coarse pointers and data-sm-target="touch". */
+    --sm-radio-target: max(
+      calc(var(--sm-radio-row-height, 40px) + var(--sm-density-step, 0px)),
+      var(--sm-radio-min-height, 28px),
+      var(--sm-hit-target-min, 0px)
+    );
     --sm-radio-ring-color: var(--md-sys-color-on-surface-variant);
     --sm-radio-active-color: var(--md-sys-color-primary);
 
@@ -287,8 +300,8 @@
     justify-content: center;
     inline-size: var(--sm-radio-target);
     block-size: var(--sm-radio-target);
-    margin-inline-start: -14px;
-    margin-block: -14px;
+    margin-inline-start: calc((var(--sm-radio-size) - var(--sm-radio-target)) / 2);
+    margin-block: calc((var(--sm-radio-size) - var(--sm-radio-target)) / 2);
   }
 
   .sm-radio__input {

@@ -27,11 +27,14 @@
     align-items: center;
     gap: 8px;
     box-sizing: border-box;
-    min-block-size: var(--sm-text-field-min-height, 56px);
+    min-block-size: max(
+      calc(var(--sm-text-field-min-height, 56px) + var(--sm-density-step, 0px)),
+      var(--sm-text-field-min-visual-height, 40px)
+    );
     padding-inline: var(--sm-text-field-padding-inline, 16px);
     background-color: var(--sm-text-field-container-bg);
     border-radius: var(--sm-text-field-corner, 4px);
-    transition: background-color var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+    transition: background-color var(--sm-motion-effects-default, 200ms linear);
   }
 
   .sm-text-field__face:has(> .sm-text-field__icon--leading) {

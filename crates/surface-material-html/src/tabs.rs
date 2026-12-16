@@ -3,6 +3,8 @@
 use std::borrow::Cow;
 use std::collections::HashSet;
 
+use surface_material_tokens::Density;
+
 use crate::host::Host;
 use crate::icon::{icon_node, IconSource};
 use crate::node::{is_valid_id, Element, Event, Node};
@@ -73,6 +75,7 @@ pub struct TabsOptions<'a, H: Host> {
     pub tabs: Vec<TabItem<'a, H>>,
     pub active_index: usize,
     pub on_change: Option<H::Handler>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -85,6 +88,7 @@ impl<'a, H: Host> TabsOptions<'a, H> {
             tabs: Vec::new(),
             active_index: 0,
             on_change: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -111,6 +115,11 @@ impl<'a, H: Host> TabsOptions<'a, H> {
 
     pub fn on_change(mut self, handler: H::Handler) -> Self {
         self.on_change = Some(handler);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -224,6 +233,7 @@ pub fn tabs<H: Host>(options: TabsOptions<'_, H>) -> Option<Node<H>> {
     if let Some(handler) = options.on_change {
         root.push_event(Event::Change, handler);
     }
+    root.push_density(options.density);
     root.push_data_attrs(options.data_attrs)?;
     root.push_child(tablist.into_node());
     root.push_child(panels.into_node());

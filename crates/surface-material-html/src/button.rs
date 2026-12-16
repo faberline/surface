@@ -2,6 +2,8 @@
 
 use std::borrow::Cow;
 
+use surface_material_tokens::Density;
+
 use crate::host::Host;
 use crate::href::Href;
 use crate::icon::{icon_node, IconSource};
@@ -136,6 +138,7 @@ pub struct ButtonOptions<'a, H: Host> {
     pub checked: Option<bool>,
     pub icon: Option<ButtonIcon>,
     pub action: ButtonAction<H>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -152,6 +155,7 @@ impl<'a, H: Host> ButtonOptions<'a, H> {
             checked: None,
             icon: None,
             action,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -206,6 +210,11 @@ impl<'a, H: Host> ButtonOptions<'a, H> {
         self
     }
 
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
+        self
+    }
+
     pub fn data(
         mut self,
         name: impl Into<Cow<'static, str>>,
@@ -226,6 +235,7 @@ pub struct BaselineButtonOptions<'a, H: Host> {
     pub disabled: bool,
     pub icon: Option<ButtonIcon>,
     pub action: ButtonAction<H>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -239,6 +249,7 @@ impl<'a, H: Host> BaselineButtonOptions<'a, H> {
             disabled: false,
             icon: None,
             action,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -270,6 +281,11 @@ impl<'a, H: Host> BaselineButtonOptions<'a, H> {
 
     pub fn trailing_icon(mut self, icon: impl Into<IconSource>) -> Self {
         self.icon = Some(ButtonIcon::Trailing(icon.into()));
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -311,6 +327,7 @@ pub fn button<H: Host>(options: ButtonOptions<'_, H>) -> Option<Node<H>> {
         options.checked,
         options.icon,
         options.action,
+        options.density,
         options.data_attrs,
     )
 }
@@ -334,6 +351,7 @@ pub fn baseline_button<H: Host>(options: BaselineButtonOptions<'_, H>) -> Option
         None,
         options.icon,
         options.action,
+        options.density,
         options.data_attrs,
     )
 }
@@ -348,6 +366,7 @@ fn build_button<H: Host>(
     checked: Option<bool>,
     icon: Option<ButtonIcon>,
     action: ButtonAction<H>,
+    density: Option<Density>,
     data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 ) -> Option<Node<H>> {
     if !is_valid_id(id) || label.trim().is_empty() {
@@ -414,6 +433,7 @@ fn build_button<H: Host>(
         el.push_flag("disabled", true);
     }
 
+    el.push_density(density);
     el.push_data_attrs(data_attrs)?;
 
     let label_node = Element::new("span")

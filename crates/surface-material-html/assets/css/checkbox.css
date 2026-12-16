@@ -2,7 +2,13 @@
 @layer surface-material {
   .sm-checkbox {
     --sm-checkbox-size: 18px;
-    --sm-checkbox-target: var(--md-sys-state-min-touch-target, 48px);
+    /* Row: max(base + density step, min), expanded to 48px by
+       --sm-hit-target-min on coarse pointers and data-sm-target="touch". */
+    --sm-checkbox-target: max(
+      calc(var(--sm-checkbox-row-height, 40px) + var(--sm-density-step, 0px)),
+      var(--sm-checkbox-min-height, 28px),
+      var(--sm-hit-target-min, 0px)
+    );
     --sm-checkbox-radius: 2px;
     --sm-checkbox-border-color: var(--md-sys-color-on-surface-variant);
     --sm-checkbox-fill-color: var(--md-sys-color-primary);
@@ -31,8 +37,8 @@
     justify-content: center;
     inline-size: var(--sm-checkbox-target);
     block-size: var(--sm-checkbox-target);
-    margin-inline-start: -15px;
-    margin-block: -15px;
+    margin-inline-start: calc((var(--sm-checkbox-size) - var(--sm-checkbox-target)) / 2);
+    margin-block: calc((var(--sm-checkbox-size) - var(--sm-checkbox-target)) / 2);
   }
 
   .sm-checkbox__input {

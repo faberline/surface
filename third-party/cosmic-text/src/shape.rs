@@ -137,10 +137,12 @@ fn shape_fallback(
     let rtl = matches!(buffer.direction(), rustybuzz::Direction::RightToLeft);
     assert_eq!(rtl, span_rtl);
 
+    let run_attrs = attrs_list.get_span(start_run);
     let shape_plan = shape_plan_cache.get_for_spacing(
         font,
         &buffer,
         attrs_list.defaults().letter_spacing_px() != 0.,
+        run_attrs.no_ligatures() || attrs_list.defaults().no_ligatures(),
     );
     let glyph_buffer = rustybuzz::shape_with_plan(font.rustybuzz(), shape_plan, buffer);
     let glyph_infos = glyph_buffer.glyph_infos();
@@ -209,6 +211,24 @@ fn shape_fallback(
 
     // Restore the buffer to save an allocation.
     scratch.rustybuzz_buffer = Some(glyph_buffer.clear());
+
+    // When a cluster explicitly requests Emoji presentation via VS16 (U+FE0F)
+    // and this face is not a color font, mark the cluster for fallback so a
+    // loaded color emoji font (e.g. Apple Color Emoji) can supply it. If no
+    // color font is available, the monochrome glyphs already pushed remain.
+    let tables = font.rustybuzz().tables();
+    let is_color_font = tables.sbix.is_some()
+        || tables.cbdt.is_some()
+        || tables.colr.is_some()
+        || tables.svg.is_some();
+    if !is_color_font {
+        for glyph in &glyphs[glyph_start..] {
+            if line[glyph.start..glyph.end].contains('\u{FE0F}') && !missing.contains(&glyph.start)
+            {
+                missing.push(glyph.start);
+            }
+        }
+    }
 
     missing
 }
