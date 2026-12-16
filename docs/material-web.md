@@ -1,24 +1,36 @@
 # Material components for HTML pages
 
-Status: implemented (`surface-material-tokens` and `surface-material-html` with all 11 Material 3 HTML component families and Light-DOM Custom Elements).
-Date: 2026-12-14
+Status: 11 core families implemented; expanded to all 40 Material 3 (M3 Expressive default) families and shared UX contract (Phase 1 Docs).
+Date: 2026-12-16
 
 Surface has Material components that paint on a canvas. This document
 designs the same components as normal HTML. It covers the shared design.
-Each component has its own spec:
+Shared interactive UX rules (M3 Expressive motion, Density `0..-3`,
+`TargetMode::Auto`, state layers, roving `tabindex`, viewport collision flip,
+typeahead, Escape isolation, and CSP safety) are defined in the
+[MD3 UX Contract](md3-ux-contract.md).
 
+Each component group has its own spec (40 MD3 families total):
+
+- [MD3 UI & UX Contract (Canvas + HTML)](md3-ux-contract.md)
 - [Light-DOM Web Components (`surface-elements.js`)](material-web/web-components.md)
 - [Button](material-web/button.md)
+- [Actions Extended (Icon Button, Segmented Button, Button Group, Split Button, FAB, Extended FAB, FAB Menu)](material-web/actions-extended.md)
 - [Text field](material-web/text-field.md)
+- [Inputs Extended (Slider, Scroll Field, Search)](material-web/inputs-extended.md)
 - [Card](material-web/card.md)
 - [Checkbox](material-web/checkbox.md)
 - [Selection (Switch, Radio, Select)](material-web/selection.md)
 - [Dialog](material-web/dialog.md)
 - [Menu](material-web/menu.md)
+- [Containment Extended (Bottom Sheet, Side Sheet, Carousel, Divider, List, Tooltip)](material-web/containment-extended.md)
 - [Tabs](material-web/tabs.md)
 - [Table](material-web/table.md)
 - [Navigation (Top App Bar, Rail, Drawer, App Scaffold)](material-web/navigation.md)
+- [Navigation Extended (Navigation Bar, Toolbar)](material-web/navigation-extended.md)
 - [Feedback (Chip, Badge, Snackbar, Banner)](material-web/feedback.md)
+- [Progress & Loading Indicators](material-web/progress.md)
+- [Pickers (Date Picker, Date Range Picker, Docked Date Picker, Time Picker)](material-web/pickers.md)
 - [Acceptance page for the first batch](material-web/acceptance-page.md)
 - [Stitch visual boards (Material Web Kit)](stitch-md3/material-web-kit.md)
 
@@ -248,10 +260,11 @@ style attributes. Weave's policy is off until the app turns it on.
 
 | File | Content |
 | --- | --- |
-| `tokens.css` | System values as custom properties, light and dark |
-| `base.css` | Focus ring, custom element host layout, visually-hidden, reduced motion |
-| `button.css`, `text-field.css`, `card.css`, `checkbox.css`, `selection.css`, `dialog.css`, `menu.css`, `tabs.css`, `table.css`, `navigation.css`, `feedback.css` | One component family each |
-| `surface-material.css` | All of the above, in order |
+| `tokens.css` | System color (`light-dark()`), typography, shape, elevation, M3 Expressive/Standard motion (`--sm-motion-spatial-*`, `--sm-motion-effects-*`), and density scale (`--sm-density-step`, `[data-sm-density="0\|-1\|-2\|-3"]`) |
+| `base.css` | Strict `:focus-visible` 3px ring, `@media (hover: hover)` state-layer guard, `@media (pointer: coarse)` 48px touch expansion vs `@media (pointer: fine)` compact hit box, custom element host layout, visually-hidden, `@media (prefers-reduced-motion: reduce)` zero-overshoot fallback |
+| Core families (implemented) | `button.css`, `text-field.css`, `card.css`, `checkbox.css`, `selection.css`, `dialog.css`, `menu.css`, `tabs.css`, `table.css`, `navigation.css`, `feedback.css` |
+| Extended families (Phase 3C) | `icon-button.css`, `segmented-button.css`, `button-group.css`, `split-button.css`, `fab.css`, `slider.css`, `scroll-field.css`, `search.css`, `sheet.css`, `carousel.css`, `divider.css`, `list.css`, `tooltip.css`, `nav-bar.css`, `toolbar.css`, `progress.css`, `date-picker.css`, `time-picker.css` |
+| `surface-material.css` | All of the above, in order, inside `@layer surface-material` |
 
 A component file needs `tokens.css` and `base.css`. It needs no other
 component file. The crate holds each file as a string constant and lists
@@ -347,18 +360,24 @@ Target: features that MDN lists as Baseline "widely available".
 A browser from before May 2024 loses the theme colors. Some edges and fills
 are then missing. Forms and links still work.
 
-## Units, motion and direction
+## Units, motion, density and direction
 
 - Font sizes and line heights use `rem`: 16 dp is 1 rem. The browser's
   text size setting then works. This replaces `text_scale`.
 - Padding, borders and corners use `px`: 1 dp is 1 px.
-- Heights are minimum heights. Text can wrap and grow the component.
+- Heights are minimum heights clamped by the two-tier MD3 density scale
+  (`data-sm-density="0|-1|-2|-3"` on any ancestor or individual component,
+  `-4px` per step; see [MD3 UX Contract](md3-ux-contract.md#pillar-2-two-tier-md3-density-scale--targetmodeauto)).
+  Text can still wrap and grow the component.
 - Layout uses logical properties, so `dir="rtl"` on the page mirrors it.
   This replaces the `direction` option.
-- CSS cannot run a spring. Curves from the duration and easing tokens
-  replace springs in the first batch. The end states are the same.
-- There is no ripple. A ripple needs the press position, so it needs
-  JavaScript. The pressed state layer still shows.
+- Motion defaults to **M3 Expressive** (`--sm-motion-spatial-*` and
+  `--sm-motion-effects-*`, generated from `surface-material-tokens::MotionScheme`),
+  with opt-in `data-sm-motion="standard"`. Press and selection corner shape
+  morphing runs in CSS; `@media (prefers-reduced-motion: reduce)` removes
+  overshoot and geometric displacement.
+- There is no JS radial ripple. The pressed state layer (`10%`) and Expressive
+  corner morph provide press feedback without inline styles.
 
 ## Fonts and icons
 
@@ -380,11 +399,17 @@ are then missing. Forms and links still work.
 - Native elements come first. ARIA adds only what HTML lacks.
 - Every control has a name. Options with a blank name or ID return `None`,
   as the canvas builders do.
-- The focus ring is 3 px in Secondary with a 2 px gap. It shows for
-  `:focus-visible` and is never removed.
-- Controls keep a 48 px target, as on the canvas. The
+- The focus ring is 3 px in Secondary with a 2 px gap. It shows **only** for
+  `:focus-visible` (keyboard navigation, never sticky after pointer clicks)
+  and is never removed.
+- Hit targets follow `TargetMode::Auto` ([MD3 UX Contract](md3-ux-contract.md)):
+  `@media (pointer: coarse)` expands compact controls to a 48×48 px accessible
+  touch target via transparent hit areas; `@media (pointer: fine)` matches the
+  compact visual height (`>= 28px`, above the
   [WCAG 2.2 minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
-  is 24 px.
+  of 24 px) to prevent mis-hits in dense desktop bars and tables.
+- Composite widgets implement WAI-ARIA APG roving `tabindex`, 500 ms menu
+  typeahead, modal focus trapping, Escape layer isolation, and focus restoration.
 - Text needs a contrast of 4.5:1. Focus rings and state marks need
   [3:1](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
   Tests compute both from the default theme in light and dark.
@@ -423,12 +448,13 @@ Emulated settings in Chrome do not prove a real system setting or the
 speech of a screen reader. Report those as "did not run" until someone
 runs them. Safari and Firefox need their own run before a 1.0.
 
-## Custom elements (implemented)
+## Custom elements (`surface-elements.js`)
 
-`assets/js/surface-elements.js` ships strict CSP-safe, zero-dependency Light-DOM Custom Elements that progressively enhance the server-rendered semantic HTML without Shadow DOM:
+`assets/js/surface-elements.js` ships strict CSP-safe, zero-dependency Light-DOM Custom Elements that progressively enhance the server-rendered semantic HTML without Shadow DOM (see [Web Components](material-web/web-components.md) for the complete registry):
 
-- `<surface-button>`, `<surface-text-field>`, `<surface-card>`, `<surface-checkbox>`
-- `<surface-dialog>`, `<surface-menu>`, `<surface-tabs>`, `<surface-table>`, `<surface-drawer>`, `<surface-snackbar>`
+- **Implemented core elements (10):** `<surface-button>`, `<surface-text-field>`, `<surface-card>`, `<surface-checkbox>`, `<surface-dialog>`, `<surface-menu>`, `<surface-tabs>`, `<surface-table>`, `<surface-drawer>`, `<surface-snackbar>`
+- **Extended 40-family elements (15, Phase 3C):** `<surface-icon-button>`, `<surface-segmented-button>`, `<surface-button-group>`, `<surface-split-button>`, `<surface-fab-menu>`, `<surface-slider>`, `<surface-scroll-field>`, `<surface-search>`, `<surface-sheet>`, `<surface-carousel>`, `<surface-list>`, `<surface-tooltip>`, `<surface-toolbar>`, `<surface-date-picker>`, `<surface-time-picker>`
+- **Pure native/CSS wrappers (no JS class needed):** `<surface-switch>`, `<surface-radio>`, `<surface-select>`, plus pure semantic builders (`divider`, `badge`, `banner`, `fab`, `extended_fab`, `top_app_bar`, `nav_bar`, `nav_rail`, `app_scaffold`, `progress_indicator`, `loading_indicator`)
 
 Each custom element wraps the native semantic markup:
 
@@ -440,7 +466,7 @@ Each custom element wraps the native semantic markup:
 </surface-button>
 ```
 
-The native control stays in the Light DOM. Forms, labels, and `@layer surface-material` CSS keep working with JavaScript off. When `surface-elements.js` loads, it upgrades interactive behaviors (live grapheme counter, indeterminate checkbox sync, dialog trigger/backdrop/focus restore, menu toggle & arrow-key navigation, tabs switching without WASM, table select-all sync, modal drawer toggle/backdrop/Escape, and snackbar dismiss/timeout).
+The native control stays in the Light DOM. Forms, labels, and `@layer surface-material` CSS keep working with JavaScript off. When `surface-elements.js` loads, it upgrades interactive behaviors (roving `tabindex`, 500 ms menu typeahead, viewport boundary flip via `data-sm-placement`, modal focus trap, Escape layer isolation, and trigger focus restoration) with zero `eval`, zero `innerHTML`, and zero inline `style` writes.
 
 A shadow root is not used. It would cut controls off from the page's CSS layer and native form participation.
 
@@ -464,9 +490,10 @@ A shadow root is not used. It would cut controls off from the page's CSS layer a
 | 1 | `surface-material-tokens` (color, typography, shape, elevation, motion, 109 symbols, component metrics + canvas parity tests) | Implemented |
 | 2 | `surface-material-html` core: `Host`/`Node`/`Element`, HTML renderer, `Href`, `IconSource`, `validate_tree`, `tokens.css`, `base.css`, `cargo xtask material-css` | Implemented |
 | 3 | Batch 1: Button (Expressive & Baseline), Text field, Card | Implemented |
-| 4 | Full 11-family HTML kit: Checkbox, Selection (`switch`, `radio`/`radio_group`, `select`), Dialog, Menu, Tabs, Table, Navigation (`top_app_bar`, `nav_rail`, `nav_drawer`, `app_scaffold`), Feedback (`chip`/`chip_group`, `badge`, `snackbar`, `banner`) + Light-DOM Custom Elements (`surface-elements.js`) | Implemented |
-| 5 | `weave-surface` and the [acceptance page](material-web/acceptance-page.md) | In Weave repository |
-| 6 | Live browser checks (Chrome computed style, a11y tree, no-JS form submit, Safari/Firefox) | Pending browser verification |
+| 4 | Core 11-family HTML kit: Checkbox, Selection (`switch`, `radio`/`radio_group`, `select`), Dialog, Menu, Tabs, Table, Navigation (`top_app_bar`, `nav_rail`, `nav_drawer`, `app_scaffold`), Feedback (`chip`/`chip_group`, `badge`, `snackbar`, `banner`) + core Light-DOM Custom Elements (`surface-elements.js`) | Implemented |
+| 4B | Full 40-family MD3 Expressive parity: Actions Extended, Inputs Extended, Containment Extended, Navigation Extended, Progress/Loading, Pickers + Density `0..-3`, Expressive motion tokens, `TargetMode::Auto`, and full UX Custom Elements | Specified (Phase 1 Docs done; Phase 3C pending) |
+| 5 | `weave-surface` (`html` + `desktop` features) and the [acceptance page](material-web/acceptance-page.md) | In Weave repository |
+| 6 | Live browser checks (Chrome computed style, a11y tree, keyboard UX, typeahead, viewport flip, focus restoration, strict CSP, no-JS form submit, Safari/Firefox) | Pending browser verification |
 
 ### Issues to file after approval
 

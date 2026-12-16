@@ -22,8 +22,18 @@ View::new(row).on_context_menu(|p| Msg::OpenMenu(p.x, p.y))
   a menu that opens takes focus from the field. The preedit text is dropped.
 - With a menu open, a secondary press outside it dismisses the menu and
   posts no context message. Inside it, nothing happens.
-- `menu_at` does not flip at the window edge. A menu near the edge can
-  overflow (issue 109).
+- **Viewport collision flip (resolves issue 109)**: `menu_at` routes the
+  pointer coordinates `(x, y)` as a `0×0` anchor `Rect` through `place_menu`.
+  When opening near the bottom or trailing window edge, the menu flips
+  automatically (`Below ↔ Above`, `Trailing ↔ Leading`), clamps within the
+  safe viewport inset (`8 dp`), and scrolls internally if rows exceed the
+  available height.
+- **Keyboard, typeahead, density, and focus restore**: `menu_at` supports
+  `ArrowDown`/`ArrowUp`, `Home`/`End`, a **500 ms typeahead** prefix buffer
+  across enabled items, inherited `Theme::with_density` (clamping row height
+  down to `32 dp` at `Density::Dense`), Escape layer isolation, and focus
+  restoration (`restore_focus_to`) on dismissal. See the
+  [MD3 UX Contract](md3-ux-contract.md#pillar-5-overlays-viewport-collision-flip-typeahead--focus-lifecycle).
 
 ## Which button is secondary (native hosts)
 

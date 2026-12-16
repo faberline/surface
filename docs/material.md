@@ -1,9 +1,13 @@
 # Material components
 
-This record marks the Material 3 catalog and its shared foundations complete.
-The [coverage file](material-coverage.json) keeps each of the 37 family
-records and its evidence. The broader completion contract also tracks
-Chinese text and IME support and the Core and Jet migration.
+This record tracks the Material 3 catalog and its shared foundations.
+The [coverage file](material-coverage.json) records the 37 verified Canvas
+families; Phase 3B expands Canvas to full **40-family parity** with
+`surface-material-html` by adding `Banner`, `DataTable`, and `Select`.
+Shared interaction, density, motion, and keyboard rules across both Canvas
+and HTML live in the [MD3 UX Contract](md3-ux-contract.md). The broader
+completion contract also tracks Chinese text and IME support and the Core
+and Jet migration.
 
 ## Themes and state
 
@@ -13,9 +17,31 @@ cache that seed's schemes. The generator uses HCT, Material's hue, chroma
 and tone color model, through `material-colors` 0.4.2. `Theme::colors`
 exposes the generated color roles. The older fields remain available.
 
+`Theme` configures three UX dimensions shared with `surface-material-tokens`
+(see [MD3 UX Contract](md3-ux-contract.md)):
+
+- **Motion scheme (`MotionScheme::Expressive` default)**: `Theme` defaults to
+  `MotionScheme::Expressive` (Spatial springs Fast `800/0.6`, Default
+  `380/0.8`, Slow `200/0.8`; Effects springs `3800/1.0`, `1600/1.0`,
+  `800/1.0`) with press/selection corner morphing. Opt into standard motion
+  with `Theme::with_motion_scheme(MotionScheme::Standard)`.
+- **Two-tier density (`Density::Standard` default)**: `Theme::with_density(Density)`
+  sets the container density across `Standard` (`0`), `Comfortable` (`-1`,
+  `-4 dp`), `Compact` (`-2`, `-8 dp`), and `Dense` (`-3`, `-12 dp`).
+  Component option structs accept `density: Option<Density>` to override
+  `Theme.density` per control while respecting each family's minimum safe
+  visual height clamp.
+- **Hit-target routing (`TargetMode::Auto` default)**:
+  `Theme::with_target_mode(TargetMode)` selects `Auto`, `Pointer`, or `Touch`.
+  Under `Auto`, desktop fine pointers use compact visual hit bounds (down to
+  `28 dp`) to prevent mis-hits in dense toolbars, settings dialogs, and
+  tables, while coarse touch pointers keep a `48 × 48 dp` accessible target.
+
 Buttons, choices and tabs use shared runtime state layers. A state layer
-paints translucent color over the component. Shapes, elevation, motion and
-typography use shared Material foundations described below.
+paints translucent color over the component. Focus rings (`3 px` Secondary,
+`2 px` offset) appear only on keyboard navigation (`:focus-visible` parity)
+and never stay sticky after pointer clicks on non-text controls. Shapes,
+elevation, motion and typography use shared Material foundations described below.
 
 ## Shared Material foundations
 
@@ -235,8 +261,11 @@ does not change application state.
 | `dialog_with` | Static Basic dialog with optional icon, headline, supporting text and actions |
 | `basic_dialog` / `basic_dialog_with_motion` | Measured Basic or alert dialog with a scrolling body, fixed actions, focus management and optional fade |
 | `full_screen_dialog` / `full_screen_dialog_with_motion` | Full viewport dialog with a fixed Close and Save header, scrolling body and optional transform from a floating action button |
-| `menu_at` / `menu_item` | Viewport popup, vertical keyboard navigation, disabled skip and dismiss |
+| `menu_at` / `menu_item` | Viewport popup routed through `place_menu` with automatic edge flip (`Below ↔ Above`, `Trailing ↔ Leading`), vertical keyboard navigation, `Home`/`End`, 500 ms typeahead, disabled skip, density scaling, and dismiss with focus restore |
 | `menu_item_with` | Menu item with optional leading glyph, trailing text, selected and disabled state |
+| `select` | Exposed Dropdown Menu (`Outlined` / `Filled`) anchored via `place_menu` with automatic edge flip, 500 ms typeahead, `ArrowUp`/`ArrowDown`/`Escape` focus restore, and density support (Phase 3B, 40-family parity) |
+| `banner` | MD3 Banner with `BannerSeverity` (`Info`, `Success`, `Warning`, `Error`), leading icon, multi-line message, 1–2 action buttons, optional dismiss, Expressive Spatial expand transition, and density support (Phase 3B, 40-family parity) |
+| `data_table` | MD3 DataTable with Density `0..-3`, sortable column headers (`aria-sort`), select-all (`Mixed` indeterminate) and row selection checkboxes, right-aligned numeric cells, and keyboard row navigation (Phase 3B, 40-family parity) |
 | `divider` | One-pixel semantic separator |
 | `decorative_divider` / `decorative_divider_with_weight` | Full, leading-inset, middle-inset and vertical Material lines. Regular is 1 dp. Heavy is 8 dp. Both use `outline_variant`. |
 | `divider_with` / `vertical_divider` | Earlier named semantic separators. |
@@ -2592,11 +2621,15 @@ low button or scroll when rows take more height. The preferred width is
 can shrink in a narrower viewport.
 
 The trigger exposes its expanded state. Arrow keys, Home and End move
-focus. A disabled command receives focus so a user can discover it.
-Pressing, clicking or invoking that command leaves it inactive. Escape
-and outside clicks close the menu. Tab and Shift+Tab close it and move
-to the next or previous control. Set `restore_focus_to` for a fallback
-when the button can disappear.
+focus. Typing printable characters activates a **500 ms typeahead** prefix
+buffer that jumps to the next matching enabled item. A disabled command
+receives focus so a user can discover it. Pressing, clicking or invoking that
+command leaves it inactive. Escape and outside clicks close the menu (with
+Escape layer isolation inside enclosing modals). Tab and Shift+Tab close it
+and move to the next or previous control. Set `restore_focus_to` for a
+fallback when the button can disappear. `Theme::menu_at` shares the same
+`place_menu` edge-flip solver, 500 ms typeahead, density scaling, and focus
+restoration; see [Context menu](context-menu.md).
 
 Open **命令選單** in the Gallery's **浮層** tab. Try the bottom trigger
 with right-to-left layout and large text.
@@ -2897,7 +2930,11 @@ Vertical touch movement that begins in sheet content scrolls the body while the 
 ## Motion
 
 `surface_material::motion` holds the Material 3 motion tokens, copied from
-androidx `MotionTokens.kt`.
+androidx `MotionTokens.kt` and `MotionScheme.kt`, shared with
+`surface-material-tokens`. `MotionScheme::Expressive` is the default scheme;
+`MotionScheme::Standard` remains available via `Theme::with_motion_scheme`.
+See [MD3 UX Contract](md3-ux-contract.md#pillar-1-m3-expressive-motion--reduced-motion-fallback)
+for the complete spring stiffness/damping table and Reduced Motion rules.
 
 - `motion::duration` has the 16 duration constants in milliseconds:
   `SHORT1` to `SHORT4` (50 to 200), `MEDIUM1` to `MEDIUM4` (250 to 400),
@@ -3100,6 +3137,52 @@ Open **排序輸入標籤** inside **標籤範例** in the Material Gallery.
 [Material 3 Chips](https://m3.material.io/components/chips/specs) ·
 [WAI layout grids](https://www.w3.org/WAI/ARIA/apg/patterns/grid/#layoutGrid)
 
+## Banner
+
+Use `Theme::banner` (Phase 3B, `crates/surface-material/src/banner.rs`) to
+present a prominent, non-blocking inline message with optional actions (for
+example, Hangar's Auto-Ask notice or workspace error strip).
+
+- **`BannerSeverity`**: `Info` (default), `Success`, `Warning`, `Error` —
+  selects semantic container/content role colors, default `MaterialSymbol`
+  leading icon, and polite (`status`) vs assertive (`alert`) announcement.
+- **Layout & actions**: Optional title, wrapping multi-line message, 1–2
+  trailing action buttons, and optional dismiss control. Single-line height
+  scales with `Density` (`52 dp` at `0` down to `36 dp` at `-3`).
+- **Motion**: Expand/collapse uses `MotionScheme::Expressive` Spatial Default
+  (`380 / 0.8`) and settles immediately under Reduce Motion.
+
+## Data table
+
+Use `Theme::data_table` (Phase 3B, `crates/surface-material/src/data_table.rs`)
+for structured tabular views that match `surface-material-html::table`.
+
+- **Density**: Honors `Theme.density` or `options.density` (`52 dp` row height
+  at `0`, `48 dp` at `-1`, `40 dp` at `-2`, `36 dp` at `-3`; matching header
+  clamp and horizontal cell padding `16 → 10 dp`).
+- **Sorting & alignment**: Column definitions support `TableAlign::Start`,
+  `Center`, and `End` (right-aligned numeric values) plus sortable column
+  headers emitting sort direction state (`None`, `Ascending`, `Descending`).
+- **Selection & keyboard UX**: Optional leading checkbox column supports
+  select-all with `CheckboxState::Mixed` (indeterminate) when partially
+  selected, row selection toggles via `Space`, and keyboard row navigation
+  (`ArrowDown`/`ArrowUp`/`Home`/`End`).
+
+## Select (Exposed dropdown menu)
+
+Use `Theme::select` (Phase 3B, `crates/surface-material/src/select.rs`) for a
+single-choice exposed dropdown menu aligned with `surface-material-html::select`.
+
+- **Appearance & density**: Supports `SelectAppearance::Outlined` (default)
+  and `Filled`, optional leading icon, placeholder, supporting/error text, and
+  disabled state. Face height scales with `Density` (`56 → 40 dp`); popup rows
+  follow `menus` (`48 → 32 dp`).
+- **Popup & keyboard UX**: Anchors its option list through `place_menu` with
+  automatic `Below ↔ Above` and `Trailing ↔ Leading` viewport edge flipping,
+  supports `ArrowDown`/`ArrowUp`/`Home`/`End` and **500 ms typeahead**, respects
+  Escape layer isolation inside dialogs/sheets, and restores focus to the
+  select trigger on selection or `Escape`.
+
 ## Gallery and evidence
 
 Use the [headless native Gallery](devtools-protocol.md#headless-native-gallery)
@@ -3116,11 +3199,14 @@ Chinese dialog editing, focus trapping/restoration, menus and responsive
 modal bounds. It also reads the live DOM export. The native smoke check
 presents two frames. It does not prove every native interaction or variant.
 
-The [coverage file](material-coverage.json) records all 37 families as
-complete and holds a record for each of the 11 foundations. The evidence
-is macOS Metal and Chrome with Apple WebGPU. It does not prove live
-operating system settings, physical touch, spoken screen-reader output,
-or Windows and Linux hosts. See [verification](verification.md).
+The [coverage file](material-coverage.json) records the 37 verified baseline
+families and holds a record for each of the 11 foundations; `Banner`,
+`DataTable`, and `Select` expand the catalog to 40/40 families in Phase 3B
+alongside `material-gallery` density/motion controls and token parity tests.
+The current verified evidence is macOS Metal and Chrome with Apple WebGPU. It
+does not prove live operating system settings, physical touch, spoken
+screen-reader output, or Windows and Linux hosts. See
+[verification](verification.md).
 
 ### Wide navigation rail
 
