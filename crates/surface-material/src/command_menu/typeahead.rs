@@ -1,11 +1,20 @@
 //! 500 ms keyboard typeahead prefix matcher for Material 3 menus and selects.
 
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 use surface_app::{FocusNavigation, Key, KeyPress};
 
+/// Typeahead state that outlives one view build.
+///
+/// Keep one in the application model (or in a reactive controller) and pass
+/// it to a `*_with_typeahead_state` builder, so the 500 ms buffer survives
+/// the rebuild that each typeahead focus message causes. Builders without a
+/// state argument keep an equivalent state per menu ID.
+pub type SharedMenuTypeahead = Rc<RefCell<MenuTypeahead>>;
+
 /// Default inactivity timeout (ms) before resetting the typeahead buffer.
-pub const TYPEAHEAD_TIMEOUT_MS: u64 = surface_material_tokens::components::menu::TYPEAHEAD_TIMEOUT_MS;
+pub const TYPEAHEAD_TIMEOUT_MS: u64 =
+    surface_material_tokens::components::menu::TYPEAHEAD_TIMEOUT_MS;
 
 /// Lightweight descriptor of one menu or select item eligible for typeahead.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,6 +43,7 @@ pub struct MenuTypeahead {
     buffer: String,
     last_input_ms: Option<u64>,
     timeout_ms: u64,
+    last_scope_epoch: Option<u64>,
 }
 
 impl Default for MenuTypeahead {
@@ -43,12 +53,19 @@ impl Default for MenuTypeahead {
 }
 
 impl MenuTypeahead {
+    /// A fresh matcher behind a shared handle, for the `*_with_typeahead_state`
+    /// builders.
+    pub fn shared() -> SharedMenuTypeahead {
+        Rc::new(RefCell::new(Self::new()))
+    }
+
     /// Create a fresh matcher with the Material 3 default 500 ms timeout.
     pub fn new() -> Self {
         Self {
             buffer: String::new(),
             last_input_ms: None,
             timeout_ms: TYPEAHEAD_TIMEOUT_MS,
+            last_scope_epoch: None,
         }
     }
 
@@ -80,6 +97,7 @@ impl MenuTypeahead {
     pub fn reset(&mut self) {
         self.buffer.clear();
         self.last_input_ms = None;
+        self.last_scope_epoch = None;
     }
 
     /// Append `ch` at `now_ms` and return the ID of the next matching enabled item.
@@ -202,33 +220,140 @@ fn match_prefix_cyclic<'a>(
     None
 }
 
-/// Shared clock-backed typeahead handler suitable for attaching to menu items
-/// inside a single rendered menu or select popup.
+thread_local! {
+    static MENU_STATES: RefCell<HashMap<String, SharedMenuTypeahead>> =
+        RefCell::new(HashMap::new());
+}
+
+/// Bound on the per-ID registry. A typeahead buffer is only useful for
+/// 500 ms, so dropping every entry when an app has rendered this many
+/// distinct menus loses at most one in-flight buffer.
+const MAX_REGISTERED_MENUS: usize = 256;
+
+/// The persistent state for `menu_id`, or `explicit` when the caller owns it.
+pub(crate) fn state_for(
+    menu_id: &str,
+    explicit: Option<&SharedMenuTypeahead>,
+) -> SharedMenuTypeahead {
+    if let Some(state) = explicit {
+        return Rc::clone(state);
+    }
+    MENU_STATES.with(|states| {
+        let mut states = states.borrow_mut();
+        if let Some(state) = states.get(menu_id) {
+            return Rc::clone(state);
+        }
+        if states.len() >= MAX_REGISTERED_MENUS {
+            states.clear();
+        }
+        let state = MenuTypeahead::shared();
+        states.insert(menu_id.to_owned(), Rc::clone(&state));
+        state
+    })
+}
+
+/// Milliseconds for the key press being handled.
+///
+/// The runtime publishes the host clock (`Runtime::set_time`) while it
+/// dispatches a key. Without it, native targets use a process-wide monotonic
+/// clock. `std::time::Instant::now` panics on `wasm32-unknown-unknown`, so
+/// wasm without a host clock has no time at all.
+fn key_time_ms() -> Option<u64> {
+    if let Some(now) = surface_app::input_time_ms().filter(|now| now.is_finite() && *now >= 0.) {
+        return Some(now as u64);
+    }
+    native_clock_ms()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn native_clock_ms() -> Option<u64> {
+    use std::{sync::OnceLock, time::Instant};
+    static ORIGIN: OnceLock<Instant> = OnceLock::new();
+    let origin = *ORIGIN.get_or_init(Instant::now);
+    Some(u64::try_from(origin.elapsed().as_millis()).unwrap_or(u64::MAX))
+}
+
+#[cfg(target_arch = "wasm32")]
+fn native_clock_ms() -> Option<u64> {
+    None
+}
+
+/// Run one key press through `state` with the current key time.
+///
+/// Without any clock the buffer cannot time out, so a prefix that matches
+/// nothing starts over from the new character instead of getting stuck.
+pub(crate) fn resolve_key<'a>(
+    state: &SharedMenuTypeahead,
+    press: &KeyPress,
+    items: &[MenuTypeaheadItem<'a>],
+    current_id: Option<&str>,
+) -> Option<&'a str> {
+    let mut matcher = state.borrow_mut();
+    if let Some(epoch) = surface_app::input_scope_epoch() {
+        if matcher
+            .last_scope_epoch
+            .is_some_and(|previous| previous != epoch)
+        {
+            matcher.reset();
+        }
+        matcher.last_scope_epoch = Some(epoch);
+    }
+    match key_time_ms() {
+        Some(now_ms) => matcher.handle_key(press, now_ms, items, current_id),
+        None => {
+            let now_ms = matcher.last_input_ms.unwrap_or(0);
+            let target = matcher.handle_key(press, now_ms, items, current_id);
+            if target.is_none()
+                && matches!(press.key, Key::Character(_))
+                && matcher.buffer.chars().count() > 1
+            {
+                matcher.buffer.clear();
+                return matcher.handle_key(press, now_ms, items, current_id);
+            }
+            target
+        }
+    }
+}
+
+fn borrow_items(items: &[OwnedTypeaheadItem]) -> Vec<MenuTypeaheadItem<'_>> {
+    items
+        .iter()
+        .map(|item| MenuTypeaheadItem {
+            id: &item.id,
+            label: &item.label,
+            disabled: item.disabled,
+        })
+        .collect()
+}
+
+/// Typeahead handler for one item of a rendered menu or select popup. The
+/// buffer lives in `state`, which outlives the view build.
 pub(crate) fn make_item_typeahead_handler<M: 'static>(
-    state: Rc<RefCell<(MenuTypeahead, Option<std::time::Instant>)>>,
+    state: SharedMenuTypeahead,
     items: Rc<Vec<OwnedTypeaheadItem>>,
     item_id: String,
     on_focus: Rc<dyn Fn(&str) -> M>,
 ) -> impl Fn(&KeyPress) -> Option<FocusNavigation<M>> + 'static {
     move |press: &KeyPress| {
-        let mut guard = state.borrow_mut();
-        let origin = *guard.1.get_or_insert_with(std::time::Instant::now);
-        let now_ms = origin.elapsed().as_millis() as u64;
-        let borrowed: Vec<MenuTypeaheadItem<'_>> = items
-            .iter()
-            .map(|item| MenuTypeaheadItem {
-                id: &item.id,
-                label: &item.label,
-                disabled: item.disabled,
-            })
-            .collect();
-        let target = guard
-            .0
-            .handle_key(press, now_ms, &borrowed, Some(&item_id))?;
+        let borrowed = borrow_items(&items);
+        let target = resolve_key(&state, press, &borrowed, Some(&item_id))?;
         let message = on_focus(target);
         Some(FocusNavigation {
             target: target.to_owned(),
             message,
         })
+    }
+}
+
+/// Focus-only typeahead handler, for menus whose items carry no message type
+/// that can be cloned (`Theme::menu_at`).
+pub(crate) fn make_item_focus_handler(
+    state: SharedMenuTypeahead,
+    items: Rc<Vec<OwnedTypeaheadItem>>,
+    item_id: String,
+) -> impl Fn(&KeyPress) -> Option<String> + 'static {
+    move |press: &KeyPress| {
+        let borrowed = borrow_items(&items);
+        resolve_key(&state, press, &borrowed, Some(&item_id)).map(str::to_owned)
     }
 }

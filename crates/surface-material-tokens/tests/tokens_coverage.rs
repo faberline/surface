@@ -186,8 +186,14 @@ fn motion_scheme_expressive_default_css_transitions_and_reduced_motion() {
     assert_eq!(MotionScheme::default(), MotionScheme::Expressive);
     assert_eq!(MotionScheme::Expressive.as_str(), "expressive");
     assert_eq!(MotionScheme::Standard.as_str(), "standard");
-    assert_eq!(MotionScheme::parse("expressive"), Some(MotionScheme::Expressive));
-    assert_eq!(MotionScheme::parse("standard"), Some(MotionScheme::Standard));
+    assert_eq!(
+        MotionScheme::parse("expressive"),
+        Some(MotionScheme::Expressive)
+    );
+    assert_eq!(
+        MotionScheme::parse("standard"),
+        Some(MotionScheme::Standard)
+    );
     assert_eq!(MotionScheme::parse("other"), None);
     assert_eq!(TYPEAHEAD_TIMEOUT_MS, 500);
     assert_eq!(components::menu::TYPEAHEAD_TIMEOUT_MS, TYPEAHEAD_TIMEOUT_MS);
@@ -232,46 +238,206 @@ fn motion_scheme_expressive_default_css_transitions_and_reduced_motion() {
 #[test]
 fn all_40_component_family_metrics_respect_density_clamps() {
     let family_heights: &[(&str, f32, f32)] = &[
-        ("button", components::button::SMALL.min_height, components::button::MIN_VISUAL_HEIGHT),
-        ("icon_button", components::icon_button::HEIGHT, components::icon_button::MIN_VISUAL_HEIGHT),
-        ("segmented_button", components::segmented_button::HEIGHT, components::segmented_button::MIN_VISUAL_HEIGHT),
-        ("button_group", components::button_group::HEIGHT, components::button_group::MIN_VISUAL_HEIGHT),
-        ("split_button", components::split_button::HEIGHT, components::split_button::MIN_VISUAL_HEIGHT),
-        ("fab", components::fab::HEIGHT, components::fab::MIN_VISUAL_HEIGHT),
-        ("extended_fab", components::fab::EXTENDED_HEIGHT, components::fab::EXTENDED_MIN_VISUAL_HEIGHT),
-        ("fab_menu", components::fab::MENU_ITEM_HEIGHT, components::fab::MENU_ITEM_MIN_VISUAL_HEIGHT),
-        ("text_field", components::text_field::FACE_MIN_HEIGHT, components::text_field::MIN_VISUAL_HEIGHT),
-        ("checkbox", components::checkbox::ROW_HEIGHT, components::checkbox::MIN_VISUAL_HEIGHT),
-        ("radio", components::radio::ROW_HEIGHT, components::radio::MIN_VISUAL_HEIGHT),
-        ("switch", components::switch::ROW_HEIGHT, components::switch::MIN_VISUAL_HEIGHT),
-        ("select", components::select::HEIGHT, components::select::MIN_VISUAL_HEIGHT),
-        ("slider", components::slider::HEIGHT, components::slider::MIN_VISUAL_HEIGHT),
-        ("chip", components::chip::HEIGHT, components::chip::MIN_VISUAL_HEIGHT),
-        ("scroll_field", components::scroll_field::ROW_HEIGHT, components::scroll_field::MIN_VISUAL_HEIGHT),
-        ("menu", components::menu::ITEM_HEIGHT, components::menu::MIN_VISUAL_HEIGHT),
-        ("search", components::search::BAR_HEIGHT, components::search::MIN_VISUAL_HEIGHT),
-        ("card_pad", components::card::CONTENT_PADDING, components::card::MIN_CONTENT_PADDING),
-        ("dialog_pad", components::dialog::PADDING, components::dialog::MIN_PADDING),
-        ("sheet_pad", components::sheet::PADDING, components::sheet::MIN_PADDING),
-        ("side_sheet_header", components::sheet::SIDE_HEADER_HEIGHT, components::sheet::SIDE_HEADER_MIN_VISUAL_HEIGHT),
-        ("carousel_gap", components::carousel::GAP, components::carousel::MIN_GAP),
-        ("divider", components::divider::THICKNESS, components::divider::THICKNESS),
-        ("list", components::list::ONE_LINE_HEIGHT, components::list::MIN_VISUAL_HEIGHT),
-        ("tooltip", components::tooltip::PLAIN_MIN_HEIGHT, components::tooltip::MIN_VISUAL_HEIGHT),
-        ("app_bar", components::app_bar::SMALL_HEIGHT, components::app_bar::MIN_VISUAL_HEIGHT),
-        ("nav_bar", components::nav_bar::HEIGHT, components::nav_bar::MIN_VISUAL_HEIGHT),
-        ("nav_rail", components::nav_rail::ITEM_HEIGHT, components::nav_rail::MIN_VISUAL_HEIGHT),
-        ("nav_drawer", components::nav_drawer::ITEM_HEIGHT, components::nav_drawer::MIN_VISUAL_HEIGHT),
-        ("tabs", components::tabs::HEIGHT, components::tabs::MIN_VISUAL_HEIGHT),
-        ("toolbar", components::toolbar::DOCKED_HEIGHT, components::toolbar::MIN_VISUAL_HEIGHT),
-        ("badge", components::badge::LABEL_HEIGHT, components::badge::MIN_VISUAL_HEIGHT),
-        ("banner", components::banner::HEIGHT, components::banner::MIN_VISUAL_HEIGHT),
-        ("snackbar", components::snackbar::SINGLE_LINE_HEIGHT, components::snackbar::MIN_VISUAL_HEIGHT),
-        ("progress_circular", components::progress::CIRCULAR_SIZE, components::progress::CIRCULAR_MIN_VISUAL_HEIGHT),
-        ("loading_indicator", components::progress::LOADING_SIZE, components::progress::LOADING_MIN_VISUAL_HEIGHT),
-        ("table_row", components::table::ROW_HEIGHT, components::table::MIN_VISUAL_HEIGHT),
-        ("date_picker_day", components::date_picker::DAY_CELL_SIZE, components::date_picker::MIN_VISUAL_HEIGHT),
-        ("time_picker_input", components::time_picker::INPUT_HEIGHT, components::time_picker::MIN_VISUAL_HEIGHT),
+        (
+            "button",
+            components::button::SMALL.min_height,
+            components::button::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "icon_button",
+            components::icon_button::HEIGHT,
+            components::icon_button::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "segmented_button",
+            components::segmented_button::HEIGHT,
+            components::segmented_button::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "button_group",
+            components::button_group::HEIGHT,
+            components::button_group::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "split_button",
+            components::split_button::HEIGHT,
+            components::split_button::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "fab",
+            components::fab::HEIGHT,
+            components::fab::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "extended_fab",
+            components::fab::EXTENDED_HEIGHT,
+            components::fab::EXTENDED_MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "fab_menu",
+            components::fab::MENU_ITEM_HEIGHT,
+            components::fab::MENU_ITEM_MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "text_field",
+            components::text_field::FACE_MIN_HEIGHT,
+            components::text_field::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "checkbox",
+            components::checkbox::ROW_HEIGHT,
+            components::checkbox::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "radio",
+            components::radio::ROW_HEIGHT,
+            components::radio::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "switch",
+            components::switch::ROW_HEIGHT,
+            components::switch::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "select",
+            components::select::HEIGHT,
+            components::select::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "slider",
+            components::slider::HEIGHT,
+            components::slider::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "chip",
+            components::chip::HEIGHT,
+            components::chip::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "scroll_field",
+            components::scroll_field::ROW_HEIGHT,
+            components::scroll_field::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "menu",
+            components::menu::ITEM_HEIGHT,
+            components::menu::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "search",
+            components::search::BAR_HEIGHT,
+            components::search::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "card_pad",
+            components::card::CONTENT_PADDING,
+            components::card::MIN_CONTENT_PADDING,
+        ),
+        (
+            "dialog_pad",
+            components::dialog::PADDING,
+            components::dialog::MIN_PADDING,
+        ),
+        (
+            "sheet_pad",
+            components::sheet::PADDING,
+            components::sheet::MIN_PADDING,
+        ),
+        (
+            "side_sheet_header",
+            components::sheet::SIDE_HEADER_HEIGHT,
+            components::sheet::SIDE_HEADER_MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "carousel_gap",
+            components::carousel::GAP,
+            components::carousel::MIN_GAP,
+        ),
+        (
+            "divider",
+            components::divider::THICKNESS,
+            components::divider::THICKNESS,
+        ),
+        (
+            "list",
+            components::list::ONE_LINE_HEIGHT,
+            components::list::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "tooltip",
+            components::tooltip::PLAIN_MIN_HEIGHT,
+            components::tooltip::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "app_bar",
+            components::app_bar::SMALL_HEIGHT,
+            components::app_bar::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "nav_bar",
+            components::nav_bar::HEIGHT,
+            components::nav_bar::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "nav_rail",
+            components::nav_rail::ITEM_HEIGHT,
+            components::nav_rail::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "nav_drawer",
+            components::nav_drawer::ITEM_HEIGHT,
+            components::nav_drawer::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "tabs",
+            components::tabs::HEIGHT,
+            components::tabs::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "toolbar",
+            components::toolbar::DOCKED_HEIGHT,
+            components::toolbar::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "badge",
+            components::badge::LABEL_HEIGHT,
+            components::badge::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "banner",
+            components::banner::HEIGHT,
+            components::banner::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "snackbar",
+            components::snackbar::SINGLE_LINE_HEIGHT,
+            components::snackbar::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "progress_circular",
+            components::progress::CIRCULAR_SIZE,
+            components::progress::CIRCULAR_MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "loading_indicator",
+            components::progress::LOADING_SIZE,
+            components::progress::LOADING_MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "table_row",
+            components::table::ROW_HEIGHT,
+            components::table::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "date_picker_day",
+            components::date_picker::DAY_CELL_SIZE,
+            components::date_picker::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "time_picker_input",
+            components::time_picker::INPUT_HEIGHT,
+            components::time_picker::MIN_VISUAL_HEIGHT,
+        ),
     ];
     assert_eq!(family_heights.len(), 40);
 

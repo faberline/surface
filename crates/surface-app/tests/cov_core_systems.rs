@@ -1,13 +1,14 @@
 use surface::testing::FixedMetrics;
-use surface::{
-    Cell, CellCursor, CellCursorShape, CellGrid, Color, Direction, Easing, Length, Node, Position,
-    RangeValue, Role, Style, Transition,
-};
+#[cfg(feature = "devtools")]
+use surface::{Cell, CellCursor, CellCursorShape, CellGrid, Easing, RangeValue, Transition};
+use surface::{Color, Direction, Length, Node, Position, Role, Style};
 use surface_app::{
-    Application, Event, HorizontalDrag, Key, KeyPress, Modifiers, Roving, Runtime,
-    ScrollbarVisibility, SplitPane, SplitPaneState, TextOptions, VerticalDrag, View, VirtualList,
-    VirtualListEvent, VirtualListOptions, VirtualListState,
+    Application, Event, HorizontalDrag, Key, KeyPress, Modifiers, Runtime, ScrollbarVisibility,
+    SplitPane, SplitPaneState, VerticalDrag, View, VirtualList, VirtualListEvent,
+    VirtualListOptions, VirtualListState,
 };
+#[cfg(feature = "devtools")]
+use surface_app::{Roving, TextOptions};
 
 #[derive(Clone, Debug)]
 enum SplitMsg {

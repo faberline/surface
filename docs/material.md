@@ -24,18 +24,32 @@ exposes the generated color roles. The older fields remain available.
   `MotionScheme::Expressive` (Spatial springs Fast `800/0.6`, Default
   `380/0.8`, Slow `200/0.8`; Effects springs `3800/1.0`, `1600/1.0`,
   `800/1.0`) with press/selection corner morphing. Opt into standard motion
-  with `Theme::with_motion_scheme(MotionScheme::Standard)`.
+  with `Theme::with_motion_scheme(MotionScheme::Standard)`. Today the press
+  and selection corner springs of buttons, icon buttons, Baseline segmented
+  buttons and banner actions read `Theme::motion_scheme`; other components
+  use their own fixed motion tokens.
 - **Two-tier density (`Density::Standard` default)**: `Theme::with_density(Density)`
   sets the container density across `Standard` (`0`), `Comfortable` (`-1`,
   `-4 dp`), `Compact` (`-2`, `-8 dp`), and `Dense` (`-3`, `-12 dp`).
-  Component option structs accept `density: Option<Density>` to override
-  `Theme.density` per control while respecting each family's minimum safe
-  visual height clamp.
+  The option structs of banners (`BannerOptions`), selects
+  (`SelectOptions`), data tables (`DataTableOptions`) and point menus
+  (`MenuAtOptions`) accept `density: Option<Density>` to override
+  `Theme.density` for that control. Any other component takes a
+  per-control density from the theme it is built with:
+  `theme.with_density(Density::Compact).button(..)` (`Theme` is `Copy`).
+  Each family keeps its minimum safe visual height clamp. Tables, toolbars,
+  banners, the small app bar and navigation items follow the contract's
+  per-step curve (`DensityCurve` in `surface-material-tokens`), shared with
+  the HTML `tokens.css`.
 - **Hit-target routing (`TargetMode::Auto` default)**:
   `Theme::with_target_mode(TargetMode)` selects `Auto`, `Pointer`, or `Touch`.
   Under `Auto`, desktop fine pointers use compact visual hit bounds (down to
   `28 dp`) to prevent mis-hits in dense toolbars, settings dialogs, and
   tables, while coarse touch pointers keep a `48 × 48 dp` accessible target.
+  Tell the theme the pointer kind with `Theme::with_coarse_pointer(bool)`.
+  Without it, `Auto` treats `Density::Standard` as touch-first (`48 dp`) and
+  denser scales as fine-pointer layouts. HTML uses
+  `@media (pointer: coarse | fine | none)`.
 
 Buttons, choices and tabs use shared runtime state layers. A state layer
 paints translucent color over the component. Focus rings (`3 px` Secondary,
@@ -261,9 +275,9 @@ does not change application state.
 | `dialog_with` | Static Basic dialog with optional icon, headline, supporting text and actions |
 | `basic_dialog` / `basic_dialog_with_motion` | Measured Basic or alert dialog with a scrolling body, fixed actions, focus management and optional fade |
 | `full_screen_dialog` / `full_screen_dialog_with_motion` | Full viewport dialog with a fixed Close and Save header, scrolling body and optional transform from a floating action button |
-| `menu_at` / `menu_item` | Viewport popup routed through `place_menu` with automatic edge flip (`Below ↔ Above`, `Trailing ↔ Leading`), vertical keyboard navigation, `Home`/`End`, 500 ms typeahead, disabled skip, density scaling, and dismiss with focus restore |
+| `menu_at` / `menu_item` | Point popup placed by `place_menu_at_point` inside the runtime viewport (`surface_app::view_viewport`, or `MenuAtOptions::with_viewport`) with automatic edge flip (`Below ↔ Above`, `Trailing ↔ Leading`), vertical keyboard navigation, `Home`/`End`, 500 ms typeahead on `MenuItem` rows (kept per menu ID across rebuilds), disabled skip, density scaling, and dismiss with focus restore |
 | `menu_item_with` | Menu item with optional leading glyph, trailing text, selected and disabled state |
-| `select` | Exposed Dropdown Menu (`Outlined` / `Filled`) anchored via `place_menu` with automatic edge flip, 500 ms typeahead, `ArrowUp`/`ArrowDown`/`Escape` focus restore, and density support (Phase 3B, 40-family parity) |
+| `select` | Exposed Dropdown Menu (`Outlined` / `Filled`) anchored via `place_menu` with automatic edge flip, 500 ms typeahead (`select_with_typeahead`), `ArrowUp`/`ArrowDown`/`Escape` focus restore, and density support (Phase 3B, 40-family parity) |
 | `banner` | MD3 Banner with `BannerSeverity` (`Info`, `Success`, `Warning`, `Error`), leading icon, multi-line message, 1–2 action buttons, optional dismiss, Expressive Spatial expand transition, and density support (Phase 3B, 40-family parity) |
 | `data_table` | MD3 DataTable with Density `0..-3`, sortable column headers (`aria-sort`), select-all (`Mixed` indeterminate) and row selection checkboxes, right-aligned numeric cells, and keyboard row navigation (Phase 3B, 40-family parity) |
 | `divider` | One-pixel semantic separator |
@@ -2621,15 +2635,22 @@ low button or scroll when rows take more height. The preferred width is
 can shrink in a narrower viewport.
 
 The trigger exposes its expanded state. Arrow keys, Home and End move
-focus. Typing printable characters activates a **500 ms typeahead** prefix
-buffer that jumps to the next matching enabled item. A disabled command
+focus. `Theme::command_menu_with_typeahead` adds a **500 ms typeahead**
+prefix buffer: typing printable characters jumps to the next matching enabled
+item, and a multi-character prefix (`d`, `e` → "Delete") survives the rebuild
+that each focus message causes, because the buffer is kept per menu ID (or in
+a caller-owned `SharedMenuTypeahead` with
+`command_menu_with_typeahead_state`). The buffer times out with the host clock
+(`Runtime::set_time`), so it never calls `std::time::Instant::now` on
+`wasm32-unknown-unknown`. A disabled command
 receives focus so a user can discover it. Pressing, clicking or invoking that
 command leaves it inactive. Escape and outside clicks close the menu (with
 Escape layer isolation inside enclosing modals). Tab and Shift+Tab close it
 and move to the next or previous control. Set `restore_focus_to` for a
-fallback when the button can disappear. `Theme::menu_at` shares the same
-`place_menu` edge-flip solver, 500 ms typeahead, density scaling, and focus
-restoration; see [Context menu](context-menu.md).
+fallback when the button can disappear. `Theme::menu_at` uses the
+point-anchored `place_menu_at_point` edge-flip solver with the runtime
+viewport, the same 500 ms typeahead, density scaling, and focus restoration;
+see [Context menu](context-menu.md).
 
 Open **命令選單** in the Gallery's **浮層** tab. Try the bottom trigger
 with right-to-left layout and large text.
@@ -3179,7 +3200,9 @@ single-choice exposed dropdown menu aligned with `surface-material-html::select`
   follow `menus` (`48 → 32 dp`).
 - **Popup & keyboard UX**: Anchors its option list through `place_menu` with
   automatic `Below ↔ Above` and `Trailing ↔ Leading` viewport edge flipping,
-  supports `ArrowDown`/`ArrowUp`/`Home`/`End` and **500 ms typeahead**, respects
+  supports `ArrowDown`/`ArrowUp`/`Home`/`End` and, with
+  `Theme::select_with_typeahead` (or `select_with_typeahead_state`), the
+  **500 ms typeahead** kept across rebuilds, respects
   Escape layer isolation inside dialogs/sheets, and restores focus to the
   select trigger on selection or `Escape`.
 

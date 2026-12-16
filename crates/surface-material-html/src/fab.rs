@@ -154,8 +154,8 @@ pub fn fab<H: Host>(options: FabOptions<'_, H>) -> Option<Node<H>> {
         classes.push("sm-fab--lowered");
     }
 
-    let mut el = Element::new(if is_link { "a" } else { "button" })
-        .attr("id", options.id.to_owned());
+    let mut el =
+        Element::new(if is_link { "a" } else { "button" }).attr("id", options.id.to_owned());
     match options.action {
         ButtonAction::Submit(submit) => {
             el.push_attr("type", "submit");
@@ -294,8 +294,8 @@ pub fn extended_fab<H: Host>(options: ExtendedFabOptions<'_, H>) -> Option<Node<
         classes.push("sm-fab--lowered");
     }
 
-    let mut el = Element::new(if is_link { "a" } else { "button" })
-        .attr("id", options.id.to_owned());
+    let mut el =
+        Element::new(if is_link { "a" } else { "button" }).attr("id", options.id.to_owned());
     match options.action {
         ButtonAction::Submit(submit) => {
             el.push_attr("type", "submit");
@@ -394,11 +394,7 @@ pub struct FabMenuOptions<'a, H: Host> {
 }
 
 impl<'a, H: Host> FabMenuOptions<'a, H> {
-    pub fn new(
-        id: &'a str,
-        accessible_name: &'a str,
-        icon: impl Into<IconSource>,
-    ) -> Self {
+    pub fn new(id: &'a str, accessible_name: &'a str, icon: impl Into<IconSource>) -> Self {
         Self {
             id,
             accessible_name,

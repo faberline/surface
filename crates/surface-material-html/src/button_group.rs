@@ -216,10 +216,8 @@ pub fn button_group<H: Host>(options: ButtonGroupOptions<'_, H>) -> Option<Node<
             return None;
         }
         let has_label = item.label.is_some_and(|l| !l.trim().is_empty());
-        let has_a11y_icon = item.icon.is_some()
-            && item
-                .accessible_name
-                .is_some_and(|n| !n.trim().is_empty());
+        let has_a11y_icon =
+            item.icon.is_some() && item.accessible_name.is_some_and(|n| !n.trim().is_empty());
         if !has_label && !has_a11y_icon {
             return None;
         }
@@ -257,8 +255,8 @@ pub fn button_group<H: Host>(options: ButtonGroupOptions<'_, H>) -> Option<Node<
             classes.push("sm-button-group__item--icon-only");
         }
 
-        let mut el = Element::new(if is_link { "a" } else { "button" })
-            .attr("id", item.id.to_owned());
+        let mut el =
+            Element::new(if is_link { "a" } else { "button" }).attr("id", item.id.to_owned());
         match item.action {
             ButtonAction::Submit(submit) => {
                 el.push_attr("type", "submit");

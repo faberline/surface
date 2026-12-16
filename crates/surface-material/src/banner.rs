@@ -185,7 +185,8 @@ impl Theme {
         on_dismiss: Option<M>,
     ) -> View<M> {
         let density = self.effective_density(options.density);
-        let min_height = density.scale_height(tok::HEIGHT, tok::MIN_VISUAL_HEIGHT);
+        // The same per-density curve as the HTML `tokens.css`.
+        let min_height = density.resolve(tok::DENSITY_HEIGHT);
         let pad_inline = density.scale_padding(tok::PADDING_INLINE, tok::MIN_PADDING_INLINE);
         let pad_block = density.scale_padding(tok::PADDING_BLOCK, tok::MIN_PADDING_BLOCK);
         let palette = BannerPalette::resolve(self, options.severity);
@@ -260,7 +261,12 @@ impl Theme {
         for action in actions {
             let Color(r, g, b, _) = self.colors.on_surface;
             let ink = if action.disabled {
-                Color(r, g, b, surface_material_tokens::components::state::DISABLED_CONTENT_ALPHA)
+                Color(
+                    r,
+                    g,
+                    b,
+                    surface_material_tokens::components::state::DISABLED_CONTENT_ALPHA,
+                )
             } else {
                 palette.action
             };
@@ -343,7 +349,9 @@ impl Theme {
                         .width(Length::Px(close_size))
                         .height(Length::Px(close_size)),
                 );
-            if let Some(contour) = MaterialSymbol::Close.icon().contour_dp(close_size, palette.icon)
+            if let Some(contour) = MaterialSymbol::Close
+                .icon()
+                .contour_dp(close_size, palette.icon)
             {
                 close_icon = close_icon.fill_contour(contour);
             }
@@ -359,10 +367,7 @@ impl Theme {
                 )
                 .press_ripple(None)
                 .interaction_corners(None, Some(Corners::all(8.)), None)
-                .animate_interaction_corners_with_spring(
-                    spring.stiffness(),
-                    spring.damping_ratio(),
-                )
+                .animate_interaction_corners_with_spring(spring.stiffness(), spring.damping_ratio())
                 .styled(dismiss_style);
             action_views.push(
                 View::new(dismiss_node)

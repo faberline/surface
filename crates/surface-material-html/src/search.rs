@@ -306,10 +306,7 @@ pub fn search<H: Host>(options: SearchOptions<'_, H>) -> Option<Node<H>> {
         }
 
         for sugg in options.suggestions {
-            if !is_valid_id(sugg.id)
-                || sugg.label.trim().is_empty()
-                || !seen_ids.insert(sugg.id)
-            {
+            if !is_valid_id(sugg.id) || sugg.label.trim().is_empty() || !seen_ids.insert(sugg.id) {
                 return None;
             }
             let mut li = Element::new("li")
@@ -322,7 +319,12 @@ pub fn search<H: Host>(options: SearchOptions<'_, H>) -> Option<Node<H>> {
                 SearchSuggestionAction::SelectValue(val) => {
                     li.push_attr("data-sm-search-value", val.to_owned());
                     let mut span = Element::new("span").attr("class", "sm-search__option-content");
-                    append_suggestion_inner(&mut span, sugg.leading_icon, sugg.label, sugg.supporting_text);
+                    append_suggestion_inner(
+                        &mut span,
+                        sugg.leading_icon,
+                        sugg.label,
+                        sugg.supporting_text,
+                    );
                     span.into_node()
                 }
                 SearchSuggestionAction::Link(href) => {
@@ -331,7 +333,12 @@ pub fn search<H: Host>(options: SearchOptions<'_, H>) -> Option<Node<H>> {
                         .attr("class", "sm-search__option-link")
                         .attr("href", href.into_string())
                         .attr("tabindex", "-1");
-                    append_suggestion_inner(&mut a, sugg.leading_icon, sugg.label, sugg.supporting_text);
+                    append_suggestion_inner(
+                        &mut a,
+                        sugg.leading_icon,
+                        sugg.label,
+                        sugg.supporting_text,
+                    );
                     a.into_node()
                 }
                 SearchSuggestionAction::Submit(submit) => {
@@ -341,7 +348,12 @@ pub fn search<H: Host>(options: SearchOptions<'_, H>) -> Option<Node<H>> {
                         .attr("class", "sm-search__option-action")
                         .attr("tabindex", "-1");
                     apply_submit_attrs(&mut btn, submit)?;
-                    append_suggestion_inner(&mut btn, sugg.leading_icon, sugg.label, sugg.supporting_text);
+                    append_suggestion_inner(
+                        &mut btn,
+                        sugg.leading_icon,
+                        sugg.label,
+                        sugg.supporting_text,
+                    );
                     btn.into_node()
                 }
                 SearchSuggestionAction::Command(handler) => {
@@ -351,7 +363,12 @@ pub fn search<H: Host>(options: SearchOptions<'_, H>) -> Option<Node<H>> {
                         .attr("class", "sm-search__option-action")
                         .attr("tabindex", "-1")
                         .event(Event::Click, handler);
-                    append_suggestion_inner(&mut btn, sugg.leading_icon, sugg.label, sugg.supporting_text);
+                    append_suggestion_inner(
+                        &mut btn,
+                        sugg.leading_icon,
+                        sugg.label,
+                        sugg.supporting_text,
+                    );
                     btn.into_node()
                 }
             };

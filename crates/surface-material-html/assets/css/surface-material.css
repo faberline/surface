@@ -365,6 +365,15 @@
     --sm-time-input-min-height: 40px;
     --sm-time-dial-size: 256px;
     --sm-time-dial-min-size: 224px;
+
+    /* Density curves (Standard; data-sm-density overrides below) */
+    --sm-table-row-density-height: 52px;
+    --sm-table-header-density-height: 56px;
+    --sm-toolbar-density-height: 64px;
+    --sm-banner-density-height: 52px;
+    --sm-app-bar-small-density-height: 64px;
+    --sm-nav-rail-item-density-height: 56px;
+    --sm-nav-drawer-item-density-height: 56px;
   }
 
   [data-sm-motion="expressive"] {
@@ -388,18 +397,46 @@
   [data-sm-density="0"] {
     --sm-density-step: 0px;
     --sm-density-offset: 0px;
+    --sm-table-row-density-height: 52px;
+    --sm-table-header-density-height: 56px;
+    --sm-toolbar-density-height: 64px;
+    --sm-banner-density-height: 52px;
+    --sm-app-bar-small-density-height: 64px;
+    --sm-nav-rail-item-density-height: 56px;
+    --sm-nav-drawer-item-density-height: 56px;
   }
   [data-sm-density="-1"] {
     --sm-density-step: -4px;
     --sm-density-offset: -4px;
+    --sm-table-row-density-height: 48px;
+    --sm-table-header-density-height: 52px;
+    --sm-toolbar-density-height: 56px;
+    --sm-banner-density-height: 48px;
+    --sm-app-bar-small-density-height: 60px;
+    --sm-nav-rail-item-density-height: 52px;
+    --sm-nav-drawer-item-density-height: 52px;
   }
   [data-sm-density="-2"] {
     --sm-density-step: -8px;
     --sm-density-offset: -8px;
+    --sm-table-row-density-height: 40px;
+    --sm-table-header-density-height: 44px;
+    --sm-toolbar-density-height: 48px;
+    --sm-banner-density-height: 44px;
+    --sm-app-bar-small-density-height: 56px;
+    --sm-nav-rail-item-density-height: 48px;
+    --sm-nav-drawer-item-density-height: 44px;
   }
   [data-sm-density="-3"] {
     --sm-density-step: -12px;
     --sm-density-offset: -12px;
+    --sm-table-row-density-height: 36px;
+    --sm-table-header-density-height: 36px;
+    --sm-toolbar-density-height: 40px;
+    --sm-banner-density-height: 36px;
+    --sm-app-bar-small-density-height: 48px;
+    --sm-nav-rail-item-density-height: 40px;
+    --sm-nav-drawer-item-density-height: 36px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -534,6 +571,14 @@
     }
   }
 
+  /* No pointing device (keyboard, switch access, TV remote): keep the 48px
+     target, the same as a coarse pointer. */
+  @media (pointer: none) {
+    :root {
+      --sm-hit-target-min: var(--md-sys-state-min-touch-target, 48px);
+    }
+  }
+
   [data-sm-target="touch"] {
     --sm-hit-target-min: var(--md-sys-state-min-touch-target, 48px);
   }
@@ -611,7 +656,12 @@
     .sm-loading *,
     .sm-date-picker *,
     .sm-time-picker * {
-      transition-duration: 0.001ms !important;
+      /* Spatial motion (transform, size, corner morph, slide) stops. The
+         contract keeps an opacity cross-fade of at most 100ms linear. */
+      transition-property: opacity !important;
+      transition-duration: 100ms !important;
+      transition-timing-function: linear !important;
+      transition-delay: 0ms !important;
       animation-duration: 0.001ms !important;
       scroll-behavior: auto !important;
     }
@@ -1717,7 +1767,13 @@
 @layer surface-material {
   .sm-checkbox {
     --sm-checkbox-size: 18px;
-    --sm-checkbox-target: var(--md-sys-state-min-touch-target, 48px);
+    /* Row: max(base + density step, min), expanded to 48px by
+       --sm-hit-target-min on coarse pointers and data-sm-target="touch". */
+    --sm-checkbox-target: max(
+      calc(var(--sm-checkbox-row-height, 40px) + var(--sm-density-step, 0px)),
+      var(--sm-checkbox-min-height, 28px),
+      var(--sm-hit-target-min, 0px)
+    );
     --sm-checkbox-radius: 2px;
     --sm-checkbox-border-color: var(--md-sys-color-on-surface-variant);
     --sm-checkbox-fill-color: var(--md-sys-color-primary);
@@ -1746,8 +1802,8 @@
     justify-content: center;
     inline-size: var(--sm-checkbox-target);
     block-size: var(--sm-checkbox-target);
-    margin-inline-start: -15px;
-    margin-block: -15px;
+    margin-inline-start: calc((var(--sm-checkbox-size) - var(--sm-checkbox-target)) / 2);
+    margin-block: calc((var(--sm-checkbox-size) - var(--sm-checkbox-target)) / 2);
   }
 
   .sm-checkbox__input {
@@ -1955,6 +2011,13 @@
     --sm-switch-thumb-bg: var(--md-sys-color-outline);
     --sm-switch-thumb-color: var(--md-sys-color-surface-container-highest);
     --sm-switch-thumb-size: 16px;
+    /* Row: max(base + density step, min), expanded to 48px by
+       --sm-hit-target-min on coarse pointers and data-sm-target="touch". */
+    --sm-switch-target: max(
+      calc(var(--sm-switch-row-height, 40px) + var(--sm-density-step, 0px)),
+      var(--sm-switch-min-height, 32px),
+      var(--sm-hit-target-min, 0px)
+    );
 
     display: flex;
     flex-direction: column;
@@ -1970,7 +2033,7 @@
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    min-block-size: var(--md-sys-state-min-touch-target, 48px);
+    min-block-size: var(--sm-switch-target);
   }
 
   .sm-switch__control {
@@ -1980,7 +2043,7 @@
     align-items: center;
     justify-content: center;
     inline-size: var(--sm-switch-track-width);
-    min-block-size: var(--md-sys-state-min-touch-target, 48px);
+    min-block-size: var(--sm-switch-target);
   }
 
   .sm-switch__input {
@@ -2206,7 +2269,13 @@
 
   .sm-radio {
     --sm-radio-size: 20px;
-    --sm-radio-target: var(--md-sys-state-min-touch-target, 48px);
+    /* Row: max(base + density step, min), expanded to 48px by
+       --sm-hit-target-min on coarse pointers and data-sm-target="touch". */
+    --sm-radio-target: max(
+      calc(var(--sm-radio-row-height, 40px) + var(--sm-density-step, 0px)),
+      var(--sm-radio-min-height, 28px),
+      var(--sm-hit-target-min, 0px)
+    );
     --sm-radio-ring-color: var(--md-sys-color-on-surface-variant);
     --sm-radio-active-color: var(--md-sys-color-primary);
 
@@ -2230,8 +2299,8 @@
     justify-content: center;
     inline-size: var(--sm-radio-target);
     block-size: var(--sm-radio-target);
-    margin-inline-start: -14px;
-    margin-block: -14px;
+    margin-inline-start: calc((var(--sm-radio-size) - var(--sm-radio-target)) / 2);
+    margin-block: calc((var(--sm-radio-size) - var(--sm-radio-target)) / 2);
   }
 
   .sm-radio__input {
@@ -2697,6 +2766,24 @@
       box-shadow: none;
     }
   }
+
+  /* M3 Expressive spatial enter motion. `--sm-motion-spatial-*` follows
+     data-sm-motion and becomes `0ms linear` under reduced motion. */
+  .sm-dialog[open] .sm-dialog__surface {
+    animation: sm-dialog-enter
+      var(--sm-motion-spatial-default, 300ms cubic-bezier(0.38, 1.12, 0.22, 1)) both;
+  }
+
+  @keyframes sm-dialog-enter {
+    from {
+      opacity: 0;
+      scale: 0.92;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
 }
 
 /* Material 3 Menu */
@@ -2880,6 +2967,28 @@
       color: GrayText;
     }
   }
+
+  /* M3 Expressive spatial enter motion (Spatial Default). */
+  .sm-menu__list:not([hidden]) {
+    transform-origin: top;
+    animation: sm-menu-enter
+      var(--sm-motion-spatial-default, 300ms cubic-bezier(0.38, 1.12, 0.22, 1)) both;
+  }
+
+  .sm-menu[data-sm-placement^="top"] .sm-menu__list:not([hidden]) {
+    transform-origin: bottom;
+  }
+
+  @keyframes sm-menu-enter {
+    from {
+      opacity: 0;
+      scale: 1 0.8;
+    }
+    to {
+      opacity: 1;
+      scale: 1 1;
+    }
+  }
 }
 
 /* Material 3 Tabs (Primary & Secondary) */
@@ -3060,14 +3169,9 @@
     --sm-table-bg: var(--md-sys-color-surface);
     --sm-table-header-bg: var(--md-sys-color-surface-container-low);
     --sm-table-border-color: var(--md-sys-color-outline-variant);
-    --sm-table-row-height: max(
-      calc(52px + var(--sm-density-step, 0px) * 1.33),
-      var(--sm-table-row-min-height, 36px)
-    );
-    --sm-table-header-height: max(
-      calc(56px + var(--sm-density-step, 0px) * 1.66),
-      var(--sm-table-header-min-height, 36px)
-    );
+    /* Per-density curves from `surface-material-tokens` (tokens.css). */
+    --sm-table-row-height: var(--sm-table-row-density-height, 52px);
+    --sm-table-header-height: var(--sm-table-header-density-height, 56px);
     --sm-table-cell-padding-block: max(calc(12px + var(--sm-density-step, 0px) * 0.5), 4px);
     --sm-table-cell-padding-inline: max(calc(16px + var(--sm-density-step, 0px) * 0.5), 10px);
     --sm-table-radius: var(--md-sys-shape-corner-medium, 12px);
@@ -3238,7 +3342,7 @@
   .sm-app-bar {
     --sm-app-bar-bg: var(--md-sys-color-surface);
     --sm-app-bar-color: var(--md-sys-color-on-surface);
-    --sm-app-bar-height: 64px;
+    --sm-app-bar-height: var(--sm-app-bar-small-density-height, 64px);
 
     display: flex;
     align-items: center;
@@ -3363,7 +3467,10 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    min-block-size: 56px;
+    min-block-size: max(
+      var(--sm-nav-rail-item-density-height, 56px),
+      var(--sm-hit-target-min, 0px)
+    );
     padding-block: 4px;
     color: var(--md-sys-color-on-surface-variant);
     text-decoration: none;
@@ -3564,8 +3671,11 @@
     align-items: center;
     gap: 12px;
     box-sizing: border-box;
-    min-block-size: 56px;
-    padding-block: 12px;
+    min-block-size: max(
+      var(--sm-nav-drawer-item-density-height, 56px),
+      var(--sm-hit-target-min, 0px)
+    );
+    padding-block: max(calc(12px + var(--sm-density-step, 0px) * 0.5), 6px);
     padding-inline: 16px 24px;
     border-radius: var(--md-sys-shape-corner-full, 9999px);
     color: var(--md-sys-color-on-surface-variant);
@@ -3907,8 +4017,11 @@
     box-sizing: border-box;
     min-inline-size: 288px;
     max-inline-size: min(560px, calc(100vw - 32px));
-    min-block-size: 48px;
-    padding-block: 10px;
+    min-block-size: max(
+      calc(var(--sm-snackbar-height, 48px) + var(--sm-density-step, 0px)),
+      var(--sm-snackbar-min-height, 36px)
+    );
+    padding-block: max(calc(10px + var(--sm-density-step, 0px) * 0.5), 4px);
     padding-inline: 16px;
     border-radius: var(--md-sys-shape-corner-extra-small, 4px);
     background-color: var(--md-sys-color-inverse-surface);
@@ -3977,8 +4090,10 @@
     gap: 12px 16px;
     box-sizing: border-box;
     inline-size: 100%;
-    padding-block: 14px;
-    padding-inline: 16px;
+    /* Per-density curve from `surface-material-tokens` (tokens.css). */
+    min-block-size: var(--sm-banner-density-height, 52px);
+    padding-block: max(calc(10px + var(--sm-density-step, 0px) * 0.5), 6px);
+    padding-inline: max(calc(16px + var(--sm-density-step, 0px) * 0.5), 12px);
     border: 1px solid var(--sm-banner-border);
     border-inline-start: 4px solid var(--sm-banner-accent);
     border-radius: var(--md-sys-shape-corner-medium, 12px);
@@ -5629,6 +5744,39 @@
       box-shadow: none;
     }
   }
+
+  /* M3 Expressive spatial enter motion (Spatial Slow). `translate` is
+     independent of any `transform` on the surface. */
+  .sm-sheet--open .sm-sheet__surface,
+  .sm-sheet[open] .sm-sheet__surface {
+    animation: sm-sheet-enter-bottom
+      var(--sm-motion-spatial-slow, 450ms cubic-bezier(0.38, 1.08, 0.22, 1)) both;
+  }
+
+  .sm-sheet--side.sm-sheet--open .sm-sheet__surface,
+  .sm-sheet--side[open] .sm-sheet__surface {
+    animation-name: sm-sheet-enter-side;
+  }
+
+  @keyframes sm-sheet-enter-bottom {
+    from {
+      translate: 0 100%;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+
+  @keyframes sm-sheet-enter-side {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 }
 
 /* Material 3 Carousel */
@@ -5947,22 +6095,15 @@
   .sm-tooltip__popup {
     position: absolute;
     inset-block-end: calc(100% + 6px);
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
+    /* Centering is the same in LTR and RTL, so it uses the physical left.
+       `translate` applies outside `scale`, so the enter animation stays centered. */
+    left: 50%;
+    translate: -50% 0;
     z-index: 60;
     box-sizing: border-box;
     min-inline-size: 40px;
     max-inline-size: 320px;
     transition: opacity var(--sm-motion-effects-fast, 100ms linear);
-  }
-
-  .sm-tooltip__popup[hidden] {
-    display: none;
-  }
-
-  /* Zero-JS progressive fallback for plain tooltip on keyboard focus-visible */
-  .sm-tooltip--plain:has(:focus-visible) .sm-tooltip__popup[hidden] {
-    display: inline-flex;
   }
 
   .sm-tooltip--plain .sm-tooltip__popup {
@@ -6024,16 +6165,33 @@
   .sm-tooltip[data-sm-placement="start"] .sm-tooltip__popup {
     inset-block-end: auto;
     inset-block-start: 50%;
-    inset-inline-start: auto;
+    left: auto;
+    right: auto;
     inset-inline-end: calc(100% + 6px);
-    transform: translateY(-50%);
+    translate: 0 -50%;
   }
 
   .sm-tooltip[data-sm-placement="end"] .sm-tooltip__popup {
     inset-block-end: auto;
     inset-block-start: 50%;
+    left: auto;
+    right: auto;
     inset-inline-start: calc(100% + 6px);
-    transform: translateY(-50%);
+    translate: 0 -50%;
+  }
+
+  /* A hidden popup stays hidden. This rule comes after the plain and rich
+     variants and is more specific than both, so their `display` never wins. */
+  .sm-tooltip .sm-tooltip__popup[hidden] {
+    display: none;
+  }
+
+  /* Zero-JS fallback: before `surface-elements.js` defines the element, a
+     plain tooltip shows while its trigger has keyboard focus. Once the
+     element is defined, JS owns visibility, so Escape can hide it
+     (WCAG 1.4.13). */
+  surface-tooltip:not(:defined) .sm-tooltip--plain:has(:focus-visible) .sm-tooltip__popup[hidden] {
+    display: inline-flex;
   }
 
   @media (forced-colors: active) {
@@ -6042,6 +6200,24 @@
       background-color: Canvas;
       color: CanvasText;
       box-shadow: none;
+    }
+  }
+
+  /* M3 Expressive spatial enter motion (Spatial Fast). `translate` applies
+     outside `scale`, so centering never drifts while scaling. */
+  .sm-tooltip--open .sm-tooltip__popup:not([hidden]) {
+    animation: sm-tooltip-enter
+      var(--sm-motion-spatial-fast, 150ms cubic-bezier(0.38, 1.21, 0.22, 1)) both;
+  }
+
+  @keyframes sm-tooltip-enter {
+    from {
+      opacity: 0;
+      scale: 0.8;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
     }
   }
 }
@@ -6213,10 +6389,8 @@
     align-items: center;
     gap: 4px;
     box-sizing: border-box;
-    min-block-size: max(
-      calc(var(--sm-toolbar-height, 64px) + var(--sm-density-step, 0px) * 2),
-      var(--sm-toolbar-min-height, 40px)
-    );
+    /* Per-density curve from `surface-material-tokens` (tokens.css). */
+    min-block-size: var(--sm-toolbar-density-height, 64px);
     padding-block: 4px;
     padding-inline: 12px;
     background-color: var(--md-sys-color-surface-container);
@@ -6242,10 +6416,7 @@
   .sm-toolbar--vertical {
     flex-direction: column;
     min-block-size: 0;
-    min-inline-size: max(
-      calc(var(--sm-toolbar-height, 64px) + var(--sm-density-step, 0px) * 2),
-      var(--sm-toolbar-min-height, 40px)
-    );
+    min-inline-size: var(--sm-toolbar-density-height, 64px);
   }
 
   .sm-toolbar__fab {

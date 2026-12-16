@@ -690,28 +690,64 @@ pub fn generate_tokens_css() -> String {
     out.push_str("\n    /* 40-family density clamp limits */\n");
     for (name, val) in [
         ("button-min-height", components::button::MIN_VISUAL_HEIGHT),
-        ("button-md-min-height", components::button::MD_MIN_VISUAL_HEIGHT),
-        ("button-lg-min-height", components::button::LG_MIN_VISUAL_HEIGHT),
-        ("button-xl-min-height", components::button::XL_MIN_VISUAL_HEIGHT),
+        (
+            "button-md-min-height",
+            components::button::MD_MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "button-lg-min-height",
+            components::button::LG_MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "button-xl-min-height",
+            components::button::XL_MIN_VISUAL_HEIGHT,
+        ),
         ("icon-button-height", components::icon_button::HEIGHT),
-        ("icon-button-min-height", components::icon_button::MIN_VISUAL_HEIGHT),
+        (
+            "icon-button-min-height",
+            components::icon_button::MIN_VISUAL_HEIGHT,
+        ),
         ("segmented-height", components::segmented_button::HEIGHT),
-        ("segmented-min-height", components::segmented_button::MIN_VISUAL_HEIGHT),
+        (
+            "segmented-min-height",
+            components::segmented_button::MIN_VISUAL_HEIGHT,
+        ),
         ("button-group-height", components::button_group::HEIGHT),
-        ("button-group-min-height", components::button_group::MIN_VISUAL_HEIGHT),
+        (
+            "button-group-min-height",
+            components::button_group::MIN_VISUAL_HEIGHT,
+        ),
         ("split-button-height", components::split_button::HEIGHT),
-        ("split-button-min-height", components::split_button::MIN_VISUAL_HEIGHT),
+        (
+            "split-button-min-height",
+            components::split_button::MIN_VISUAL_HEIGHT,
+        ),
         ("fab-height", components::fab::HEIGHT),
         ("fab-min-height", components::fab::MIN_VISUAL_HEIGHT),
         ("fab-small-height", components::fab::SMALL_SIZE),
-        ("fab-small-min-height", components::fab::SMALL_MIN_VISUAL_HEIGHT),
+        (
+            "fab-small-min-height",
+            components::fab::SMALL_MIN_VISUAL_HEIGHT,
+        ),
         ("fab-extended-height", components::fab::EXTENDED_HEIGHT),
-        ("fab-extended-min-height", components::fab::EXTENDED_MIN_VISUAL_HEIGHT),
+        (
+            "fab-extended-min-height",
+            components::fab::EXTENDED_MIN_VISUAL_HEIGHT,
+        ),
         ("fab-menu-item-height", components::fab::MENU_ITEM_HEIGHT),
-        ("fab-menu-item-min-height", components::fab::MENU_ITEM_MIN_VISUAL_HEIGHT),
-        ("text-field-min-visual-height", components::text_field::MIN_VISUAL_HEIGHT),
+        (
+            "fab-menu-item-min-height",
+            components::fab::MENU_ITEM_MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "text-field-min-visual-height",
+            components::text_field::MIN_VISUAL_HEIGHT,
+        ),
         ("checkbox-row-height", components::checkbox::ROW_HEIGHT),
-        ("checkbox-min-height", components::checkbox::MIN_VISUAL_HEIGHT),
+        (
+            "checkbox-min-height",
+            components::checkbox::MIN_VISUAL_HEIGHT,
+        ),
         ("radio-row-height", components::radio::ROW_HEIGHT),
         ("radio-min-height", components::radio::MIN_VISUAL_HEIGHT),
         ("switch-row-height", components::switch::ROW_HEIGHT),
@@ -720,39 +756,90 @@ pub fn generate_tokens_css() -> String {
         ("slider-min-height", components::slider::MIN_VISUAL_HEIGHT),
         ("chip-height", components::chip::HEIGHT),
         ("chip-min-height", components::chip::MIN_VISUAL_HEIGHT),
-        ("scroll-field-row-height", components::scroll_field::ROW_HEIGHT),
-        ("scroll-field-min-height", components::scroll_field::MIN_VISUAL_HEIGHT),
+        (
+            "scroll-field-row-height",
+            components::scroll_field::ROW_HEIGHT,
+        ),
+        (
+            "scroll-field-min-height",
+            components::scroll_field::MIN_VISUAL_HEIGHT,
+        ),
         ("menu-item-height", components::menu::ITEM_HEIGHT),
         ("menu-item-min-height", components::menu::MIN_VISUAL_HEIGHT),
         ("search-bar-height", components::search::BAR_HEIGHT),
-        ("search-bar-min-height", components::search::MIN_VISUAL_HEIGHT),
+        (
+            "search-bar-min-height",
+            components::search::MIN_VISUAL_HEIGHT,
+        ),
         ("dialog-padding", components::dialog::PADDING),
         ("dialog-min-padding", components::dialog::MIN_PADDING),
         ("sheet-padding", components::sheet::PADDING),
         ("sheet-min-padding", components::sheet::MIN_PADDING),
-        ("sheet-side-header-height", components::sheet::SIDE_HEADER_HEIGHT),
-        ("sheet-side-header-min-height", components::sheet::SIDE_HEADER_MIN_VISUAL_HEIGHT),
+        (
+            "sheet-side-header-height",
+            components::sheet::SIDE_HEADER_HEIGHT,
+        ),
+        (
+            "sheet-side-header-min-height",
+            components::sheet::SIDE_HEADER_MIN_VISUAL_HEIGHT,
+        ),
         ("carousel-gap", components::carousel::GAP),
         ("carousel-min-gap", components::carousel::MIN_GAP),
         ("list-one-line-height", components::list::ONE_LINE_HEIGHT),
-        ("list-one-line-min-height", components::list::ONE_LINE_MIN_VISUAL_HEIGHT),
+        (
+            "list-one-line-min-height",
+            components::list::ONE_LINE_MIN_VISUAL_HEIGHT,
+        ),
         ("list-two-line-height", components::list::TWO_LINE_HEIGHT),
-        ("list-two-line-min-height", components::list::TWO_LINE_MIN_VISUAL_HEIGHT),
-        ("list-three-line-height", components::list::THREE_LINE_HEIGHT),
-        ("list-three-line-min-height", components::list::THREE_LINE_MIN_VISUAL_HEIGHT),
-        ("tooltip-plain-height", components::tooltip::PLAIN_MIN_HEIGHT),
+        (
+            "list-two-line-min-height",
+            components::list::TWO_LINE_MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "list-three-line-height",
+            components::list::THREE_LINE_HEIGHT,
+        ),
+        (
+            "list-three-line-min-height",
+            components::list::THREE_LINE_MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "tooltip-plain-height",
+            components::tooltip::PLAIN_MIN_HEIGHT,
+        ),
         ("tooltip-rich-padding", components::tooltip::RICH_PADDING),
-        ("tooltip-rich-min-padding", components::tooltip::RICH_MIN_PADDING),
+        (
+            "tooltip-rich-min-padding",
+            components::tooltip::RICH_MIN_PADDING,
+        ),
         ("app-bar-small-height", components::app_bar::SMALL_HEIGHT),
-        ("app-bar-small-min-height", components::app_bar::SMALL_MIN_VISUAL_HEIGHT),
+        (
+            "app-bar-small-min-height",
+            components::app_bar::SMALL_MIN_VISUAL_HEIGHT,
+        ),
         ("nav-bar-height", components::nav_bar::HEIGHT),
         ("nav-bar-min-height", components::nav_bar::MIN_VISUAL_HEIGHT),
-        ("nav-bar-horizontal-height", components::nav_bar::HORIZONTAL_HEIGHT),
-        ("nav-bar-horizontal-min-height", components::nav_bar::HORIZONTAL_MIN_VISUAL_HEIGHT),
+        (
+            "nav-bar-horizontal-height",
+            components::nav_bar::HORIZONTAL_HEIGHT,
+        ),
+        (
+            "nav-bar-horizontal-min-height",
+            components::nav_bar::HORIZONTAL_MIN_VISUAL_HEIGHT,
+        ),
         ("nav-rail-item-height", components::nav_rail::ITEM_HEIGHT),
-        ("nav-rail-item-min-height", components::nav_rail::MIN_VISUAL_HEIGHT),
-        ("nav-drawer-item-height", components::nav_drawer::ITEM_HEIGHT),
-        ("nav-drawer-item-min-height", components::nav_drawer::MIN_VISUAL_HEIGHT),
+        (
+            "nav-rail-item-min-height",
+            components::nav_rail::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "nav-drawer-item-height",
+            components::nav_drawer::ITEM_HEIGHT,
+        ),
+        (
+            "nav-drawer-item-min-height",
+            components::nav_drawer::MIN_VISUAL_HEIGHT,
+        ),
         ("tabs-height", components::tabs::HEIGHT),
         ("tabs-min-height", components::tabs::MIN_VISUAL_HEIGHT),
         ("toolbar-height", components::toolbar::DOCKED_HEIGHT),
@@ -760,24 +847,52 @@ pub fn generate_tokens_css() -> String {
         ("banner-height", components::banner::HEIGHT),
         ("banner-min-height", components::banner::MIN_VISUAL_HEIGHT),
         ("snackbar-height", components::snackbar::SINGLE_LINE_HEIGHT),
-        ("snackbar-min-height", components::snackbar::MIN_VISUAL_HEIGHT),
-        ("progress-circular-size", components::progress::CIRCULAR_SIZE),
-        ("progress-circular-min-size", components::progress::CIRCULAR_MIN_VISUAL_HEIGHT),
+        (
+            "snackbar-min-height",
+            components::snackbar::MIN_VISUAL_HEIGHT,
+        ),
+        (
+            "progress-circular-size",
+            components::progress::CIRCULAR_SIZE,
+        ),
+        (
+            "progress-circular-min-size",
+            components::progress::CIRCULAR_MIN_VISUAL_HEIGHT,
+        ),
         ("loading-size", components::progress::LOADING_SIZE),
-        ("loading-min-size", components::progress::LOADING_MIN_VISUAL_HEIGHT),
+        (
+            "loading-min-size",
+            components::progress::LOADING_MIN_VISUAL_HEIGHT,
+        ),
         ("table-header-height", components::table::HEADER_HEIGHT),
-        ("table-header-min-height", components::table::HEADER_MIN_VISUAL_HEIGHT),
+        (
+            "table-header-min-height",
+            components::table::HEADER_MIN_VISUAL_HEIGHT,
+        ),
         ("table-row-height", components::table::ROW_HEIGHT),
         ("table-row-min-height", components::table::MIN_VISUAL_HEIGHT),
         ("date-cell-size", components::date_picker::DAY_CELL_SIZE),
-        ("date-cell-min-size", components::date_picker::MIN_VISUAL_HEIGHT),
+        (
+            "date-cell-min-size",
+            components::date_picker::MIN_VISUAL_HEIGHT,
+        ),
         ("time-input-height", components::time_picker::INPUT_HEIGHT),
-        ("time-input-min-height", components::time_picker::MIN_VISUAL_HEIGHT),
+        (
+            "time-input-min-height",
+            components::time_picker::MIN_VISUAL_HEIGHT,
+        ),
         ("time-dial-size", components::time_picker::DIAL_DIAMETER),
-        ("time-dial-min-size", components::time_picker::DIAL_MIN_DIAMETER),
+        (
+            "time-dial-min-size",
+            components::time_picker::DIAL_MIN_DIAMETER,
+        ),
     ] {
         let _ = writeln!(out, "    --sm-{name}: {}px;", fmt_num(val));
     }
+
+    // 7b'. Families with a contract-defined (non-linear) density curve.
+    out.push_str("\n    /* Density curves (Standard; data-sm-density overrides below) */\n");
+    write_density_curves(&mut out, "    ", Density::Standard);
 
     out.push_str("  }\n\n");
 
@@ -796,6 +911,7 @@ pub fn generate_tokens_css() -> String {
         let _ = writeln!(out, "  [data-sm-density=\"{step_str}\"] {{");
         let _ = writeln!(out, "    --sm-density-step: {px}px;");
         let _ = writeln!(out, "    --sm-density-offset: {px}px;");
+        write_density_curves(&mut out, "    ", density);
         out.push_str("  }\n");
     }
     out.push('\n');
@@ -867,6 +983,32 @@ pub fn generate_combined_css_with_parts(
     card: &str,
 ) -> String {
     generate_combined_css_from_parts(&[tokens, base, button, text_field, card])
+}
+
+/// Component families whose density curve is defined once in
+/// `surface-material-tokens` ([`surface_material_tokens::DensityCurve`]).
+/// The Canvas components read the same constants.
+const DENSITY_CURVES: [(&str, surface_material_tokens::DensityCurve); 7] = [
+    ("table-row", components::table::ROW_DENSITY_HEIGHT),
+    ("table-header", components::table::HEADER_DENSITY_HEIGHT),
+    ("toolbar", components::toolbar::DENSITY_HEIGHT),
+    ("banner", components::banner::DENSITY_HEIGHT),
+    ("app-bar-small", components::app_bar::SMALL_DENSITY_HEIGHT),
+    ("nav-rail-item", components::nav_rail::ITEM_DENSITY_HEIGHT),
+    (
+        "nav-drawer-item",
+        components::nav_drawer::ITEM_DENSITY_HEIGHT,
+    ),
+];
+
+fn write_density_curves(out: &mut String, indent: &str, density: Density) {
+    for (name, curve) in DENSITY_CURVES {
+        let _ = writeln!(
+            out,
+            "{indent}--sm-{name}-density-height: {}px;",
+            fmt_num(density.resolve(curve))
+        );
+    }
 }
 
 fn write_color_scheme_block(

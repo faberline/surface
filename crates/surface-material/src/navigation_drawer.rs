@@ -1,7 +1,7 @@
 //! Directional Material navigation drawer and destinations.
 
 use material_colors::{color::Argb, hct::Hct};
-use surface::{Align, Color, FillContour, Insets, Length, Node, Role, Style, TextScaling};
+use surface::{Align, Color, Edges, FillContour, Insets, Length, Node, Role, Style, TextScaling};
 use surface_app::{CursorStyle, HorizontalDrag, Roving, SystemContrastColors, View};
 
 #[cfg(test)]
@@ -19,7 +19,6 @@ use crate::{
 
 // See the pinned AndroidX NavigationDrawerTokens linked on the public builder.
 const MAX_WIDTH: f32 = 360.;
-const MIN_DESTINATION_HEIGHT: f32 = 56.;
 const SWIPE_EDGE: f32 = 24.;
 const DISABLED_INK_ALPHA: u8 = 97;
 
@@ -108,16 +107,26 @@ impl Theme {
         } else {
             self.colors.on_surface
         };
+        let min_height = self
+            .density
+            .resolve(surface_material_tokens::components::nav_drawer::ITEM_DENSITY_HEIGHT);
+        // Keep vertical padding symmetric around the 24 dp icon (16 dp at Standard, 6 dp at Dense).
+        let pad_y = ((min_height - 24.) * 0.5).max(4.);
         let mut style = Style::row()
             .align(Align::Center)
             .gap(12.)
             .width(Length::Percent(1.))
-            .padding(16.)
+            .padding_edges(Edges {
+                top: pad_y,
+                right: 16.,
+                bottom: pad_y,
+                left: 16.,
+            })
             .corners(shape::FULL)
             .background(fill)
             .state_layer(layer)
             .transition(STATE_CHANGE);
-        style.min_height = MIN_DESTINATION_HEIGHT;
+        style.min_height = min_height;
         let node = Node::new(Role::Button, name)
             .id(item.id)
             .selected(item.state.selected)

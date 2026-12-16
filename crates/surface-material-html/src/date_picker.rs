@@ -514,7 +514,8 @@ pub fn date_range_picker<H: Host>(options: DateRangePickerOptions<'_, H>) -> Opt
         }
     }
 
-    let (year, month) = resolve_display_month(options.display_month, options.start.or(options.end))?;
+    let (year, month) =
+        resolve_display_month(options.display_month, options.start.or(options.end))?;
     let active_error = if options.disabled {
         None
     } else {
@@ -572,7 +573,10 @@ pub fn date_range_picker<H: Host>(options: DateRangePickerOptions<'_, H>) -> Opt
     }
 
     let fields = Element::new("div")
-        .attr("class", "sm-date-picker__field sm-date-picker__field--range")
+        .attr(
+            "class",
+            "sm-date-picker__field sm-date-picker__field--range",
+        )
         .child(
             Element::new("label")
                 .attr("class", "sm-date-picker__label")
@@ -605,7 +609,11 @@ pub fn date_range_picker<H: Host>(options: DateRangePickerOptions<'_, H>) -> Opt
         true,
     );
 
-    let mut classes = vec!["sm-date-picker", "sm-date-picker--range", "sm-date-picker--modal"];
+    let mut classes = vec![
+        "sm-date-picker",
+        "sm-date-picker--range",
+        "sm-date-picker--modal",
+    ];
     if has_error {
         classes.push("sm-date-picker--error");
     }
@@ -661,7 +669,10 @@ fn build_single_date_picker<H: Host>(
     data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
     is_modal: bool,
 ) -> Option<Node<H>> {
-    if !is_valid_id(id) || name.trim().is_empty() || label.trim().is_empty() || first_day_of_week > 6
+    if !is_valid_id(id)
+        || name.trim().is_empty()
+        || label.trim().is_empty()
+        || first_day_of_week > 6
     {
         return None;
     }
@@ -782,7 +793,10 @@ fn build_single_date_picker<H: Host>(
     Some(
         Element::new("surface-date-picker")
             .attr("class", "sm-date-picker-host")
-            .attr("data-sm-picker-mode", if is_modal { "modal" } else { "docked" })
+            .attr(
+                "data-sm-picker-mode",
+                if is_modal { "modal" } else { "docked" },
+            )
             .attr("data-sm-first-day", first_day_of_week.to_string())
             .child(root.into_node())
             .into_node(),
@@ -982,12 +996,19 @@ fn build_calendar_panel<H: Host>(
                     btn_classes.push("sm-date-picker__day--in-range");
                 }
 
+                // The button names the full date. `aria-selected` belongs to
+                // the gridcell (WAI-ARIA grid pattern), not the button.
+                let full_name = format!(
+                    "{}, {} {d}, {year}",
+                    WEEKDAY_ABBRS[date.weekday() as usize % 7].1,
+                    MONTH_NAMES[(month - 1) as usize]
+                );
                 let mut btn = Element::new("button")
                     .attr("type", "button")
                     .attr("class", btn_classes.join(" "))
                     .attr("data-sm-date", date.format_iso())
+                    .attr("aria-label", full_name)
                     .attr("tabindex", if focus_day == Some(d) { "0" } else { "-1" })
-                    .flag("aria-selected", is_selected)
                     .text(d.to_string());
                 if disabled_day {
                     btn.push_flag("disabled", true);
@@ -997,6 +1018,7 @@ fn build_calendar_panel<H: Host>(
                     Element::new("td")
                         .attr("class", "sm-date-picker__cell")
                         .attr("role", "gridcell")
+                        .attr("aria-selected", if is_selected { "true" } else { "false" })
                         .child(btn.into_node())
                         .into_node(),
                 );

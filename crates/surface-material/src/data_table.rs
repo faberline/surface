@@ -228,8 +228,9 @@ impl Theme {
         rows: impl IntoIterator<Item = DataTableRow<'a, M>>,
     ) -> View<M> {
         let density = self.effective_density(options.density);
-        let header_height = density.scale_height(tok::HEADER_HEIGHT, tok::HEADER_MIN_VISUAL_HEIGHT);
-        let row_height = density.scale_height(tok::ROW_HEIGHT, tok::MIN_VISUAL_HEIGHT);
+        // The same per-density curves as the HTML `tokens.css`.
+        let header_height = density.resolve(tok::HEADER_DENSITY_HEIGHT);
+        let row_height = density.resolve(tok::ROW_DENSITY_HEIGHT);
         let pad_inline =
             density.scale_padding(tok::CELL_PADDING_INLINE, tok::MIN_CELL_PADDING_INLINE);
         let pad_block = density.scale_padding(tok::CELL_PADDING_BLOCK, tok::MIN_CELL_PADDING_BLOCK);
@@ -240,10 +241,8 @@ impl Theme {
         let select_all_state = select_all_check_value(&rows);
 
         // Remember column widths & alignments before consuming `columns` into header cells.
-        let col_meta: Vec<(DataTableAlign, Option<f32>)> = columns
-            .iter()
-            .map(|col| (col.align, col.width))
-            .collect();
+        let col_meta: Vec<(DataTableAlign, Option<f32>)> =
+            columns.iter().map(|col| (col.align, col.width)).collect();
 
         // Header row
         let mut header_cells: Vec<View<M>> = Vec::with_capacity(columns.len() + 1);
@@ -317,10 +316,9 @@ impl Theme {
                             .width(Length::Px(tok::SORT_ICON_SIZE))
                             .height(Length::Px(tok::SORT_ICON_SIZE)),
                     );
-                if let Some(contour) =
-                    symbol
-                        .icon()
-                        .contour_dp(tok::SORT_ICON_SIZE, self.colors.primary)
+                if let Some(contour) = symbol
+                    .icon()
+                    .contour_dp(tok::SORT_ICON_SIZE, self.colors.primary)
                 {
                     icon_node = icon_node.fill_contour(contour);
                 }
@@ -596,26 +594,26 @@ impl Theme {
             CheckValue::Unchecked => "",
         };
         let box_view = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{id}-box"))
-                .styled(
-                    Style::row()
-                        .align(Align::Center)
-                        .justify(Align::Center)
-                        .width(Length::Px(box_size))
-                        .height(Length::Px(box_size))
-                        .corners(Corners::all(
-                            surface_material_tokens::components::checkbox::BOX_CORNER_RADIUS,
-                        ))
-                        .border(2., color)
-                        .background(if checked { color } else { Color::TRANSPARENT })
-                        .transition(STATE_CHANGE),
-                ),
+            Node::new(Role::Group, "").id(format!("{id}-box")).styled(
+                Style::row()
+                    .align(Align::Center)
+                    .justify(Align::Center)
+                    .width(Length::Px(box_size))
+                    .height(Length::Px(box_size))
+                    .corners(Corners::all(
+                        surface_material_tokens::components::checkbox::BOX_CORNER_RADIUS,
+                    ))
+                    .border(2., color)
+                    .background(if checked { color } else { Color::TRANSPARENT })
+                    .transition(STATE_CHANGE),
+            ),
         )
         .children([View::new(
-            Node::new(Role::Text, "")
-                .text(mark)
-                .styled(Style::default().font_size(12.).foreground(self.colors.on_primary)),
+            Node::new(Role::Text, "").text(mark).styled(
+                Style::default()
+                    .font_size(12.)
+                    .foreground(self.colors.on_primary),
+            ),
         )])
         .without_interaction(None);
         let mut hit_style = Style::row()

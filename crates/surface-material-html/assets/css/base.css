@@ -62,6 +62,14 @@
     }
   }
 
+  /* No pointing device (keyboard, switch access, TV remote): keep the 48px
+     target, the same as a coarse pointer. */
+  @media (pointer: none) {
+    :root {
+      --sm-hit-target-min: var(--md-sys-state-min-touch-target, 48px);
+    }
+  }
+
   [data-sm-target="touch"] {
     --sm-hit-target-min: var(--md-sys-state-min-touch-target, 48px);
   }
@@ -139,7 +147,12 @@
     .sm-loading *,
     .sm-date-picker *,
     .sm-time-picker * {
-      transition-duration: 0.001ms !important;
+      /* Spatial motion (transform, size, corner morph, slide) stops. The
+         contract keeps an opacity cross-fade of at most 100ms linear. */
+      transition-property: opacity !important;
+      transition-duration: 100ms !important;
+      transition-timing-function: linear !important;
+      transition-delay: 0ms !important;
       animation-duration: 0.001ms !important;
       scroll-behavior: auto !important;
     }

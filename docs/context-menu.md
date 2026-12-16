@@ -22,17 +22,28 @@ View::new(row).on_context_menu(|p| Msg::OpenMenu(p.x, p.y))
   a menu that opens takes focus from the field. The preedit text is dropped.
 - With a menu open, a secondary press outside it dismisses the menu and
   posts no context message. Inside it, nothing happens.
-- **Viewport collision flip (resolves issue 109)**: `menu_at` routes the
-  pointer coordinates `(x, y)` as a `0×0` anchor `Rect` through `place_menu`.
-  When opening near the bottom or trailing window edge, the menu flips
-  automatically (`Below ↔ Above`, `Trailing ↔ Leading`), clamps within the
-  safe viewport inset (`8 dp`), and scrolls internally if rows exceed the
-  available height.
-- **Keyboard, typeahead, density, and focus restore**: `menu_at` supports
-  `ArrowDown`/`ArrowUp`, `Home`/`End`, a **500 ms typeahead** prefix buffer
-  across enabled items, inherited `Theme::with_density` (clamping row height
-  down to `32 dp` at `Density::Dense`), Escape layer isolation, and focus
-  restoration (`restore_focus_to`) on dismissal. See the
+- **Viewport collision flip (issue 109)**: `menu_at` places the menu with
+  `place_menu_at_point` at the pointer `(x, y)` inside the window viewport.
+  Without `MenuAtOptions::with_viewport`, it reads the viewport the runtime
+  reported to the view being built (`surface_app::view_viewport`), and the
+  runtime rebuilds the view when the window is resized. Near the bottom or
+  trailing window edge the menu flips (`Below ↔ Above`,
+  `Trailing ↔ Leading`), stays inside the `8 dp` safe inset, and scrolls
+  internally if rows exceed the available height. Pass `with_viewport` only
+  to place the menu in a region smaller than the window.
+- **Keyboard and typeahead**: `ArrowDown`/`ArrowUp`, `Home`/`End`, and a
+  **500 ms typeahead** prefix buffer across enabled `MenuItem` rows. The
+  buffer is kept per menu ID, so typing `d`, `e` reaches "Delete" even though
+  each focus change rebuilds the view. To own it, keep a
+  `SharedMenuTypeahead` (`MenuTypeahead::shared()`) in the model and use
+  `menu_at_with_typeahead_state` or `command_menu_at_with_typeahead_state`.
+  The buffer times out with the host clock (`Runtime::set_time`); it never
+  calls `std::time::Instant::now` on `wasm32-unknown-unknown`.
+- **Density and focus restore**: `menu_at` inherits `Theme::with_density`
+  (rows scale from `48 dp` at `Standard` down to `36 dp` at `Density::Dense`,
+  with a `32 dp` clamp floor; `MenuAtOptions::density` overrides one menu),
+  isolates Escape from enclosing layers, and restores focus (`restore_focus_to`)
+  on dismissal. See the
   [MD3 UX Contract](md3-ux-contract.md#pillar-5-overlays-viewport-collision-flip-typeahead--focus-lifecycle).
 
 ## Which button is secondary (native hosts)

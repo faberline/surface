@@ -8,6 +8,9 @@ pub mod app_bar {
 
     pub const SMALL_HEIGHT: f32 = 64.;
     pub const SMALL_MIN_VISUAL_HEIGHT: f32 = 48.;
+    /// Small top app bar height per density step (MD3 UX contract #27).
+    pub const SMALL_DENSITY_HEIGHT: crate::DensityCurve =
+        crate::DensityCurve::new(64., 60., 56., 48.);
     pub const MIN_VISUAL_HEIGHT: f32 = SMALL_MIN_VISUAL_HEIGHT;
 
     pub const MEDIUM_HEIGHT: f32 = 112.;
@@ -54,6 +57,9 @@ pub mod nav_rail {
 
     pub const ITEM_HEIGHT: f32 = 56.;
     pub const MIN_VISUAL_HEIGHT: f32 = 40.;
+    /// Rail item height per density step (MD3 UX contract #29).
+    pub const ITEM_DENSITY_HEIGHT: crate::DensityCurve =
+        crate::DensityCurve::new(56., 52., 48., 40.);
     pub const ITEM_GAP: f32 = 12.;
     pub const PADDING_BLOCK: f32 = 12.;
 
@@ -75,6 +81,9 @@ pub mod nav_drawer {
 
     pub const ITEM_HEIGHT: f32 = 56.;
     pub const MIN_VISUAL_HEIGHT: f32 = 36.;
+    /// Drawer item height per density step (MD3 UX contract #30).
+    pub const ITEM_DENSITY_HEIGHT: crate::DensityCurve =
+        crate::DensityCurve::new(56., 52., 44., 36.);
     pub const ITEM_CORNER_RADIUS: f32 = shape::RADIUS_FULL_CSS;
     pub const PADDING_INLINE: f32 = 12.;
     pub const ITEM_PADDING_INLINE: f32 = 16.;
@@ -112,6 +121,8 @@ pub mod toolbar {
     pub const DOCKED_HEIGHT: f32 = 64.;
     pub const FLOATING_HEIGHT: f32 = 64.;
     pub const MIN_VISUAL_HEIGHT: f32 = 40.;
+    /// Toolbar container size per density step (MD3 UX contract #32).
+    pub const DENSITY_HEIGHT: crate::DensityCurve = crate::DensityCurve::new(64., 56., 48., 40.);
 
     pub const FLOATING_CORNER_RADIUS: f32 = shape::RADIUS_FULL_CSS;
     pub const DOCKED_PADDING_INLINE: f32 = 16.;

@@ -22,7 +22,12 @@ impl TextMeasurer for Metrics {
         (width.max(1.), font_size * 1.4)
     }
 
-    fn measure_text(&mut self, text: &str, style: &TextStyle, _max_width: Option<f32>) -> (f32, f32) {
+    fn measure_text(
+        &mut self,
+        text: &str,
+        style: &TextStyle,
+        _max_width: Option<f32>,
+    ) -> (f32, f32) {
         let width = text.chars().count() as f32 * (style.font_size * 0.6);
         let height = style.line_height.unwrap_or(style.font_size * 1.4);
         (width.max(1.), height)
@@ -241,9 +246,13 @@ fn menu_at_viewport_collision_flips_above_and_leading_within_safe_inset() {
     let viewport = Rect::new(0., 0., 800., 600.);
 
     // Near top-left: opens Below, aligned to point.
-    let top_left =
-        place_menu_at_point((24., 24.), viewport, (240., 200.), LayoutDirection::LeftToRight)
-            .expect("valid placement");
+    let top_left = place_menu_at_point(
+        (24., 24.),
+        viewport,
+        (240., 200.),
+        LayoutDirection::LeftToRight,
+    )
+    .expect("valid placement");
     assert_eq!(top_left.placement, MenuPlacement::Below);
     assert!(top_left.bounds.x >= 8.);
     assert!(top_left.bounds.y >= 24.);
@@ -275,9 +284,13 @@ fn menu_at_viewport_collision_flips_above_and_leading_within_safe_inset() {
     assert!(exact_corner.bounds.y + exact_corner.bounds.height <= 592.01);
 
     // Tall menu exceeding viewport height is constrained inside [8, 592] for internal scroll.
-    let tall =
-        place_menu_at_point((40., 40.), viewport, (240., 900.), LayoutDirection::LeftToRight)
-            .expect("tall menu placement");
+    let tall = place_menu_at_point(
+        (40., 40.),
+        viewport,
+        (240., 900.),
+        LayoutDirection::LeftToRight,
+    )
+    .expect("tall menu placement");
     assert!(tall.bounds.height <= 600. - 16. + 0.01);
     assert!(tall.bounds.y >= 8.);
 }
@@ -359,7 +372,10 @@ fn menu_typeahead_500ms_prefix_cycling_disabled_skip_and_home_end() {
     // Home / End jump to first and last enabled items.
     let home = KeyPress::new(Key::Home, Modifiers::default());
     let end = KeyPress::new(Key::End, Modifiers::default());
-    assert_eq!(ta.handle_key(&home, 1400, &items, Some("save")), Some("copy"));
+    assert_eq!(
+        ta.handle_key(&home, 1400, &items, Some("save")),
+        Some("copy")
+    );
     assert_eq!(
         ta.handle_key(&end, 1450, &items, Some("copy")),
         Some("settings")
@@ -547,7 +563,10 @@ fn banner_renders_severities_density_actions_and_dismiss() {
         assert!(rt.dom().by_id("notice").is_some());
         assert!(rt.dom().by_id("notice-icon").is_some());
         assert!(rt.dom().by_id("notice-title").is_some());
-        let msg_node = rt.dom().get(rt.dom().by_id("notice-message").unwrap()).unwrap();
+        let msg_node = rt
+            .dom()
+            .get(rt.dom().by_id("notice-message").unwrap())
+            .unwrap();
         assert_eq!(msg_node.role(), Role::Status);
 
         rt.activate("notice-allow").unwrap();
@@ -572,7 +591,8 @@ fn banner_renders_severities_density_actions_and_dismiss() {
     let mut dense_rt = Runtime::new(SingleLineBanner(Density::Dense)).unwrap();
     dense_rt.render(500., 200., &mut Metrics).unwrap();
     assert_eq!(bounds_of(&std_rt, "b").height, 52.);
-    assert_eq!(bounds_of(&dense_rt, "b").height, 40.);
+    // Contract #34 curve (`banner::DENSITY_HEIGHT`): 52 / 48 / 44 / 36.
+    assert_eq!(bounds_of(&dense_rt, "b").height, 36.);
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -651,9 +671,10 @@ fn data_table_sort_mixed_select_all_and_density_heights() {
     let table_node = rt.dom().get(rt.dom().by_id("tbl").unwrap()).unwrap();
     assert_eq!(table_node.role(), Role::Table);
 
-    // Header height at Compact (-2): 56 - 8 = 48dp; Row height at Compact (-2): 52 - 8 = 44dp.
-    assert_eq!(bounds_of(&rt, "tbl-header").height, 48.);
-    assert_eq!(bounds_of(&rt, "r0").height, 44.);
+    // Contract #38 curves at Compact (-2): header 56/52/44/36 -> 44dp,
+    // row 52/48/40/36 -> 40dp (the same values as the HTML tokens.css).
+    assert_eq!(bounds_of(&rt, "tbl-header").height, 44.);
+    assert_eq!(bounds_of(&rt, "r0").height, 40.);
 
     // One of two enabled rows selected => select-all checkbox is Mixed (indeterminate).
     let select_all = rt
@@ -729,8 +750,8 @@ impl Application for SelectApp {
             SelectOption::new("eu", "Europe"),
             SelectOption::new("na", "North America"),
         ];
-        View::new(Node::new(Role::Window, "").styled(Style::column().padding(16.)))
-            .children([t.select_with_typeahead(
+        View::new(Node::new(Role::Window, "").styled(Style::column().padding(16.))).children([t
+            .select_with_typeahead(
                 opts,
                 items,
                 SelectMsg::Toggle,
@@ -745,9 +766,11 @@ impl Application for SelectApp {
 #[test]
 fn select_opens_flips_near_bottom_supports_typeahead_checkmark_and_escape_restore() {
     // Anchor near bottom of 600px viewport so popup must flip Above!
-    let anchor =
-        MenuAnchor::from_rect(Rect::new(20., 530., 280., 48.), Rect::new(0., 0., 800., 600.))
-            .unwrap();
+    let anchor = MenuAnchor::from_rect(
+        Rect::new(20., 530., 280., 48.),
+        Rect::new(0., 0., 800., 600.),
+    )
+    .unwrap();
     let mut rt = Runtime::new(SelectApp {
         open: false,
         selected: Some("eu".into()),
@@ -803,7 +826,10 @@ fn material_coverage_json_lists_40_complete_families() {
     let raw = include_str!("../../../docs/material-coverage.json");
     assert!(raw.contains("\"complete\": true"));
     let count = raw.matches("\"status\": \"complete\"").count();
-    assert_eq!(count, 40, "expected 40 complete MD3 families in material-coverage.json");
+    assert_eq!(
+        count, 40,
+        "expected 40 complete MD3 families in material-coverage.json"
+    );
     assert!(raw.contains("\"id\": \"banner\""));
     assert!(raw.contains("\"id\": \"table\""));
     assert!(raw.contains("\"id\": \"select\""));

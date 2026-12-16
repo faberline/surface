@@ -4,14 +4,9 @@
     --sm-table-bg: var(--md-sys-color-surface);
     --sm-table-header-bg: var(--md-sys-color-surface-container-low);
     --sm-table-border-color: var(--md-sys-color-outline-variant);
-    --sm-table-row-height: max(
-      calc(52px + var(--sm-density-step, 0px) * 1.33),
-      var(--sm-table-row-min-height, 36px)
-    );
-    --sm-table-header-height: max(
-      calc(56px + var(--sm-density-step, 0px) * 1.66),
-      var(--sm-table-header-min-height, 36px)
-    );
+    /* Per-density curves from `surface-material-tokens` (tokens.css). */
+    --sm-table-row-height: var(--sm-table-row-density-height, 52px);
+    --sm-table-header-height: var(--sm-table-header-density-height, 56px);
     --sm-table-cell-padding-block: max(calc(12px + var(--sm-density-step, 0px) * 0.5), 4px);
     --sm-table-cell-padding-inline: max(calc(16px + var(--sm-density-step, 0px) * 0.5), 10px);
     --sm-table-radius: var(--md-sys-shape-corner-medium, 12px);

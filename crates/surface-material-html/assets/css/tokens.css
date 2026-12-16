@@ -363,6 +363,15 @@
     --sm-time-input-min-height: 40px;
     --sm-time-dial-size: 256px;
     --sm-time-dial-min-size: 224px;
+
+    /* Density curves (Standard; data-sm-density overrides below) */
+    --sm-table-row-density-height: 52px;
+    --sm-table-header-density-height: 56px;
+    --sm-toolbar-density-height: 64px;
+    --sm-banner-density-height: 52px;
+    --sm-app-bar-small-density-height: 64px;
+    --sm-nav-rail-item-density-height: 56px;
+    --sm-nav-drawer-item-density-height: 56px;
   }
 
   [data-sm-motion="expressive"] {
@@ -386,18 +395,46 @@
   [data-sm-density="0"] {
     --sm-density-step: 0px;
     --sm-density-offset: 0px;
+    --sm-table-row-density-height: 52px;
+    --sm-table-header-density-height: 56px;
+    --sm-toolbar-density-height: 64px;
+    --sm-banner-density-height: 52px;
+    --sm-app-bar-small-density-height: 64px;
+    --sm-nav-rail-item-density-height: 56px;
+    --sm-nav-drawer-item-density-height: 56px;
   }
   [data-sm-density="-1"] {
     --sm-density-step: -4px;
     --sm-density-offset: -4px;
+    --sm-table-row-density-height: 48px;
+    --sm-table-header-density-height: 52px;
+    --sm-toolbar-density-height: 56px;
+    --sm-banner-density-height: 48px;
+    --sm-app-bar-small-density-height: 60px;
+    --sm-nav-rail-item-density-height: 52px;
+    --sm-nav-drawer-item-density-height: 52px;
   }
   [data-sm-density="-2"] {
     --sm-density-step: -8px;
     --sm-density-offset: -8px;
+    --sm-table-row-density-height: 40px;
+    --sm-table-header-density-height: 44px;
+    --sm-toolbar-density-height: 48px;
+    --sm-banner-density-height: 44px;
+    --sm-app-bar-small-density-height: 56px;
+    --sm-nav-rail-item-density-height: 48px;
+    --sm-nav-drawer-item-density-height: 44px;
   }
   [data-sm-density="-3"] {
     --sm-density-step: -12px;
     --sm-density-offset: -12px;
+    --sm-table-row-density-height: 36px;
+    --sm-table-header-density-height: 36px;
+    --sm-toolbar-density-height: 40px;
+    --sm-banner-density-height: 36px;
+    --sm-app-bar-small-density-height: 48px;
+    --sm-nav-rail-item-density-height: 40px;
+    --sm-nav-drawer-item-density-height: 36px;
   }
 
   @media (prefers-reduced-motion: reduce) {

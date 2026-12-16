@@ -650,6 +650,7 @@ impl<A: Application> Runtime<A> {
             .count();
         let same_scope = common == self.scopes.len() && common == panels.len();
         if !same_scope {
+            self.scope_epoch = crate::dispatch_context::next_scope_epoch();
             self.pending_roving_focus = None;
             self.layout_focus = None;
             self.cancel_press_ripple();

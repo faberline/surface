@@ -249,13 +249,19 @@ pub fn icon_button<H: Host>(options: IconButtonOptions<'_, H>) -> Option<Node<H>
     if let Some(sel_icon) = options.selected_icon {
         let is_selected = options.selected == Some(true);
         let mut unselected_wrap = Element::new("span")
-            .attr("class", "sm-icon-button__icon-slot sm-icon-button__icon-slot--unselected")
+            .attr(
+                "class",
+                "sm-icon-button__icon-slot sm-icon-button__icon-slot--unselected",
+            )
             .child(icon_node(&options.icon, Some("sm-icon-button__icon")));
         if is_selected {
             unselected_wrap.push_flag("hidden", true);
         }
         let mut selected_wrap = Element::new("span")
-            .attr("class", "sm-icon-button__icon-slot sm-icon-button__icon-slot--selected")
+            .attr(
+                "class",
+                "sm-icon-button__icon-slot sm-icon-button__icon-slot--selected",
+            )
             .child(icon_node(&sel_icon, Some("sm-icon-button__icon")));
         if !is_selected {
             selected_wrap.push_flag("hidden", true);

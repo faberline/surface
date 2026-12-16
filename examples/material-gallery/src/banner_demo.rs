@@ -89,19 +89,13 @@ impl BannerDemo {
             ));
         } else {
             let (title, message) = match self.severity {
-                BannerSeverity::Info => (
-                    "連線狀態",
-                    "所有工作區代理已與本機伺服器同步。",
-                ),
+                BannerSeverity::Info => ("連線狀態", "所有工作區代理已與本機伺服器同步。"),
                 BannerSeverity::Success => ("建置完成", "所有檢查已通過。"),
                 BannerSeverity::Warning => (
                     "Auto-Ask 模式",
                     "此分頁正在等待權限確認，請檢查工作區設定。",
                 ),
-                BannerSeverity::Error => (
-                    "連線中斷",
-                    "無法連線至後端服務，請重試或檢視記錄。",
-                ),
+                BannerSeverity::Error => ("連線中斷", "無法連線至後端服務，請重試或檢視記錄。"),
             };
             let options = BannerOptions::new("banner-demo-sample", message)
                 .with_title(title)

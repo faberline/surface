@@ -26,6 +26,8 @@ pub mod banner {
 
     pub const HEIGHT: f32 = 52.;
     pub const MIN_VISUAL_HEIGHT: f32 = 36.;
+    /// Single-line banner height per density step (MD3 UX contract #34).
+    pub const DENSITY_HEIGHT: crate::DensityCurve = crate::DensityCurve::new(52., 48., 44., 36.);
 
     pub const PADDING_INLINE: f32 = 16.;
     pub const MIN_PADDING_INLINE: f32 = 12.;
@@ -92,6 +94,12 @@ pub mod table {
     pub const HEADER_MIN_VISUAL_HEIGHT: f32 = 36.;
     pub const ROW_HEIGHT: f32 = 52.;
     pub const MIN_VISUAL_HEIGHT: f32 = 36.;
+    /// Body row height per density step (MD3 UX contract #38).
+    pub const ROW_DENSITY_HEIGHT: crate::DensityCurve =
+        crate::DensityCurve::new(52., 48., 40., 36.);
+    /// Header row height per density step (MD3 UX contract #38).
+    pub const HEADER_DENSITY_HEIGHT: crate::DensityCurve =
+        crate::DensityCurve::new(56., 52., 44., 36.);
 
     pub const CELL_PADDING_INLINE: f32 = 16.;
     pub const MIN_CELL_PADDING_INLINE: f32 = 10.;

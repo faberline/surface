@@ -172,12 +172,7 @@ impl<A: Application> Runtime<A> {
             }
         }
         let default_key = cmd_translated.as_ref().or(stroke.key.as_ref());
-        let action = default_action(
-            default_key,
-            stroke.text.as_deref(),
-            mods,
-            input.as_ref(),
-        );
+        let action = default_action(default_key, stroke.text.as_deref(), mods, input.as_ref());
         Ok(match action {
             // Meta chords do not type. Enter keeps its newline.
             KeyOutcome::Dispatch(Event::Text(_))

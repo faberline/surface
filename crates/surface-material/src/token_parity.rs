@@ -993,7 +993,10 @@ fn density_target_mode_motion_and_typeahead_parity() {
         tok::components::menu::TYPEAHEAD_TIMEOUT_MS
     );
     assert_eq!(
-        theme.with_density(tok::Density::Compact).density.offset_px(),
+        theme
+            .with_density(tok::Density::Compact)
+            .density
+            .offset_px(),
         -8.0
     );
     assert_eq!(

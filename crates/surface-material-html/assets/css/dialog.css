@@ -109,4 +109,22 @@
       box-shadow: none;
     }
   }
+
+  /* M3 Expressive spatial enter motion. `--sm-motion-spatial-*` follows
+     data-sm-motion and becomes `0ms linear` under reduced motion. */
+  .sm-dialog[open] .sm-dialog__surface {
+    animation: sm-dialog-enter
+      var(--sm-motion-spatial-default, 300ms cubic-bezier(0.38, 1.12, 0.22, 1)) both;
+  }
+
+  @keyframes sm-dialog-enter {
+    from {
+      opacity: 0;
+      scale: 0.92;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
 }

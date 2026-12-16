@@ -115,7 +115,7 @@ pub use badge_motion::BadgeMotion;
 pub use banner::{BannerAction, BannerOptions, BannerSeverity};
 pub use baseline_segmented_button::{
     BaselineClearableSegmentedButtonOptions, BaselineSegmentedButtonOptions, BaselineSegmentedItem,
-    BaselineSegmentedSelection,
+    BaselineSegmentedSelection, BaselineSegmentedStyle,
 };
 pub use basic_dialog::{
     BasicDialogConfirmOptions, BasicDialogConfirmStyle, BasicDialogContent, BasicDialogMotion,
@@ -152,10 +152,11 @@ pub use chip_reorder::{
 pub use command_menu::{
     CommandMenuEntry, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions, CommandMenuRow,
     CommandMenuSubmenu, CommandMenuWithSubmenusOptions, MenuAtOptions, MenuPopupMotion,
-    MenuTypeahead, MenuTypeaheadItem, VerticalChoiceMenuAppearance, VerticalChoiceMenuGroup,
-    VerticalCommandMenuGroup, VerticalDetailMenuAppearance, VerticalMenuDetailGroup,
-    VerticalMenuDetailItem, VerticalMenuGroupBoundary, VerticalMenuPalette, VerticalMenuSelection,
-    VerticalMenuSubmenu, VerticalMenuSubmenusOptions, VerticalMenuTrailing, TYPEAHEAD_TIMEOUT_MS,
+    MenuTypeahead, MenuTypeaheadItem, SharedMenuTypeahead, VerticalChoiceMenuAppearance,
+    VerticalChoiceMenuGroup, VerticalCommandMenuGroup, VerticalDetailMenuAppearance,
+    VerticalMenuDetailGroup, VerticalMenuDetailItem, VerticalMenuGroupBoundary,
+    VerticalMenuPalette, VerticalMenuSelection, VerticalMenuSubmenu, VerticalMenuSubmenusOptions,
+    VerticalMenuTrailing, TYPEAHEAD_TIMEOUT_MS,
 };
 pub use components::{
     BadgedNavigationBarItem, ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind,
@@ -228,9 +229,7 @@ pub use loading_indicator::{
     LoadingIndicatorColors, LoadingIndicatorMotion, LoadingIndicatorOptions, LoadingIndicatorPose,
 };
 pub use material_symbols::MaterialSymbol;
-pub use menu_layout::{
-    place_menu, place_menu_at_point, MenuAnchor, MenuLayout, MenuPlacement,
-};
+pub use menu_layout::{place_menu, place_menu_at_point, MenuAnchor, MenuLayout, MenuPlacement};
 pub use navigation_drawer::{
     ModalNavigationDrawerOptions, NavigationDrawerItem, NavigationDrawerSwipe,
 };
@@ -285,6 +284,7 @@ pub use standard_slider::{
     RangeSliderChange, RangeSliderOptions, RangeSliderThumb, SliderInsetIcon, StandardSliderMode,
     StandardSliderOptions, StandardSliderSize,
 };
+pub use surface_material_tokens::{Density, TargetMode};
 pub use switch::{
     SwitchDragEvent, SwitchDragState, SwitchIcons, SwitchMotion, SwitchOptions, SwitchPose,
 };
@@ -312,7 +312,6 @@ pub use time_scroll_state::{
     TimeScrollColumn, TimeScrollDrag, TimeScrollEvent, TimeScrollMode, TimeScrollState,
     TimeScrollStep,
 };
-pub use surface_material_tokens::{Density, TargetMode};
 pub use tokens::ColorScheme;
 pub use toolbar::{
     ToolbarButtonOptions, ToolbarContent, ToolbarKind, ToolbarOptions, ToolbarPalette,
@@ -354,6 +353,12 @@ pub struct Theme {
     /// Motion physics scheme used for interactive springs. Defaults to
     /// [`motion::MotionScheme::Expressive`].
     pub motion_scheme: motion::MotionScheme,
+    /// Whether the host's primary pointer is coarse (touch), for
+    /// [`TargetMode::Auto`]. `None` (the default) means the host did not say;
+    /// Auto then treats [`Density::Standard`] as touch-first and denser
+    /// scales as fine-pointer desktop layouts. Set it with
+    /// [`Self::with_coarse_pointer`].
+    pub coarse_pointer: Option<bool>,
 }
 impl Theme {
     pub fn light() -> Self {
@@ -413,7 +418,23 @@ impl Theme {
             density: Density::Standard,
             target_mode: TargetMode::Auto,
             motion_scheme: motion::MotionScheme::Expressive,
+            coarse_pointer: None,
         }
+    }
+
+    /// Return a copy of this theme that uses `colors`, with every derived
+    /// color field (`primary`, `background`, `container`, `outline`,
+    /// `disabled`, `tonal`, ...) recomputed from it. Density, target mode,
+    /// motion scheme and pointer kind are kept.
+    pub fn with_color_scheme(self, colors: ColorScheme, dark: bool) -> Self {
+        Self::from_color_scheme(colors, dark).with_settings_from(&self)
+    }
+
+    /// Recompute the derived color fields from `self.colors` and
+    /// `self.is_dark` after editing `colors` in place, so a custom scheme
+    /// does not keep the baseline `disabled` fill.
+    pub fn sync_derived_colors(&mut self) {
+        *self = Self::from_color_scheme(self.colors, self.is_dark).with_settings_from(self);
     }
 
     /// Return a copy of this theme configured with `density`.
@@ -425,6 +446,14 @@ impl Theme {
     /// Return a copy of this theme configured with `mode`.
     pub fn with_target_mode(mut self, mode: TargetMode) -> Self {
         self.target_mode = mode;
+        self
+    }
+
+    /// Return a copy of this theme that knows whether the host's primary
+    /// pointer is coarse (touch). [`TargetMode::Auto`] then follows the
+    /// pointer, the same as the HTML `@media (pointer: coarse)` rule.
+    pub fn with_coarse_pointer(mut self, coarse: bool) -> Self {
+        self.coarse_pointer = Some(coarse);
         self
     }
 
@@ -452,12 +481,13 @@ impl Theme {
     ///
     /// - [`TargetMode::Touch`] always enforces at least `48 dp`.
     /// - [`TargetMode::Pointer`] always matches `visual_size`.
-    /// - [`TargetMode::Auto`] enforces `48 dp` at [`Density::Standard`] and uses
-    ///   compact fine-pointer bounds (`visual_size`) for denser desktop scales
-    ///   (`Comfortable`, `Compact`, `Dense`).
+    /// - [`TargetMode::Auto`] follows [`Self::coarse_pointer`]: `48 dp` on a
+    ///   coarse pointer, `visual_size` on a fine one. When the host has not
+    ///   set it, Auto treats [`Density::Standard`] as touch-first (`48 dp`)
+    ///   and denser scales as fine-pointer layouts (`visual_size`).
     pub fn hit_target_size(&self, visual_size: f32, density: Density) -> f32 {
-        self.target_mode
-            .hit_target_size(visual_size, density == Density::Standard)
+        let coarse = self.coarse_pointer.unwrap_or(density == Density::Standard);
+        self.target_mode.hit_target_size(visual_size, coarse)
     }
 
     /// Resolve the interactive hit-target size for an explicit pointer coarseness.
@@ -477,6 +507,7 @@ impl Theme {
         self.density = source.density;
         self.target_mode = source.target_mode;
         self.motion_scheme = source.motion_scheme;
+        self.coarse_pointer = source.coarse_pointer;
         self
     }
     pub fn page<M>(&self, children: impl IntoIterator<Item = View<M>>) -> View<M> {

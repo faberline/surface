@@ -16,10 +16,8 @@
     align-items: center;
     gap: 4px;
     box-sizing: border-box;
-    min-block-size: max(
-      calc(var(--sm-toolbar-height, 64px) + var(--sm-density-step, 0px) * 2),
-      var(--sm-toolbar-min-height, 40px)
-    );
+    /* Per-density curve from `surface-material-tokens` (tokens.css). */
+    min-block-size: var(--sm-toolbar-density-height, 64px);
     padding-block: 4px;
     padding-inline: 12px;
     background-color: var(--md-sys-color-surface-container);
@@ -45,10 +43,7 @@
   .sm-toolbar--vertical {
     flex-direction: column;
     min-block-size: 0;
-    min-inline-size: max(
-      calc(var(--sm-toolbar-height, 64px) + var(--sm-density-step, 0px) * 2),
-      var(--sm-toolbar-min-height, 40px)
-    );
+    min-inline-size: var(--sm-toolbar-density-height, 64px);
   }
 
   .sm-toolbar__fab {

@@ -61,6 +61,42 @@ pub struct BaselineClearableSegmentedButtonOptions<'a> {
     pub selected: Option<&'a str>,
 }
 
+/// Optional presentation of a Baseline segmented button
+/// ([`Theme::baseline_segmented_button_styled`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BaselineSegmentedStyle {
+    /// Show the 18 dp check on a selected labeled segment (M3
+    /// `showSelectedIcon`). Defaults to `true`. With `false` the label keeps
+    /// its full width and selection shows only through the container fill.
+    pub show_selected_icon: bool,
+    /// Keep every label on one line. Defaults to `false` (long labels wrap
+    /// and the face grows). With `true` the face keeps its density height,
+    /// and a label wider than its segment is clipped at the face edge, so
+    /// give the group at least `label + 18 dp check + 2 × inset` per segment.
+    pub single_line_labels: bool,
+}
+
+impl Default for BaselineSegmentedStyle {
+    fn default() -> Self {
+        Self {
+            show_selected_icon: true,
+            single_line_labels: false,
+        }
+    }
+}
+
+impl BaselineSegmentedStyle {
+    pub fn with_selected_icon(mut self, show: bool) -> Self {
+        self.show_selected_icon = show;
+        self
+    }
+
+    pub fn with_single_line_labels(mut self, single_line: bool) -> Self {
+        self.single_line_labels = single_line;
+        self
+    }
+}
+
 /// A segment's visual content, accessibility name and activation message.
 pub struct BaselineSegmentedItem<'a, M> {
     pub id: &'a str,
@@ -93,7 +129,24 @@ impl Theme {
         options: BaselineSegmentedButtonOptions<'a>,
         items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
     ) -> Option<View<M>> {
-        self.baseline_segmented_button_inner(options, items, None, None)
+        self.baseline_segmented_button_inner(
+            options,
+            items,
+            None,
+            None,
+            BaselineSegmentedStyle::default(),
+        )
+    }
+
+    /// [`Self::baseline_segmented_button`] with a [`BaselineSegmentedStyle`]
+    /// (hide the selected check, keep labels on one line).
+    pub fn baseline_segmented_button_styled<'a, M>(
+        &self,
+        options: BaselineSegmentedButtonOptions<'a>,
+        items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
+        style: BaselineSegmentedStyle,
+    ) -> Option<View<M>> {
+        self.baseline_segmented_button_inner(options, items, None, None, style)
     }
 
     /// Build the existing selection model with host system colors.
@@ -103,7 +156,13 @@ impl Theme {
         items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
         colors: SystemContrastColors,
     ) -> Option<View<M>> {
-        self.baseline_segmented_button_inner(options, items, Some(colors), None)
+        self.baseline_segmented_button_inner(
+            options,
+            items,
+            Some(colors),
+            None,
+            BaselineSegmentedStyle::default(),
+        )
     }
 
     /// Build a controlled single-select group that can also be cleared.
@@ -112,6 +171,23 @@ impl Theme {
         options: BaselineClearableSegmentedButtonOptions<'a>,
         items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
         contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.baseline_clearable_segmented_button_styled(
+            options,
+            items,
+            contrast,
+            BaselineSegmentedStyle::default(),
+        )
+    }
+
+    /// [`Self::baseline_clearable_segmented_button`] with a
+    /// [`BaselineSegmentedStyle`].
+    pub fn baseline_clearable_segmented_button_styled<'a, M>(
+        &self,
+        options: BaselineClearableSegmentedButtonOptions<'a>,
+        items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
+        contrast: DisplayContrast,
+        style: BaselineSegmentedStyle,
     ) -> Option<View<M>> {
         let base = BaselineSegmentedButtonOptions {
             id: options.id,
@@ -125,7 +201,7 @@ impl Theme {
             DisplayContrast::Forced(colors) => Some(colors),
             _ => None,
         };
-        self.baseline_segmented_button_inner(base, items, colors, Some(options.selected))
+        self.baseline_segmented_button_inner(base, items, colors, Some(options.selected), style)
     }
 
     fn baseline_segmented_button_inner<'a, M>(
@@ -134,6 +210,7 @@ impl Theme {
         items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
         colors: Option<SystemContrastColors>,
         clearable: Option<Option<&str>>,
+        style: BaselineSegmentedStyle,
     ) -> Option<View<M>> {
         let face_height = self
             .density
@@ -187,6 +264,8 @@ impl Theme {
                 rtl,
                 icon: item.icon.is_some(),
                 checked,
+                check_slot: style.show_selected_icon,
+                single_line: style.single_line_labels,
                 inset,
                 block_padding,
                 target,
@@ -331,8 +410,9 @@ impl Theme {
                     ),
             ));
         }
-        if checked || item.icon.is_some() {
-            let contour = if checked && layout.label.is_some() {
+        let show_check = checked && layout.check_slot;
+        if show_check || item.icon.is_some() {
+            let contour = if show_check && layout.label.is_some() {
                 FillContour::new(CHECK, ink)?
             } else {
                 let icon = item.icon?;
@@ -344,7 +424,7 @@ impl Theme {
                     .fill_contour(contour),
             ));
         }
-        if checked && layout.label.is_none() {
+        if show_check && layout.label.is_none() {
             children.push(passive(
                 Node::new(Role::Group, "")
                     .id(format!("{}-check", item.id))
@@ -371,7 +451,8 @@ impl Theme {
                     } else {
                         Color::TRANSPARENT
                     })
-                    .state_layer(if disabled { Color::TRANSPARENT } else { ink }),
+                    .state_layer(if disabled { Color::TRANSPARENT } else { ink })
+                    .clip(layout.single_line),
             )
             .keyboard_focus_only()
             .state_layer_alphas(20, 26, 26)
@@ -569,6 +650,10 @@ struct ContentLayout {
     rtl: bool,
     icon: bool,
     checked: bool,
+    /// The selected check has a slot ([`BaselineSegmentedStyle::show_selected_icon`]).
+    check_slot: bool,
+    /// Labels never wrap ([`BaselineSegmentedStyle::single_line_labels`]).
+    single_line: bool,
     inset: f32,
     block_padding: f32,
     target: f32,
@@ -576,10 +661,17 @@ struct ContentLayout {
 
 impl ContentLayout {
     fn natural(&self, fonts: &mut dyn TextMeasurer) -> f32 {
-        let content = self.label.as_ref().map_or(2. * ICON, |label| {
-            fonts.measure_text(label, &self.font, None).0 + ICON
-        });
-        (content + GAP + 2. * self.inset).ceil()
+        let second = if self.label.is_some() {
+            self.check_slot || self.icon
+        } else {
+            self.check_slot
+        };
+        let first = self
+            .label
+            .as_ref()
+            .map_or(ICON, |label| fonts.measure_text(label, &self.font, None).0);
+        let content = if second { first + GAP + ICON } else { first };
+        (content + 2. * self.inset).ceil()
     }
 
     fn layout(&self, width: f32, fonts: &mut dyn TextMeasurer, reserve: bool) -> (f32, Vec<Rect>) {
@@ -587,13 +679,14 @@ impl ContentLayout {
         let first = self.label.as_ref().map_or((ICON, ICON), |label| {
             fonts.measure_text(label, &self.font, None)
         });
+        let check = (reserve || self.checked) && self.check_slot;
         let second = if self.label.is_some() {
-            reserve || self.checked || self.icon
+            check || self.icon
         } else {
-            reserve || self.checked
+            check
         };
         let minimum = first.0.min(self.font.font_size.max(ICON));
-        let mut stacked = second && usable < minimum + GAP + ICON;
+        let mut stacked = !self.single_line && second && usable < minimum + GAP + ICON;
         let limit = if second && !stacked {
             usable - GAP - ICON
         } else {
@@ -601,13 +694,18 @@ impl ContentLayout {
         };
         let measure_label = |max_width: f32, fonts: &mut dyn TextMeasurer| {
             self.label.as_ref().map_or((ICON, ICON), |label| {
+                if self.single_line {
+                    // One line at its natural width; the face clips overflow.
+                    return (first.0.max(1.), first.1.ceil());
+                }
                 let width = first.0.min(max_width).max(1.);
                 let height = fonts.measure_text(label, &self.font, Some(width)).1.ceil();
                 (width, height)
             })
         };
         let (mut label_width, mut label_height) = measure_label(limit, fonts);
-        if second && !stacked && self.label.is_some() && label_width < first.0 {
+        if !self.single_line && second && !stacked && self.label.is_some() && label_width < first.0
+        {
             let (width, height) = measure_label(usable, fonts);
             // At larger text sizes a leading icon can force extra lines.
             // Stack the icon where it makes the whole content block shorter.
@@ -656,7 +754,9 @@ impl MeasuredGroupLayout for ContentLayout {
         width: Option<f32>,
         fonts: &mut dyn TextMeasurer,
     ) -> (f32, f32) {
-        let width = width.unwrap_or_else(|| self.natural(fonts)).max(self.target);
+        let width = width
+            .unwrap_or_else(|| self.natural(fonts))
+            .max(self.target);
         (
             width,
             self.layout(width, fonts, true).0 + 2. * self.block_padding,

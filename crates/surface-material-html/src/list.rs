@@ -235,10 +235,7 @@ pub fn list<H: Host>(options: ListOptions<'_, H>) -> Option<Node<H>> {
 
     let mut seen_ids = HashSet::with_capacity(options.items.len());
     for item in &options.items {
-        if !is_valid_id(item.id)
-            || item.headline.trim().is_empty()
-            || !seen_ids.insert(item.id)
-        {
+        if !is_valid_id(item.id) || item.headline.trim().is_empty() || !seen_ids.insert(item.id) {
             return None;
         }
     }
@@ -351,12 +348,10 @@ pub fn list<H: Host>(options: ListOptions<'_, H>) -> Option<Node<H>> {
                 );
             }
             ListItemAction::Link(href) => {
-                let mut a = Element::new("a")
-                    .attr("class", "sm-list__action")
-                    .attr(
-                        "tabindex",
-                        if roving_index == Some(idx) { "0" } else { "-1" },
-                    );
+                let mut a = Element::new("a").attr("class", "sm-list__action").attr(
+                    "tabindex",
+                    if roving_index == Some(idx) { "0" } else { "-1" },
+                );
                 if item.disabled {
                     a.push_attr("role", "link");
                     a.push_flag("aria-disabled", true);

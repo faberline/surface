@@ -6,7 +6,6 @@ use surface_app::{CursorStyle, DisplayContrast, Roving, View};
 use crate::fab::{FOCUS_GAP, FOCUS_WIDTH};
 use crate::{motion::STATE_CHANGE, shape, shape::LayoutDirection, Elevation, Theme};
 
-const CONTAINER_SIZE: f32 = 64.;
 const BUTTON_SIZE: f32 = 40.;
 const DOCKED_EDGE: f32 = 16.;
 const FLOATING_PADDING: f32 = 8.;
@@ -440,10 +439,10 @@ impl Theme {
         items: Vec<View<M>>,
         gap: f32,
     ) -> View<M> {
-        let container_size = self.density.scale_height(
-            CONTAINER_SIZE,
-            surface_material_tokens::components::toolbar::MIN_VISUAL_HEIGHT,
-        );
+        // The same per-density curve as the HTML `tokens.css`.
+        let container_size = self
+            .density
+            .resolve(surface_material_tokens::components::toolbar::DENSITY_HEIGHT);
         let vertical = options.kind == ToolbarKind::FloatingVertical;
         let background = toolbar_colors(self, options.palette, false).0;
         let base = toolbar_axis(vertical)

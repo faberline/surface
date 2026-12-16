@@ -97,30 +97,34 @@ impl MotionScheme {
             (Expressive, Spatial, Fast) => {
                 Transition::new(duration::SHORT3, Easing::CubicBezier(0.38, 1.21, 0.22, 1.0))
             }
-            (Expressive, Spatial, Default) => {
-                Transition::new(duration::MEDIUM2, Easing::CubicBezier(0.38, 1.12, 0.22, 1.0))
-            }
+            (Expressive, Spatial, Default) => Transition::new(
+                duration::MEDIUM2,
+                Easing::CubicBezier(0.38, 1.12, 0.22, 1.0),
+            ),
             (Expressive, Spatial, Slow) => {
                 Transition::new(duration::LONG1, Easing::CubicBezier(0.38, 1.08, 0.22, 1.0))
             }
             (Standard, Spatial, Fast) => {
                 Transition::new(duration::SHORT3, Easing::CubicBezier(0.27, 1.06, 0.18, 1.0))
             }
-            (Standard, Spatial, Default) => {
-                Transition::new(duration::MEDIUM1, Easing::CubicBezier(0.27, 1.04, 0.18, 1.0))
-            }
-            (Standard, Spatial, Slow) => {
-                Transition::new(duration::MEDIUM3, Easing::CubicBezier(0.27, 1.02, 0.18, 1.0))
-            }
+            (Standard, Spatial, Default) => Transition::new(
+                duration::MEDIUM1,
+                Easing::CubicBezier(0.27, 1.04, 0.18, 1.0),
+            ),
+            (Standard, Spatial, Slow) => Transition::new(
+                duration::MEDIUM3,
+                Easing::CubicBezier(0.27, 1.02, 0.18, 1.0),
+            ),
             (_, Effects, Fast) => {
                 Transition::new(duration::SHORT2, Easing::CubicBezier(0.31, 0.94, 0.34, 1.0))
             }
             (_, Effects, Default) => {
                 Transition::new(duration::SHORT4, Easing::CubicBezier(0.34, 0.80, 0.34, 1.0))
             }
-            (_, Effects, Slow) => {
-                Transition::new(duration::MEDIUM2, Easing::CubicBezier(0.34, 0.88, 0.34, 1.0))
-            }
+            (_, Effects, Slow) => Transition::new(
+                duration::MEDIUM2,
+                Easing::CubicBezier(0.34, 0.88, 0.34, 1.0),
+            ),
         }
     }
 

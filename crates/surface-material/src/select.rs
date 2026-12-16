@@ -2,14 +2,19 @@
 //! with Outlined/Filled appearance, density `0..-3`, roving `ArrowUp`/`ArrowDown`
 //! + `Home`/`End`, 500 ms typeahead, active checkmark, and `Escape` focus restoration.
 
-use std::{cell::RefCell, rc::Rc};
+use std::rc::Rc;
 
-use surface::{Align, Color, Corners, Edges, Insets, Length, Node, Rect, Role, Style, TextAlignment};
+use surface::{
+    Align, Color, Corners, Edges, Insets, Length, Node, Rect, Role, Style, TextAlignment,
+};
 use surface_app::{AnimationFrame, AnimationUpdate, CursorStyle, Key, Modifiers, Roving, View};
 use surface_material_tokens::components::select as tok;
 
 use crate::{
-    command_menu::{MenuTypeahead, MenuTypeaheadItem},
+    command_menu::{
+        make_item_focus_handler, make_item_typeahead_handler, typeahead_state_for,
+        OwnedTypeaheadItem, SharedMenuTypeahead,
+    },
     menu_layout::{place_menu, MenuAnchor},
     motion::STATE_CHANGE,
     shape::{self, LayoutDirection},
@@ -258,7 +263,32 @@ impl Theme {
             items,
             on_toggle,
             on_select,
-            Some(Rc::new(on_typeahead_focus)),
+            Some((Rc::new(on_typeahead_focus), None)),
+            on_dismiss,
+            measurement,
+        )
+    }
+
+    /// [`Self::select_with_typeahead`] with a caller-owned 500 ms buffer.
+    /// Without it the buffer is kept per select ID.
+    #[allow(clippy::too_many_arguments)]
+    pub fn select_with_typeahead_state<'a, M: Clone + 'static>(
+        &self,
+        options: SelectOptions<'a>,
+        items: impl IntoIterator<Item = SelectOption<'a>>,
+        on_toggle: M,
+        on_select: impl Fn(&str) -> M,
+        state: &SharedMenuTypeahead,
+        on_typeahead_focus: impl Fn(&str) -> M + 'static,
+        on_dismiss: M,
+        measurement: &SelectMeasurement,
+    ) -> View<M> {
+        self.build_select(
+            options,
+            items,
+            on_toggle,
+            on_select,
+            Some((Rc::new(on_typeahead_focus), Some(Rc::clone(state)))),
             on_dismiss,
             measurement,
         )
@@ -271,10 +301,14 @@ impl Theme {
         items: impl IntoIterator<Item = SelectOption<'a>>,
         on_toggle: M,
         on_select: impl Fn(&str) -> M,
-        on_typeahead_focus: Option<TypeaheadFocusHandler<M>>,
+        typeahead: Option<(TypeaheadFocusHandler<M>, Option<SharedMenuTypeahead>)>,
         on_dismiss: M,
         measurement: &SelectMeasurement,
     ) -> View<M> {
+        let (on_typeahead_focus, typeahead_state) = match typeahead {
+            Some((on_focus, state)) => (Some(on_focus), state),
+            None => (None, None),
+        };
         let density = self.effective_density(options.density);
         let face_height = density.scale_height(tok::HEIGHT, tok::MIN_VISUAL_HEIGHT);
         let option_height = density.scale_height(tok::OPTION_HEIGHT, tok::OPTION_MIN_VISUAL_HEIGHT);
@@ -378,9 +412,7 @@ impl Theme {
         };
 
         let trigger_id = trigger_node_id(options.id);
-        let display_text = selected_label
-            .or(options.placeholder)
-            .unwrap_or("");
+        let display_text = selected_label.or(options.placeholder).unwrap_or("");
         let accessible_name = if let Some(val) = selected_label {
             format!("{}: {val}", options.label)
         } else {
@@ -532,9 +564,7 @@ impl Theme {
 
         let anchor = measurement.anchor.filter(|_| open);
         let Some(anchor) = anchor else {
-            return scope.children(
-                std::iter::once(trigger.menu_expanded(false)).chain(helper),
-            );
+            return scope.children(std::iter::once(trigger.menu_expanded(false)).chain(helper));
         };
         let first_enabled = items
             .iter()
@@ -551,32 +581,27 @@ impl Theme {
             .map(|item| option_node_id(options.id, item.id))
             .or_else(|| first_enabled.clone());
         let Some(initial_focus) = initial_focus else {
-            return scope.children(
-                std::iter::once(trigger.menu_expanded(false)).chain(helper),
-            );
+            return scope.children(std::iter::once(trigger.menu_expanded(false)).chain(helper));
         };
 
         let natural_height = (2. * outer_padding + items.len() as f32 * option_height)
             .max(measurement.content_height.unwrap_or(0.));
         let Some(layout) = place_menu(anchor, (width, natural_height), options.direction) else {
-            return scope.children(
-                std::iter::once(trigger.menu_expanded(false)).chain(helper),
-            );
+            return scope.children(std::iter::once(trigger.menu_expanded(false)).chain(helper));
         };
 
-        let typeahead_items: Rc<Vec<(String, String, bool)>> = Rc::new(
+        let typeahead_items: Rc<Vec<OwnedTypeaheadItem>> = Rc::new(
             items
                 .iter()
-                .map(|item| {
-                    (
-                        option_node_id(options.id, item.id),
-                        item.label.to_owned(),
-                        item.disabled,
-                    )
+                .map(|item| OwnedTypeaheadItem {
+                    id: option_node_id(options.id, item.id),
+                    label: item.label.to_owned(),
+                    disabled: item.disabled,
                 })
                 .collect(),
         );
-        let typeahead_state = Rc::new(RefCell::new((MenuTypeahead::new(), None)));
+        let typeahead_state =
+            typeahead_state_for(&popup_node_id(options.id), typeahead_state.as_ref());
 
         let option_views = items.into_iter().map(|item| {
             let opt_id = option_node_id(options.id, item.id);
@@ -670,30 +695,18 @@ impl Theme {
                     .cursor(CursorStyle::Pointer);
             }
             if let Some(on_focus) = on_typeahead_focus.as_ref() {
-                let state = Rc::clone(&typeahead_state);
-                let list = Rc::clone(&typeahead_items);
-                let current = opt_id.clone();
-                let focus_cb = Rc::clone(on_focus);
-                row_view = row_view.on_key_focus_navigation(move |press| {
-                    let mut guard = state.borrow_mut();
-                    let origin = *guard.1.get_or_insert_with(std::time::Instant::now);
-                    let now_ms = origin.elapsed().as_millis() as u64;
-                    let borrowed: Vec<MenuTypeaheadItem<'_>> = list
-                        .iter()
-                        .map(|(id, label, disabled)| MenuTypeaheadItem {
-                            id: id.as_str(),
-                            label: label.as_str(),
-                            disabled: *disabled,
-                        })
-                        .collect();
-                    let target = guard
-                        .0
-                        .handle_key(press, now_ms, &borrowed, Some(&current))?;
-                    Some(surface_app::FocusNavigation {
-                        target: target.to_owned(),
-                        message: focus_cb(target),
-                    })
-                });
+                row_view = row_view.on_key_focus_navigation(make_item_typeahead_handler(
+                    Rc::clone(&typeahead_state),
+                    Rc::clone(&typeahead_items),
+                    opt_id.clone(),
+                    Rc::clone(on_focus),
+                ));
+            } else {
+                row_view = row_view.on_key_focus(make_item_focus_handler(
+                    Rc::clone(&typeahead_state),
+                    Rc::clone(&typeahead_items),
+                    opt_id.clone(),
+                ));
             }
             row_view
         });

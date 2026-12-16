@@ -8,7 +8,7 @@ use surface_material_html::{
     validate_tree, AppScaffoldOptions, BadgeOptions, BannerOptions, BottomSheetOptions,
     ButtonAction, ButtonGroupItem, ButtonGroupKind, ButtonGroupOptions, ButtonGroupSelection,
     ButtonOptions, ButtonSize, CalendarDate, CardContent, CardOptions, CarouselItem,
-    CarouselLayout, CarouselOptions, CheckboxOptions, ChipOptions, ChipGroupOptions,
+    CarouselLayout, CarouselOptions, CheckboxOptions, ChipGroupOptions, ChipOptions,
     DatePickerOptions, DateRangePickerOptions, Density, DialogOptions, DividerInset,
     DividerOptions, DividerOrientation, DividerWeight, DockedDatePickerOptions, Element,
     ExtendedFabOptions, FabMenuItem, FabMenuOptions, FabOptions, FabPalette, FabSize, Host, Href,
@@ -16,19 +16,19 @@ use surface_material_html::{
     ListItem, ListItemAction, ListOptions, ListSelection, ListStyle, LoadingIndicatorKind,
     LoadingIndicatorOptions, MenuItem, MenuItemAction, MenuOptions, MenuPlacement, MotionScheme,
     NavBarLayout, NavBarOptions, NavDestination, NavDrawerOptions, NavDrawerSection,
-    NavRailOptions, Node, Plain, ProgressIndicatorOptions, ProgressShape,
-    RadioGroupOptions, RadioOption, RadioOptions, ScrollChoice, ScrollFieldKind,
-    ScrollFieldOptions, ScrollFieldSize, SearchKind, SearchOptions, SearchSuggestion,
-    SearchSuggestionAction, SegmentAction, SegmentItem, SegmentedButtonOptions, SegmentedSelection,
-    SelectOptions, SheetKind, SideSheetEdge, SideSheetOptions, SliderOptions, SliderSize,
-    SnackbarOptions, SplitButtonAppearance, SplitButtonOptions, SubmitAction, SwitchOptions,
-    TabItem, TableColumn, TableOptions, TableRow, TabsOptions, TargetMode, TextFieldOptions,
-    TimeClockFormat, TimePickerMode, TimePickerOptions, ToolbarKind, ToolbarOptions,
-    ToolbarOrientation, ToolbarPalette, TooltipKind, TooltipOptions, TooltipPlacement,
-    TopAppBarOptions, BUTTON_GROUP_CSS, CAROUSEL_CSS, COMBINED_CSS, DATE_PICKER_CSS, DIVIDER_CSS,
-    ELEMENTS_JS, FAB_CSS, ICON_BUTTON_CSS, LIST_CSS, NAV_BAR_CSS, PROGRESS_CSS, SCROLL_FIELD_CSS,
-    SEARCH_CSS, SEGMENTED_BUTTON_CSS, SHEET_CSS, SLIDER_CSS, SPLIT_BUTTON_CSS, TIME_PICKER_CSS,
-    TOKENS_CSS, TOOLBAR_CSS, TOOLTIP_CSS,
+    NavRailOptions, Node, Plain, ProgressIndicatorOptions, ProgressShape, RadioGroupOptions,
+    RadioOption, RadioOptions, ScrollChoice, ScrollFieldKind, ScrollFieldOptions, ScrollFieldSize,
+    SearchKind, SearchOptions, SearchSuggestion, SearchSuggestionAction, SegmentAction,
+    SegmentItem, SegmentedButtonOptions, SegmentedSelection, SelectOptions, SheetKind,
+    SideSheetEdge, SideSheetOptions, SliderOptions, SliderSize, SnackbarOptions,
+    SplitButtonAppearance, SplitButtonOptions, SubmitAction, SwitchOptions, TabItem, TableColumn,
+    TableOptions, TableRow, TabsOptions, TargetMode, TextFieldOptions, TimeClockFormat,
+    TimePickerMode, TimePickerOptions, ToolbarKind, ToolbarOptions, ToolbarOrientation,
+    ToolbarPalette, TooltipKind, TooltipOptions, TooltipPlacement, TopAppBarOptions,
+    BUTTON_GROUP_CSS, CAROUSEL_CSS, COMBINED_CSS, DATE_PICKER_CSS, DIVIDER_CSS, ELEMENTS_JS,
+    FAB_CSS, ICON_BUTTON_CSS, LIST_CSS, NAV_BAR_CSS, PROGRESS_CSS, SCROLL_FIELD_CSS, SEARCH_CSS,
+    SEGMENTED_BUTTON_CSS, SHEET_CSS, SLIDER_CSS, SPLIT_BUTTON_CSS, TIME_PICKER_CSS, TOKENS_CSS,
+    TOOLBAR_CSS, TOOLTIP_CSS,
 };
 use surface_material_tokens::MaterialSymbol;
 
@@ -127,8 +127,13 @@ fn actions_extended_builders_aria_roving_and_validation() {
     assert!(ib_html.contains("data-sm-density=\"-2\""));
     // Toggle on Link rejected
     assert!(icon_button::<Plain>(
-        IconButtonOptions::new("bad-ib", "Go", MaterialSymbol::Home, ButtonAction::Link(href("/")))
-            .selected(true)
+        IconButtonOptions::new(
+            "bad-ib",
+            "Go",
+            MaterialSymbol::Home,
+            ButtonAction::Link(href("/"))
+        )
+        .selected(true)
     )
     .is_none());
 
@@ -159,15 +164,20 @@ fn actions_extended_builders_aria_roving_and_validation() {
         "<surface-segmented-button class=\"sm-segmented-button-host\" data-sm-selection=\"single\""
     ));
     assert!(seg_html.contains("role=\"radiogroup\""));
-    assert!(seg_html.contains("id=\"aa-on\" type=\"submit\" role=\"radio\" aria-checked=\"true\" tabindex=\"0\""));
-    assert!(seg_html.contains("id=\"aa-off\" type=\"submit\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\""));
+    assert!(seg_html.contains(
+        "id=\"aa-on\" type=\"submit\" role=\"radio\" aria-checked=\"true\" tabindex=\"0\""
+    ));
+    assert!(seg_html.contains(
+        "id=\"aa-off\" type=\"submit\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\""
+    ));
     assert!(seg_html.contains("sm-segmented__check"));
     // Reject < 2 or > 5 segments
-    assert!(segmented_button::<Plain>(
-        SegmentedButtonOptions::new("s1", "One")
-            .segment(SegmentItem::new("a", "A", SegmentAction::Submit(SubmitAction::new())))
-    )
-    .is_none());
+    assert!(
+        segmented_button::<Plain>(SegmentedButtonOptions::new("s1", "One").segment(
+            SegmentItem::new("a", "A", SegmentAction::Submit(SubmitAction::new()))
+        ))
+        .is_none()
+    );
 
     // Button group (connected)
     let bg = button_group::<Plain>(
@@ -188,7 +198,9 @@ fn actions_extended_builders_aria_roving_and_validation() {
     .expect("valid button group");
     validate_tree(&bg).unwrap();
     let bg_html = render_node(&bg);
-    assert!(bg_html.starts_with("<surface-button-group class=\"sm-button-group-host\" data-sm-selection=\"single\">"));
+    assert!(bg_html.starts_with(
+        "<surface-button-group class=\"sm-button-group-host\" data-sm-selection=\"single\">"
+    ));
     assert!(bg_html.contains("sm-button-group--connected"));
     assert!(bg_html.contains("aria-pressed=\"true\""));
 
@@ -199,9 +211,15 @@ fn actions_extended_builders_aria_roving_and_validation() {
             .icon(MaterialSymbol::Send)
             .menu_label("Deploy options")
             .placement(MenuPlacement::BottomEnd)
-            .item(MenuItem::new("Deploy staging", MenuItemAction::Command(noop())))
+            .item(MenuItem::new(
+                "Deploy staging",
+                MenuItemAction::Command(noop()),
+            ))
             .divider()
-            .item(MenuItem::new("Deploy canary", MenuItemAction::Link(href("/canary")))),
+            .item(MenuItem::new(
+                "Deploy canary",
+                MenuItemAction::Link(href("/canary")),
+            )),
     )
     .expect("valid split button");
     let Node::Element(sb_host) = sb else {
@@ -215,7 +233,10 @@ fn actions_extended_builders_aria_roving_and_validation() {
             "Save",
             ButtonAction::Submit(SubmitAction::new()),
         )
-        .item(MenuItem::new("Save copy", MenuItemAction::Link(href("/copy")))),
+        .item(MenuItem::new(
+            "Save copy",
+            MenuItemAction::Link(href("/copy")),
+        )),
     )
     .unwrap();
     validate_tree(&sb_plain).unwrap();
@@ -223,19 +244,28 @@ fn actions_extended_builders_aria_roving_and_validation() {
 
     // FAB, Extended FAB, FAB Menu
     let f = fab::<Plain>(
-        FabOptions::new("new-fab", "Compose", MaterialSymbol::Add, ButtonAction::Link(href("/new")))
-            .size(FabSize::Large)
-            .palette(FabPalette::TertiaryContainer)
-            .lowered(true),
+        FabOptions::new(
+            "new-fab",
+            "Compose",
+            MaterialSymbol::Add,
+            ButtonAction::Link(href("/new")),
+        )
+        .size(FabSize::Large)
+        .palette(FabPalette::TertiaryContainer)
+        .lowered(true),
     )
     .unwrap();
     validate_tree(&f).unwrap();
     assert!(render_node(&f).contains("sm-fab--large sm-fab--tertiary-container sm-fab--lowered"));
 
     let ef = extended_fab::<Plain>(
-        ExtendedFabOptions::new("create-ef", "New file", ButtonAction::Submit(SubmitAction::new()))
-            .icon(MaterialSymbol::Edit)
-            .expanded(true),
+        ExtendedFabOptions::new(
+            "create-ef",
+            "New file",
+            ButtonAction::Submit(SubmitAction::new()),
+        )
+        .icon(MaterialSymbol::Edit)
+        .expanded(true),
     )
     .unwrap();
     validate_tree(&ef).unwrap();
@@ -388,7 +418,8 @@ fn containment_extended_sheet_carousel_divider_list_tooltip() {
     .unwrap();
     validate_tree(&bs).unwrap();
     let bs_html = render_node(&bs);
-    assert!(bs_html.starts_with("<surface-sheet class=\"sm-sheet-host\" data-sm-sheet-id=\"filter-sheet\">"));
+    assert!(bs_html
+        .starts_with("<surface-sheet class=\"sm-sheet-host\" data-sm-sheet-id=\"filter-sheet\">"));
     assert!(bs_html.contains("<dialog id=\"filter-sheet\" class=\"sm-sheet sm-sheet--bottom sm-sheet--modal sm-sheet--open\""));
     assert!(bs_html.contains("sm-sheet__handle"));
 
@@ -456,7 +487,9 @@ fn containment_extended_sheet_carousel_divider_list_tooltip() {
     .unwrap();
     validate_tree(&lst).unwrap();
     let lst_html = render_node(&lst);
-    assert!(lst_html.starts_with("<surface-list class=\"sm-list-host\" data-sm-selection=\"single\">"));
+    assert!(
+        lst_html.starts_with("<surface-list class=\"sm-list-host\" data-sm-selection=\"single\">")
+    );
     assert!(lst_html.contains("role=\"listbox\""));
     assert!(lst_html.contains("role=\"option\""));
     assert!(lst_html.contains("sm-list__item--three-line"));
@@ -512,8 +545,13 @@ fn nav_bar_toolbar_progress_loading_and_pickers() {
                     .active(true),
             )
             .destination(
-                NavDestination::new("nb-alerts", "Alerts", href("/alerts"), MaterialSymbol::Notifications)
-                    .badge("3"),
+                NavDestination::new(
+                    "nb-alerts",
+                    "Alerts",
+                    href("/alerts"),
+                    MaterialSymbol::Notifications,
+                )
+                .badge("3"),
             ),
     )
     .unwrap();
@@ -570,9 +608,11 @@ fn nav_bar_toolbar_progress_loading_and_pickers() {
     assert!(lp_html.contains("aria-valuenow=\"65\""));
     assert!(lp_html.contains("<progress class=\"sm-progress__native\""));
 
-    let cp = circular_progress::<Plain>(ProgressIndicatorOptions::new("sync-prog", "Syncing")).unwrap();
+    let cp =
+        circular_progress::<Plain>(ProgressIndicatorOptions::new("sync-prog", "Syncing")).unwrap();
     validate_tree(&cp).unwrap();
-    assert!(render_node(&cp).contains("sm-progress--circular sm-progress--flat sm-progress--indeterminate"));
+    assert!(render_node(&cp)
+        .contains("sm-progress--circular sm-progress--flat sm-progress--indeterminate"));
 
     let cp_det = progress_indicator::<Plain>(
         ProgressIndicatorOptions::circular("det-prog", "Building").value(0.4),
@@ -580,7 +620,10 @@ fn nav_bar_toolbar_progress_loading_and_pickers() {
     .unwrap();
     validate_tree(&cp_det).unwrap();
     assert!(render_node(&cp_det).contains("stroke-dashoffset=\"60\""));
-    assert!(progress_indicator::<Plain>(ProgressIndicatorOptions::new("bad-p", "X").value(1.5)).is_none());
+    assert!(
+        progress_indicator::<Plain>(ProgressIndicatorOptions::new("bad-p", "X").value(1.5))
+            .is_none()
+    );
 
     let loader = loading_indicator::<Plain>(
         LoadingIndicatorOptions::new("load-1", "Loading results")
@@ -606,7 +649,9 @@ fn nav_bar_toolbar_progress_loading_and_pickers() {
     .unwrap();
     validate_tree(&dp_modal).unwrap();
     let dp_html = render_node(&dp_modal);
-    assert!(dp_html.starts_with("<surface-date-picker class=\"sm-date-picker-host\" data-sm-picker-mode=\"modal\""));
+    assert!(dp_html.starts_with(
+        "<surface-date-picker class=\"sm-date-picker-host\" data-sm-picker-mode=\"modal\""
+    ));
     assert!(dp_html.contains("type=\"date\""));
     assert!(dp_html.contains("role=\"grid\""));
     assert!(dp_html.contains("data-sm-date=\"2026-12-16\""));
@@ -657,7 +702,8 @@ fn nav_bar_toolbar_progress_loading_and_pickers() {
 fn all_40_families_compose_into_valid_page_and_css_js_are_strict_csp_safe() {
     let nasty = "<script>alert(\"x\")</script>&'<b>";
     let escaped = "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;&amp;&#39;&lt;b&gt;";
-    let esc_tip = tooltip::<Plain>(TooltipOptions::new("et", vec![Node::text("t")], nasty)).unwrap();
+    let esc_tip =
+        tooltip::<Plain>(TooltipOptions::new("et", vec![Node::text("t")], nasty)).unwrap();
     assert!(render_node(&esc_tip).contains(escaped));
 
     let d1 = CalendarDate::new(2026, 12, 16).unwrap();
@@ -666,80 +712,208 @@ fn all_40_families_compose_into_valid_page_and_css_js_are_strict_csp_safe() {
             "full-40",
             vec![
                 banner::<Plain>(BannerOptions::new("b40", "System ready")).unwrap(),
-                button::<Plain>(ButtonOptions::new("btn40", "Primary", ButtonAction::Submit(SubmitAction::new()))).unwrap(),
-                icon_button::<Plain>(IconButtonOptions::new("ib40", "Settings", MaterialSymbol::Settings, ButtonAction::Submit(SubmitAction::new()))).unwrap(),
+                button::<Plain>(ButtonOptions::new(
+                    "btn40",
+                    "Primary",
+                    ButtonAction::Submit(SubmitAction::new()),
+                ))
+                .unwrap(),
+                icon_button::<Plain>(IconButtonOptions::new(
+                    "ib40",
+                    "Settings",
+                    MaterialSymbol::Settings,
+                    ButtonAction::Submit(SubmitAction::new()),
+                ))
+                .unwrap(),
                 segmented_button::<Plain>(
                     SegmentedButtonOptions::new("seg40", "Mode")
-                        .segment(SegmentItem::new("seg40-a", "A", SegmentAction::Submit(SubmitAction::new())).selected(true))
-                        .segment(SegmentItem::new("seg40-b", "B", SegmentAction::Submit(SubmitAction::new()))),
-                ).unwrap(),
+                        .segment(
+                            SegmentItem::new(
+                                "seg40-a",
+                                "A",
+                                SegmentAction::Submit(SubmitAction::new()),
+                            )
+                            .selected(true),
+                        )
+                        .segment(SegmentItem::new(
+                            "seg40-b",
+                            "B",
+                            SegmentAction::Submit(SubmitAction::new()),
+                        )),
+                )
+                .unwrap(),
                 button_group::<Plain>(
                     ButtonGroupOptions::new("bg40", "Actions")
-                        .item(ButtonGroupItem::new("bg40-1", "One", ButtonAction::Submit(SubmitAction::new())))
-                        .item(ButtonGroupItem::new("bg40-2", "Two", ButtonAction::Submit(SubmitAction::new()))),
-                ).unwrap(),
+                        .item(ButtonGroupItem::new(
+                            "bg40-1",
+                            "One",
+                            ButtonAction::Submit(SubmitAction::new()),
+                        ))
+                        .item(ButtonGroupItem::new(
+                            "bg40-2",
+                            "Two",
+                            ButtonAction::Submit(SubmitAction::new()),
+                        )),
+                )
+                .unwrap(),
                 split_button::<Plain>(
-                    SplitButtonOptions::new("sb40", "Run", ButtonAction::Submit(SubmitAction::new()))
-                        .item(MenuItem::new("Run all", MenuItemAction::Submit(SubmitAction::new()))),
-                ).unwrap(),
-                fab::<Plain>(FabOptions::new("fab40", "Add", MaterialSymbol::Add, ButtonAction::Submit(SubmitAction::new()))).unwrap(),
-                extended_fab::<Plain>(ExtendedFabOptions::new("efab40", "Create", ButtonAction::Submit(SubmitAction::new()))).unwrap(),
+                    SplitButtonOptions::new(
+                        "sb40",
+                        "Run",
+                        ButtonAction::Submit(SubmitAction::new()),
+                    )
+                    .item(MenuItem::new(
+                        "Run all",
+                        MenuItemAction::Submit(SubmitAction::new()),
+                    )),
+                )
+                .unwrap(),
+                fab::<Plain>(FabOptions::new(
+                    "fab40",
+                    "Add",
+                    MaterialSymbol::Add,
+                    ButtonAction::Submit(SubmitAction::new()),
+                ))
+                .unwrap(),
+                extended_fab::<Plain>(ExtendedFabOptions::new(
+                    "efab40",
+                    "Create",
+                    ButtonAction::Submit(SubmitAction::new()),
+                ))
+                .unwrap(),
                 fab_menu::<Plain>(
-                    FabMenuOptions::new("fm40", "Quick actions", MaterialSymbol::Add)
-                        .entry(FabMenuItem::new("Item", MaterialSymbol::Edit, ButtonAction::Submit(SubmitAction::new()))),
-                ).unwrap(),
+                    FabMenuOptions::new("fm40", "Quick actions", MaterialSymbol::Add).entry(
+                        FabMenuItem::new(
+                            "Item",
+                            MaterialSymbol::Edit,
+                            ButtonAction::Submit(SubmitAction::new()),
+                        ),
+                    ),
+                )
+                .unwrap(),
                 text_field::<Plain>(TextFieldOptions::new("tf40", "name", "Name")).unwrap(),
                 checkbox::<Plain>(CheckboxOptions::new("cb40", "ok", "Confirm")).unwrap(),
                 radio::<Plain>(RadioOptions::new("r40", "rad", "v", "Option")).unwrap(),
-                radio_group::<Plain>(RadioGroupOptions::new("rg40", "grp", "Choose").option(RadioOption::new("rg40-1", "a", "A"))).unwrap(),
+                radio_group::<Plain>(
+                    RadioGroupOptions::new("rg40", "grp", "Choose")
+                        .option(RadioOption::new("rg40-1", "a", "A")),
+                )
+                .unwrap(),
                 switch::<Plain>(SwitchOptions::new("sw40", "sw", "Enable")).unwrap(),
-                select::<Plain>(SelectOptions::new("sel40", "sel", "Region").option("tw", "TW")).unwrap(),
+                select::<Plain>(SelectOptions::new("sel40", "sel", "Region").option("tw", "TW"))
+                    .unwrap(),
                 slider::<Plain>(SliderOptions::new("sl40", "vol", "Volume").value(30.0)).unwrap(),
-                chip_group::<Plain>(ChipGroupOptions::new("cg40", "Tags").chip(vec![chip::<Plain>(ChipOptions::new("ch40", "Tag")).unwrap()])).unwrap(),
-                scroll_field::<Plain>(ScrollFieldOptions::new("sf40", "num", "Count", ScrollFieldKind::Numeric { min: 0, max: 5, step: 1, value: 2, unit: None })).unwrap(),
-                menu::<Plain>(
-                    MenuOptions::new("m40", vec![Node::text("Menu")])
-                        .item(MenuItem::new("Refresh", MenuItemAction::Submit(SubmitAction::new()))),
-                ).unwrap(),
+                chip_group::<Plain>(ChipGroupOptions::new("cg40", "Tags").chip(vec![
+                    chip::<Plain>(ChipOptions::new("ch40", "Tag")).unwrap(),
+                ]))
+                .unwrap(),
+                scroll_field::<Plain>(ScrollFieldOptions::new(
+                    "sf40",
+                    "num",
+                    "Count",
+                    ScrollFieldKind::Numeric {
+                        min: 0,
+                        max: 5,
+                        step: 1,
+                        value: 2,
+                        unit: None,
+                    },
+                ))
+                .unwrap(),
+                menu::<Plain>(MenuOptions::new("m40", vec![Node::text("Menu")]).item(
+                    MenuItem::new("Refresh", MenuItemAction::Submit(SubmitAction::new())),
+                ))
+                .unwrap(),
                 search::<Plain>(SearchOptions::new("sr40", "q", "Search")).unwrap(),
-                card::<Plain>(CardOptions::new("c40"), CardContent::new().title("Summary")).unwrap(),
+                card::<Plain>(CardOptions::new("c40"), CardContent::new().title("Summary"))
+                    .unwrap(),
                 dialog::<Plain>(DialogOptions::new("d40", "Dialog")).unwrap(),
                 bottom_sheet::<Plain>(BottomSheetOptions::new("bs40", "Bottom")).unwrap(),
                 side_sheet::<Plain>(SideSheetOptions::new("ss40", "Side")).unwrap(),
-                carousel::<Plain>(CarouselOptions::new("car40", "Slides").item(CarouselItem::new("car40-1", "One", vec![Node::text("1")]))).unwrap(),
+                carousel::<Plain>(
+                    CarouselOptions::new("car40", "Slides").item(CarouselItem::new(
+                        "car40-1",
+                        "One",
+                        vec![Node::text("1")],
+                    )),
+                )
+                .unwrap(),
                 divider::<Plain>(DividerOptions::new()).unwrap(),
-                list::<Plain>(ListOptions::new("lst40", "Items").item(ListItem::new("lst40-1", "Row"))).unwrap(),
-                tooltip::<Plain>(TooltipOptions::new("tip40", vec![Node::text("Hover")], "Tip")).unwrap(),
-                tabs::<Plain>(TabsOptions::new("tabs40", "Views").tab(TabItem::new("t1", "Tab", vec![Node::text("Body")]))).unwrap(),
-                toolbar::<Plain>(ToolbarOptions::new("tb40", "Tools").item(vec![Node::text("Tool")])).unwrap(),
+                list::<Plain>(
+                    ListOptions::new("lst40", "Items").item(ListItem::new("lst40-1", "Row")),
+                )
+                .unwrap(),
+                tooltip::<Plain>(TooltipOptions::new(
+                    "tip40",
+                    vec![Node::text("Hover")],
+                    "Tip",
+                ))
+                .unwrap(),
+                tabs::<Plain>(TabsOptions::new("tabs40", "Views").tab(TabItem::new(
+                    "t1",
+                    "Tab",
+                    vec![Node::text("Body")],
+                )))
+                .unwrap(),
+                toolbar::<Plain>(
+                    ToolbarOptions::new("tb40", "Tools").item(vec![Node::text("Tool")]),
+                )
+                .unwrap(),
                 badge::<Plain>(BadgeOptions::label("7")).unwrap(),
                 snackbar::<Plain>(SnackbarOptions::new("snk40", "Saved")).unwrap(),
-                linear_progress::<Plain>(ProgressIndicatorOptions::new("lp40", "Progress").value(0.5)).unwrap(),
-                loading_indicator::<Plain>(LoadingIndicatorOptions::new("ld40", "Loading")).unwrap(),
+                linear_progress::<Plain>(
+                    ProgressIndicatorOptions::new("lp40", "Progress").value(0.5),
+                )
+                .unwrap(),
+                loading_indicator::<Plain>(LoadingIndicatorOptions::new("ld40", "Loading"))
+                    .unwrap(),
                 table::<Plain>(
                     TableOptions::new("tbl40", "Data")
                         .column(TableColumn::new("k", "Key"))
                         .row(TableRow::new("row1", [vec![Node::text("Val")]])),
-                ).unwrap(),
-                date_picker::<Plain>(DatePickerOptions::new("dp40", "dt", "Date").value(d1)).unwrap(),
-                time_picker::<Plain>(TimePickerOptions::new("tp40", "tm", "Time").time(10, 15)).unwrap(),
+                )
+                .unwrap(),
+                date_picker::<Plain>(DatePickerOptions::new("dp40", "dt", "Date").value(d1))
+                    .unwrap(),
+                time_picker::<Plain>(TimePickerOptions::new("tp40", "tm", "Time").time(10, 15))
+                    .unwrap(),
             ],
         )
-        .top_bar(vec![top_app_bar::<Plain>(TopAppBarOptions::new("bar40", "40 Families")).unwrap()])
+        .top_bar(vec![top_app_bar::<Plain>(TopAppBarOptions::new(
+            "bar40",
+            "40 Families",
+        ))
+        .unwrap()])
         .navigation(vec![
-            nav_rail::<Plain>(
-                NavRailOptions::new("rail40", "Rail")
-                    .destination(NavDestination::new("nr1", "Home", href("/"), MaterialSymbol::Home)),
-            ).unwrap(),
+            nav_rail::<Plain>(NavRailOptions::new("rail40", "Rail").destination(
+                NavDestination::new("nr1", "Home", href("/"), MaterialSymbol::Home),
+            ))
+            .unwrap(),
             nav_bar::<Plain>(
                 NavBarOptions::new("nbar40", "Bottom")
-                    .destination(NavDestination::new("nb1", "Home", href("/"), MaterialSymbol::Home))
-                    .destination(NavDestination::new("nb2", "More", href("/more"), MaterialSymbol::Apps)),
-            ).unwrap(),
-            nav_drawer::<Plain>(
-                NavDrawerOptions::modal("drw40", "Drawer")
-                    .section(NavDrawerSection::new([NavDestination::new("nd1", "Home", href("/"), MaterialSymbol::Home)])),
-            ).unwrap(),
+                    .destination(NavDestination::new(
+                        "nb1",
+                        "Home",
+                        href("/"),
+                        MaterialSymbol::Home,
+                    ))
+                    .destination(NavDestination::new(
+                        "nb2",
+                        "More",
+                        href("/more"),
+                        MaterialSymbol::Apps,
+                    )),
+            )
+            .unwrap(),
+            nav_drawer::<Plain>(NavDrawerOptions::modal("drw40", "Drawer").section(
+                NavDrawerSection::new([NavDestination::new(
+                    "nd1",
+                    "Home",
+                    href("/"),
+                    MaterialSymbol::Home,
+                )]),
+            ))
+            .unwrap(),
         ]),
     )
     .expect("all 40 families compose cleanly");

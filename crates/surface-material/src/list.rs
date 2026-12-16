@@ -70,8 +70,12 @@ impl ListLines {
     fn min_height(self, density: crate::Density) -> f32 {
         use surface_material_tokens::components::list as tok;
         match self {
-            Self::One => density.scale_height(tok::ONE_LINE_HEIGHT, tok::ONE_LINE_MIN_VISUAL_HEIGHT),
-            Self::Two => density.scale_height(tok::TWO_LINE_HEIGHT, tok::TWO_LINE_MIN_VISUAL_HEIGHT),
+            Self::One => {
+                density.scale_height(tok::ONE_LINE_HEIGHT, tok::ONE_LINE_MIN_VISUAL_HEIGHT)
+            }
+            Self::Two => {
+                density.scale_height(tok::TWO_LINE_HEIGHT, tok::TWO_LINE_MIN_VISUAL_HEIGHT)
+            }
             Self::Three => {
                 density.scale_height(tok::THREE_LINE_HEIGHT, tok::THREE_LINE_MIN_VISUAL_HEIGHT)
             }

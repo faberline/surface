@@ -1325,7 +1325,10 @@ impl FieldLayout {
         };
         let density_half = ((FACE_MIN - self.face_min) / 2.).max(0.);
         let (face_padding, label_slot) = if filled {
-            ((FILLED_VERTICAL_PADDING - density_half).max(2.), self.caption_height)
+            (
+                (FILLED_VERTICAL_PADDING - density_half).max(2.),
+                self.caption_height,
+            )
         } else {
             ((SIDE - density_half).max(8.), 0.)
         };

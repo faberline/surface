@@ -16,6 +16,7 @@ mod devtools;
 pub mod devtools_input;
 #[cfg(feature = "devtools")]
 pub mod devtools_wait;
+mod dispatch_context;
 mod display_contrast;
 mod drag_motion;
 mod editing;
@@ -66,6 +67,7 @@ pub use color_spring::ColorSpring as FastEffectsColor;
 pub use context::PointerPoint;
 pub use controls::{FocusNavigation, Roving};
 pub use cursor::CursorStyle;
+pub use dispatch_context::{input_scope_epoch, input_time_ms, view_viewport};
 pub use display_contrast::{DisplayContrast, SystemColorPair, SystemContrastColors};
 pub use editing::{
     utf16_to_utf8, utf8_to_utf16, Composition, EditKey, ImeEvent, TextEditor, TextOptions,
@@ -291,7 +293,23 @@ pub enum ModalDismissal {
 
 /// A key handler. `Some(message)` consumes the press, `None` passes it on.
 type KeyHandler<M> = Rc<dyn Fn(&KeyPress) -> Option<M>>;
-type KeyFocusNavigationHandler<M> = Rc<dyn Fn(&KeyPress) -> Option<FocusNavigation<M>>>;
+type NavigationKeyHandler<M> = Rc<dyn Fn(&KeyPress) -> Option<FocusNavigation<M>>>;
+type FocusOnlyKeyHandler = Rc<dyn Fn(&KeyPress) -> Option<String>>;
+
+/// A key handler that moves focus, with or without a message.
+enum KeyFocusNavigationHandler<M> {
+    Navigation(NavigationKeyHandler<M>),
+    FocusOnly(FocusOnlyKeyHandler),
+}
+
+impl<M> Clone for KeyFocusNavigationHandler<M> {
+    fn clone(&self) -> Self {
+        match self {
+            Self::Navigation(handler) => Self::Navigation(Rc::clone(handler)),
+            Self::FocusOnly(handler) => Self::FocusOnly(Rc::clone(handler)),
+        }
+    }
+}
 impl<M> View<M> {
     fn rare_mut(&mut self) -> &mut Rare<M> {
         self.rare.get_or_insert_with(Box::default)
@@ -303,6 +321,12 @@ impl<M> View<M> {
         if let Some(rare) = self.rare.as_mut() {
             rare.press_lease = None;
         }
+    }
+
+    /// The root node of this view, for builders that wrap views made
+    /// elsewhere (a menu reading the IDs and names of its item views).
+    pub fn node(&self) -> &Node {
+        &self.node
     }
 
     pub fn new(node: Node) -> Self {
@@ -1194,7 +1218,20 @@ impl<M> View<M> {
         mut self,
         handler: impl Fn(&KeyPress) -> Option<FocusNavigation<M>> + 'static,
     ) -> Self {
-        self.key_focus_navigation = Some(Rc::new(handler));
+        self.key_focus_navigation = Some(KeyFocusNavigationHandler::Navigation(Rc::new(handler)));
+        self.key_focus_input = KeyFocusInput::Control;
+        self
+    }
+
+    /// Move focus from this focused non-editor control to the stable ID
+    /// that `handler` returns, without running a message. The target must
+    /// be focusable in the active scope. Use it for keys that only move
+    /// focus, such as a menu typeahead.
+    ///
+    /// A focused `on_key` handler runs first. IME composition keeps its keys.
+    /// A repeated press that matches is consumed without moving focus.
+    pub fn on_key_focus(mut self, handler: impl Fn(&KeyPress) -> Option<String> + 'static) -> Self {
+        self.key_focus_navigation = Some(KeyFocusNavigationHandler::FocusOnly(Rc::new(handler)));
         self.key_focus_input = KeyFocusInput::Control;
         self
     }
@@ -1207,7 +1244,7 @@ impl<M> View<M> {
         mut self,
         handler: impl Fn(&KeyPress) -> Option<FocusNavigation<M>> + 'static,
     ) -> Self {
-        self.key_focus_navigation = Some(Rc::new(handler));
+        self.key_focus_navigation = Some(KeyFocusNavigationHandler::Navigation(Rc::new(handler)));
         self.key_focus_input = KeyFocusInput::EditorArrows;
         self
     }
@@ -1219,7 +1256,7 @@ impl<M> View<M> {
         mut self,
         handler: impl Fn(&KeyPress) -> Option<FocusNavigation<M>> + 'static,
     ) -> Self {
-        self.key_focus_navigation = Some(Rc::new(handler));
+        self.key_focus_navigation = Some(KeyFocusNavigationHandler::Navigation(Rc::new(handler)));
         self.key_focus_input = KeyFocusInput::Editor;
         self
     }
@@ -2106,6 +2143,8 @@ pub struct Runtime<A: Application> {
     ime_area: Option<surface::Rect>,
     text_drag: Option<String>,
     scopes: Vec<controls::FocusScope>,
+    /// Monotonic token updated whenever `scopes` changes (or on `Runtime::new`).
+    scope_epoch: u64,
     range_drag: Option<controls::RangeDrag>,
     captured_drag: Option<captured_drag::Tracking<A::Message>>,
     raw_pointer_capture: Option<pointer_input::RawPointerCapture<A::Message>>,
@@ -2117,6 +2156,8 @@ pub struct Runtime<A: Application> {
     pending_accessibility_scroll: Option<accessibility::PendingScroll>,
     app_viewport: Option<(f32, f32)>,
     viewport_rebuild_pending: bool,
+    /// The last built view read [`view_viewport`].
+    view_reads_viewport: std::cell::Cell<bool>,
     appearance: Option<Appearance>,
     appearance_rebuild_pending: bool,
     display_contrast: DisplayContrast,
@@ -2180,6 +2221,7 @@ impl<A: Application> Runtime<A> {
             ime_area: None,
             text_drag: None,
             scopes: Vec::new(),
+            scope_epoch: dispatch_context::next_scope_epoch(),
             range_drag: None,
             captured_drag: None,
             raw_pointer_capture: None,
@@ -2190,6 +2232,7 @@ impl<A: Application> Runtime<A> {
             pending_accessibility_scroll: None,
             app_viewport: None,
             viewport_rebuild_pending: false,
+            view_reads_viewport: std::cell::Cell::new(false),
             appearance: None,
             appearance_rebuild_pending: false,
             display_contrast: DisplayContrast::Normal,
@@ -2266,6 +2309,7 @@ impl<A: Application> Runtime<A> {
             changed = self.pointer_geometry_changed()?;
             self.app.viewport_focus(self.focused.as_deref());
             self.viewport_rebuild_pending |= self.app.viewport_changed(width, height);
+            self.viewport_rebuild_pending |= self.view_reads_viewport.get();
             self.app_viewport = Some((width, height));
         }
         if self.viewport_rebuild_pending {
@@ -2788,7 +2832,9 @@ impl<A: Application> Runtime<A> {
             }
             Ok(())
         }
-        let view = self.app.view();
+        let (view, reads_viewport) =
+            dispatch_context::build_with_viewport(self.app_viewport, || self.app.view());
+        self.view_reads_viewport.set(reads_viewport);
         if view.parked {
             return Err(DomError::InvalidTree(0).into());
         }
@@ -3265,6 +3311,8 @@ impl<A: Application> Runtime<A> {
     }
 
     fn key_press(&mut self, press: &KeyPress) -> Result<bool, AppError> {
+        let _input_time =
+            dispatch_context::enter_input_time(self.input_time_ms(), self.scope_epoch);
         // The composition owns the keys. Enter commits the candidate.
         if self.editors.values().any(|editor| editor.is_composing()) {
             return Ok(false);
@@ -3362,7 +3410,7 @@ impl<A: Application> Runtime<A> {
         let Some(binding) = self.bindings.get(&id) else {
             return Ok(false);
         };
-        let Some(handler) = binding.key_focus_navigation.as_ref() else {
+        let Some(handler) = binding.key_focus_navigation.clone() else {
             return Ok(false);
         };
         let from_editor = binding.key_focus_input != KeyFocusInput::Control;
@@ -3380,8 +3428,15 @@ impl<A: Application> Runtime<A> {
         {
             return Ok(false);
         }
-        let Some(navigation) = handler(press) else {
-            return Ok(false);
+        let navigation = match handler {
+            KeyFocusNavigationHandler::Navigation(handler) => match handler(press) {
+                Some(navigation) => Ok(navigation),
+                None => return Ok(false),
+            },
+            KeyFocusNavigationHandler::FocusOnly(handler) => match handler(press) {
+                Some(target) => Err(target),
+                None => return Ok(false),
+            },
         };
         if press.repeat {
             return Ok(true);
@@ -3390,7 +3445,24 @@ impl<A: Application> Runtime<A> {
         if let (Some(recorder), Some(focused)) = (&mut self.trace, &self.focused) {
             recorder.set_source(focused, trace::Handler::Key);
         }
-        self.apply_focus_navigation(navigation)
+        match navigation {
+            Ok(navigation) => self.apply_focus_navigation(navigation),
+            Err(target) => {
+                if self
+                    .dom
+                    .by_id(&target)
+                    .is_some_and(|node| self.in_scope(node) && self.focus_eligible(node))
+                    && self.focused.as_deref() != Some(target.as_str())
+                {
+                    self.set_focus(Some(target));
+                    self.computed = None;
+                    self.layout_focus = None;
+                    self.ime_area = None;
+                    self.text_drag = None;
+                }
+                Ok(true)
+            }
+        }
     }
 
     fn focus_shortcut(&mut self, source: NodeId, press: &KeyPress) -> bool {

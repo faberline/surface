@@ -144,13 +144,129 @@ function supportsHover() {
 }
 
 /**
- * Check if any inner anchored overlay is currently open inside a modal container
- * (used for Escape layer isolation).
+ * Whether `el` has keyboard (`:focus-visible`) focus. Browsers without the
+ * selector count every focus as visible.
+ * @param {EventTarget | null} el
+ * @returns {boolean}
+ */
+function isFocusVisible(el) {
+  if (!(el instanceof Element)) return false;
+  try {
+    return el.matches(":focus-visible");
+  } catch (_error) {
+    return true;
+  }
+}
+
+/**
+ * Whether `el` edits text, so arrow, Home and End keys move its caret.
+ * @param {Element} el
+ * @returns {boolean}
+ */
+function isTextEntry(el) {
+  if (el instanceof HTMLElement && el.isContentEditable) return true;
+  if (el.tagName === "TEXTAREA") return true;
+  if (el.tagName !== "INPUT") return false;
+  const type = (el.getAttribute("type") || "text").toLowerCase();
+  return ![
+    "button",
+    "checkbox",
+    "color",
+    "file",
+    "hidden",
+    "image",
+    "radio",
+    "reset",
+    "submit",
+  ].includes(type);
+}
+
+/**
+ * Check if an inner anchored overlay that holds focus is open inside a modal
+ * container (used for Escape layer isolation).
+ *
+ * Only an overlay that contains `document.activeElement` counts. An overlay
+ * that stayed open after focus left it cannot receive the Escape key, so it
+ * must not stop the outer layer from closing.
  * @param {Element} container
  * @returns {boolean}
  */
 function hasOpenInnerOverlay(container) {
-  return container.querySelector(OPEN_INNER_OVERLAY_SELECTOR) !== null;
+  return findFocusedInnerOverlay(container) !== null;
+}
+
+/**
+ * @param {Element} container
+ * @returns {Element | null}
+ */
+function findFocusedInnerOverlay(container) {
+  const active = typeof document !== "undefined" ? document.activeElement : null;
+  if (!active) return null;
+  for (const overlay of container.querySelectorAll(OPEN_INNER_OVERLAY_SELECTOR)) {
+    if (overlay.contains(active)) return overlay;
+  }
+  return null;
+}
+
+/**
+ * A close request (`cancel` event without a key, such as the Android back
+ * gesture) on a modal: close the focused inner overlay first by sending it
+ * the Escape key its own handler listens for.
+ * @param {Element} container
+ * @param {Event} event
+ */
+function closeInnerOverlayOnCancel(container, event) {
+  if (!hasOpenInnerOverlay(container)) return;
+  event.preventDefault();
+  const active = document.activeElement;
+  if (active) {
+    active.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
+    );
+  }
+}
+
+/**
+ * Close an overlay when focus leaves its host element.
+ * @param {Element} host
+ * @param {() => void} close
+ * @param {AbortSignal} signal
+ */
+function closeOnFocusOut(host, close, signal) {
+  // A press inside the host can blur to `<body>` (a non-focusable option)
+  // before its click lands. Keep the overlay open until that click is done.
+  let pressInside = false;
+  host.addEventListener(
+    "pointerdown",
+    () => {
+      pressInside = true;
+    },
+    { signal, capture: true }
+  );
+  const endPress = () => {
+    setTimeout(() => {
+      pressInside = false;
+    }, 0);
+  };
+  document.addEventListener("pointerup", endPress, { signal, capture: true });
+  document.addEventListener("pointercancel", endPress, { signal, capture: true });
+  host.addEventListener(
+    "focusout",
+    (event) => {
+      if (pressInside) return;
+      const next = /** @type {FocusEvent} */ (event).relatedTarget;
+      if (next instanceof Node) {
+        if (!host.contains(next)) close();
+        return;
+      }
+      // No related target: focus left the document, or the focused node was
+      // removed while its content rebuilt. Decide once focus has settled.
+      setTimeout(() => {
+        if (!pressInside && !host.contains(document.activeElement)) close();
+      }, 0);
+    },
+    { signal }
+  );
 }
 
 /**
@@ -211,9 +327,12 @@ function createTypeahead(getItems, getLabel, onMatch) {
     timer = setTimeout(reset, TYPEAHEAD_TIMEOUT_MS);
 
     const activeIdx = items.indexOf(/** @type {HTMLElement} */ (document.activeElement));
-    const startIdx = isRepeat
-      ? (activeIdx + 1) % items.length
-      : Math.max(0, activeIdx);
+    // A single character searches from the next item (WAI-ARIA APG, and the
+    // Canvas `MenuTypeahead`); a longer prefix keeps the current item.
+    const startIdx =
+      nextBuffer.length === 1
+        ? (activeIdx + 1) % items.length
+        : Math.max(0, activeIdx);
 
     for (let offset = 0; offset < items.length; offset += 1) {
       const idx = (startIdx + offset) % items.length;
@@ -404,7 +523,18 @@ function attachMenuController(cfg) {
         event.preventDefault();
         const items = enabledItems();
         setOpen(true, Math.max(0, items.length - 1), false);
-      } else if (event.key === "Escape" && isOpen()) {
+      }
+    },
+    { signal }
+  );
+
+  // Handle Escape on `root` so any focused descendant inside the open menu
+  // container (trigger, list, split-button leading action, etc.) closes the
+  // menu first and isolates Escape from enclosing modals.
+  root.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape" && isOpen() && !event.defaultPrevented) {
         event.preventDefault();
         event.stopPropagation();
         setOpen(false, undefined, true);
@@ -416,12 +546,6 @@ function attachMenuController(cfg) {
   list.addEventListener(
     "keydown",
     (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        setOpen(false, undefined, true);
-        return;
-      }
       if (event.key === "Tab") {
         setOpen(false, undefined, false);
         return;
@@ -814,11 +938,7 @@ export class SurfaceDialogElement extends SurfaceElement {
 
     dialog.addEventListener(
       "cancel",
-      (event) => {
-        if (hasOpenInnerOverlay(dialog)) {
-          event.preventDefault();
-        }
-      },
+      (event) => closeInnerOverlayOnCancel(dialog, event),
       { signal }
     );
 
@@ -1466,7 +1586,9 @@ export class SurfaceButtonGroupElement extends SurfaceElement {
         if (idx >= 0) applyRovingTabindex(enabled, idx, false);
 
         if (selection === "single") {
-          for (const el of enabled) {
+          // Clear every item, including a disabled one that SSR pre-selected,
+          // so single-select never shows two selections.
+          for (const el of root.querySelectorAll(".sm-button-group__item")) {
             const sel = el === item;
             el.classList.toggle("sm-button-group__item--selected", sel);
             el.setAttribute("aria-pressed", sel ? "true" : "false");
@@ -1657,11 +1779,18 @@ export class SurfaceScrollFieldElement extends SurfaceElement {
       if (input && !input.disabled) {
         const min = Number.parseFloat(input.min);
         const max = Number.parseFloat(input.max);
-        const step = Number.parseFloat(input.step) || 1;
-        const cur = Number.parseFloat(input.value) || min;
-        let next = cur + delta * step;
-        if (next > max) next = looping ? min : max;
-        if (next < min) next = looping ? max : min;
+        const hasMin = Number.isFinite(min);
+        const hasMax = Number.isFinite(max);
+        const rawStep = Number.parseFloat(input.step);
+        const step = Number.isFinite(rawStep) && rawStep > 0 ? rawStep : 1;
+        const parsed = Number.parseFloat(input.value);
+        // 0 is a value, not a missing one. Without a value, start at min or 0.
+        const cur = Number.isFinite(parsed) ? parsed : hasMin ? min : 0;
+        // Round to the step's decimals so 0.1 steps do not drift.
+        const decimals = (String(step).split(".")[1] || "").length;
+        let next = Number((cur + delta * step).toFixed(decimals));
+        if (hasMax && next > max) next = looping && hasMin ? min : max;
+        if (hasMin && next < min) next = looping && hasMax ? max : min;
         input.value = String(next);
         input.setAttribute("aria-valuenow", String(next));
         syncWheel(next);
@@ -1743,6 +1872,7 @@ export class SurfaceSearchElement extends SurfaceElement {
       this.querySelector('[role="listbox"]')
     );
     let activeIdx = -1;
+    let suppressOpenOnFocus = false;
 
     const visibleOptions = () =>
       list
@@ -1841,6 +1971,7 @@ export class SurfaceSearchElement extends SurfaceElement {
     input.addEventListener(
       "focus",
       () => {
+        if (suppressOpenOnFocus) return;
         if (list) {
           filterOptions();
           setListOpen(true);
@@ -1868,11 +1999,7 @@ export class SurfaceSearchElement extends SurfaceElement {
             activateOption(opts[activeIdx]);
           }
         } else if (event.key === "Escape") {
-          if (list && !list.hidden) {
-            event.preventDefault();
-            event.stopPropagation();
-            setListOpen(false);
-          } else if (input.value.length > 0) {
+          if ((!list || list.hidden) && input.value.length > 0) {
             event.preventDefault();
             event.stopPropagation();
             input.value = "";
@@ -1885,20 +2012,50 @@ export class SurfaceSearchElement extends SurfaceElement {
       { signal }
     );
 
+    // Handle open-listbox Escape on `root` so pressing Escape while focus is
+    // on a sibling inside `.sm-search--open` (such as the clear button) closes
+    // the listbox, restores focus to `input`, and isolates outer modals.
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape" && list && !list.hidden && !event.defaultPrevented) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (document.activeElement !== input) {
+            suppressOpenOnFocus = true;
+            input.focus();
+            suppressOpenOnFocus = false;
+          }
+          setListOpen(false);
+        }
+      },
+      { signal }
+    );
+
     if (list) {
       list.addEventListener(
         "click",
         (event) => {
-          const opt = event.target instanceof Element
-            ? event.target.closest('[role="option"]')
-            : null;
-          if (opt instanceof HTMLElement) {
-            activateOption(opt);
+          const target = event.target instanceof Element ? event.target : null;
+          const opt = target ? target.closest('[role="option"]') : null;
+          if (!(opt instanceof HTMLElement)) return;
+          // The user clicked the option's own link or button: its native
+          // activation already runs. Calling `.click()` again would run a
+          // command or submit twice.
+          const native = target ? target.closest("a[href], button") : null;
+          if (native && opt.contains(native)) {
+            setListOpen(false);
+            return;
           }
+          activateOption(opt);
         },
         { signal }
       );
     }
+
+    // Tabbing out leaves no stale `.sm-search--open` behind, so an outer
+    // dialog, sheet or drawer still closes on Escape.
+    closeOnFocusOut(this, () => setListOpen(false), signal);
 
     if (clearBtn) {
       clearBtn.addEventListener(
@@ -2041,11 +2198,7 @@ export class SurfaceSheetElement extends SurfaceElement {
     if (isModal) {
       sheet.addEventListener(
         "cancel",
-        (event) => {
-          if (hasOpenInnerOverlay(sheet)) {
-            event.preventDefault();
-          }
-        },
+        (event) => closeInnerOverlayOnCancel(sheet, event),
         { signal }
       );
       sheet.addEventListener(
@@ -2124,6 +2277,46 @@ export class SurfaceCarouselElement extends SurfaceElement {
       nextBtn.addEventListener("click", () => goTo(activeIdx + 1, false), { signal });
     }
 
+    // A manual scroll or swipe moves the active slide too, so the buttons
+    // step from where the user is, not from a stale index.
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    let scrollTimer = null;
+    const syncFromScroll = () => {
+      scrollTimer = null;
+      const items = slides();
+      if (items.length === 0) return;
+      const rtl = isRtl(track);
+      const trackRect = track.getBoundingClientRect();
+      let nearest = activeIdx;
+      let best = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < items.length; i += 1) {
+        const rect = items[i].getBoundingClientRect();
+        const distance = rtl
+          ? Math.abs(trackRect.right - rect.right)
+          : Math.abs(rect.left - trackRect.left);
+        if (distance < best) {
+          best = distance;
+          nearest = i;
+        }
+      }
+      if (nearest !== activeIdx) {
+        activeIdx = nearest;
+        applyRovingTabindex(items, activeIdx, false);
+        syncButtons();
+      }
+    };
+    track.addEventListener(
+      "scroll",
+      () => {
+        if (scrollTimer !== null) clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(syncFromScroll, 120);
+      },
+      { signal, passive: true }
+    );
+    signal.addEventListener("abort", () => {
+      if (scrollTimer !== null) clearTimeout(scrollTimer);
+    });
+
     track.addEventListener(
       "keydown",
       (event) => {
@@ -2200,6 +2393,12 @@ export class SurfaceListElement extends SurfaceElement {
         if (!(target instanceof Element)) return;
         const li = target.closest(".sm-list__item");
         if (li && ul.contains(li)) {
+          // A click on an inner action control (button, link, checkbox,
+          // disclosure) runs that control only, not the row selection.
+          const interactive = target.closest(INTERACTIVE_SELECTOR);
+          if (interactive && interactive !== li && li.contains(interactive)) {
+            return;
+          }
           toggleSelect(li);
         }
       },
@@ -2309,6 +2508,10 @@ export class SurfaceTooltipElement extends SurfaceElement {
       if (vw === 0 || vh === 0) return;
 
       let next = preferred;
+      // `start` and `end` are logical: in RTL, start is the right side.
+      const rtl = isRtl(root);
+      const spaceStart = rtl ? vw - trigRect.right : trigRect.left;
+      const spaceEnd = rtl ? trigRect.left : vw - trigRect.right;
       if (next === "top" && trigRect.top - popRect.height < VIEWPORT_SAFE_INSET) {
         next = "bottom";
       } else if (
@@ -2316,12 +2519,9 @@ export class SurfaceTooltipElement extends SurfaceElement {
         trigRect.bottom + popRect.height > vh - VIEWPORT_SAFE_INSET
       ) {
         next = "top";
-      } else if (next === "start" && trigRect.left - popRect.width < VIEWPORT_SAFE_INSET) {
+      } else if (next === "start" && spaceStart - popRect.width < VIEWPORT_SAFE_INSET) {
         next = "end";
-      } else if (
-        next === "end" &&
-        trigRect.right + popRect.width > vw - VIEWPORT_SAFE_INSET
-      ) {
+      } else if (next === "end" && spaceEnd - popRect.width < VIEWPORT_SAFE_INSET) {
         next = "start";
       }
       root.setAttribute("data-sm-placement", next);
@@ -2353,7 +2553,15 @@ export class SurfaceTooltipElement extends SurfaceElement {
 
     trigger.addEventListener("pointerenter", scheduleShow, { signal });
     trigger.addEventListener("pointerleave", scheduleHide, { signal });
-    trigger.addEventListener("focusin", show, { signal });
+    // Show on keyboard focus only. A mouse or touch press also focuses the
+    // control, and must not open the tooltip.
+    trigger.addEventListener(
+      "focusin",
+      (event) => {
+        if (isFocusVisible(event.target)) show();
+      },
+      { signal }
+    );
     trigger.addEventListener("focusout", scheduleHide, { signal });
 
     if (isRich) {
@@ -2363,16 +2571,18 @@ export class SurfaceTooltipElement extends SurfaceElement {
       popup.addEventListener("focusout", scheduleHide, { signal });
     }
 
+    // Capture phase: a visible tooltip takes the first Escape, before an
+    // outer dialog, sheet or drawer sees it (WCAG 1.4.13 dismissable).
     document.addEventListener(
       "keydown",
       (event) => {
-        if (event.key === "Escape" && !popup.hidden) {
+        if (event.key === "Escape" && !popup.hidden && !event.defaultPrevented) {
           event.preventDefault();
           event.stopPropagation();
           hide();
         }
       },
-      { signal }
+      { signal, capture: true }
     );
   }
 
@@ -2393,16 +2603,55 @@ export class SurfaceToolbarElement extends SurfaceElement {
     if (!bar) return;
 
     const isVertical = bar.getAttribute("aria-orientation") === "vertical";
-    const controls = () =>
-      /** @type {HTMLElement[]} */ (
-        Array.from(
-          bar.querySelectorAll("button, a[href], input, select")
-        ).filter(
-          (el) =>
-            !isDisabledEl(el) &&
-            !el.closest('[role="menu"]')
+    const CONTROL_SELECTOR = "button, a[href], input, select, textarea";
+    // A nested composite (segmented button, button group, radio group, tab
+    // list) keeps its own arrow keys and counts as one toolbar stop.
+    const COMPOSITE_SELECTOR =
+      '.sm-segmented, .sm-button-group, [role="radiogroup"], [role="tablist"], [role="listbox"]';
+    const isHidden = (el) =>
+      (el instanceof HTMLInputElement && el.type === "hidden") ||
+      el.closest("[hidden]") !== null;
+    const compositeOf = (el) => {
+      const composite = el.parentElement ? el.parentElement.closest(COMPOSITE_SELECTOR) : null;
+      return composite && bar.contains(composite) && composite !== bar ? composite : null;
+    };
+    /** @type {WeakMap<Element, HTMLElement>} */
+    const lastCompositeStop = new WeakMap();
+    const controls = () => {
+      /** @type {HTMLElement[]} */
+      const stops = [];
+      /** @type {Set<Element>} */
+      const seen = new Set();
+      const all = /** @type {HTMLElement[]} */ (
+        Array.from(bar.querySelectorAll(CONTROL_SELECTOR)).filter(
+          (el) => !isDisabledEl(el) && !isHidden(el) && !el.closest('[role="menu"]')
         )
       );
+      for (const el of all) {
+        const composite = compositeOf(el);
+        if (!composite) {
+          stops.push(el);
+          continue;
+        }
+        if (seen.has(composite)) continue;
+        seen.add(composite);
+        const members = all.filter((m) => compositeOf(m) === composite);
+        const saved = lastCompositeStop.get(composite);
+        const stop =
+          members.find((m) => m.getAttribute("tabindex") === "0") ||
+          (saved && members.includes(saved) ? saved : null) ||
+          members.find(
+            (m) =>
+              m.getAttribute("aria-checked") === "true" ||
+              m.getAttribute("aria-pressed") === "true" ||
+              m.getAttribute("aria-selected") === "true"
+          ) ||
+          members[0];
+        lastCompositeStop.set(composite, stop);
+        stops.push(stop);
+      }
+      return stops;
+    };
 
     const init = controls();
     if (init.length > 0) {
@@ -2410,20 +2659,42 @@ export class SurfaceToolbarElement extends SurfaceElement {
     }
 
     bar.addEventListener(
+      "focusin",
+      (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const current = /** @type {HTMLElement | null} */ (
+          target ? target.closest(CONTROL_SELECTOR) : null
+        );
+        if (!current) return;
+        const composite = compositeOf(current);
+        if (composite) {
+          lastCompositeStop.set(composite, current);
+        }
+      },
+      { signal }
+    );
+
+    bar.addEventListener(
       "keydown",
       (event) => {
+        // A nested control already handled the key.
+        if (event.defaultPrevented) return;
         if (event.target instanceof Element && event.target.closest('[role="menu"]')) {
           return;
         }
-        const items = controls();
-        if (items.length === 0) return;
+        const target = event.target instanceof Element ? event.target : null;
         const current = /** @type {HTMLElement | null} */ (
-          event.target instanceof Element
-            ? event.target.closest("button, a[href], input, select")
-            : null
+          target ? target.closest(CONTROL_SELECTOR) : null
         );
         if (!current) return;
-        const idx = items.indexOf(current);
+        // Text entry keeps its caret keys.
+        if (isTextEntry(current)) return;
+        const items = controls();
+        if (items.length === 0) return;
+        const composite = compositeOf(current);
+        const idx = composite
+          ? items.findIndex((el) => compositeOf(el) === composite)
+          : items.indexOf(current);
         if (idx < 0) return;
 
         const rtl = isRtl(bar);
@@ -2490,6 +2761,39 @@ export class SurfaceDatePickerElement extends SurfaceElement {
       "January", "February", "March", "April", "May", "June",
       "July", "August", "September", "October", "November", "December",
     ];
+    const WEEKDAY_NAMES = [
+      "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+    ];
+    // With an explicit `lang` on the picker or an ancestor, month titles and
+    // day names follow that locale. Without one they stay English, the same
+    // as the server-rendered grid.
+    const langHost = this.closest("[lang]");
+    const locale = langHost ? langHost.getAttribute("lang") || "" : "";
+    const makeFormat = (options) => {
+      if (!locale || typeof Intl === "undefined") return null;
+      try {
+        return new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+      } catch (_error) {
+        return null;
+      }
+    };
+    const titleFormat = makeFormat({ month: "long", year: "numeric" });
+    const dayFormat = makeFormat({
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+    const monthTitle = (y, m) =>
+      titleFormat
+        ? titleFormat.format(new Date(Date.UTC(y, m - 1, 1)))
+        : `${MONTH_NAMES[m - 1]} ${y}`;
+    const dayName = (y, m, d) => {
+      const date = new Date(Date.UTC(y, m - 1, d));
+      return dayFormat
+        ? dayFormat.format(date)
+        : `${WEEKDAY_NAMES[date.getUTCDay()]}, ${MONTH_NAMES[m - 1]} ${d}, ${y}`;
+    };
 
     let viewYear = Number.parseInt(monthLabel?.getAttribute("data-sm-year") || "2026", 10);
     let viewMonth = Number.parseInt(monthLabel?.getAttribute("data-sm-month") || "12", 10);
@@ -2510,7 +2814,7 @@ export class SurfaceDatePickerElement extends SurfaceElement {
       const tbody = grid.querySelector("tbody");
       if (!tbody) return;
 
-      const title = `${MONTH_NAMES[viewMonth - 1]} ${viewYear}`;
+      const title = monthTitle(viewYear, viewMonth);
       if (monthLabel) {
         monthLabel.textContent = title;
         monthLabel.setAttribute("data-sm-year", String(viewYear));
@@ -2532,7 +2836,22 @@ export class SurfaceDatePickerElement extends SurfaceElement {
 
       const rows = Math.ceil((blanks + daysInMonth) / 7);
       let d = 1;
-      const targetDay = Math.max(1, Math.min(daysInMonth, focusDayNumber || 1));
+      const isOut = (day) => {
+        const iso = formatIso(viewYear, viewMonth, day);
+        return Boolean((minVal && iso < minVal) || (maxVal && iso > maxVal));
+      };
+      // The tab stop must be an enabled day, the same fallback as SSR: the
+      // requested day, else the nearest enabled day, else none.
+      let targetDay = Math.max(1, Math.min(daysInMonth, focusDayNumber || 1));
+      if (isOut(targetDay)) {
+        let best = 0;
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          if (!isOut(day) && (best === 0 || Math.abs(day - targetDay) < Math.abs(best - targetDay))) {
+            best = day;
+          }
+        }
+        targetDay = best;
+      }
 
       for (let r = 0; r < rows; r += 1) {
         const tr = document.createElement("tr");
@@ -2549,16 +2868,16 @@ export class SurfaceDatePickerElement extends SurfaceElement {
             btn.type = "button";
             btn.className = "sm-date-picker__day";
             btn.setAttribute("data-sm-date", iso);
+            btn.setAttribute("aria-label", dayName(viewYear, viewMonth, d));
             btn.textContent = String(d);
 
             const isSel = iso === selStart || (selEnd && iso === selEnd);
             const inRange = selStart && selEnd && iso > selStart && iso < selEnd;
             if (isSel) btn.classList.add("sm-date-picker__day--selected");
             else if (inRange) btn.classList.add("sm-date-picker__day--in-range");
-            btn.setAttribute("aria-selected", isSel ? "true" : "false");
+            td.setAttribute("aria-selected", isSel ? "true" : "false");
 
-            const outOfBounds = (minVal && iso < minVal) || (maxVal && iso > maxVal);
-            if (outOfBounds) btn.disabled = true;
+            if (isOut(d)) btn.disabled = true;
             btn.setAttribute("tabindex", d === targetDay ? "0" : "-1");
 
             td.appendChild(btn);
@@ -2570,9 +2889,16 @@ export class SurfaceDatePickerElement extends SurfaceElement {
       }
 
       if (typeof focusDayNumber === "number") {
-        const focusBtn = tbody.querySelector('.sm-date-picker__day[tabindex="0"]');
-        if (focusBtn instanceof HTMLElement && !focusBtn.hasAttribute("disabled")) {
+        const focusBtn = tbody.querySelector('.sm-date-picker__day[tabindex="0"]:not(:disabled)');
+        if (focusBtn instanceof HTMLElement) {
           focusBtn.focus();
+        } else {
+          // Every day of this month is out of range. Keep focus inside the
+          // panel (on a month button) so Escape and Tab still work.
+          const nav = panel.querySelector(
+            "[data-sm-date-prev]:not(:disabled), [data-sm-date-next]:not(:disabled)"
+          );
+          if (nav instanceof HTMLElement) nav.focus();
         }
       }
     };
@@ -2669,15 +2995,24 @@ export class SurfaceDatePickerElement extends SurfaceElement {
       { signal }
     );
 
-    panel.addEventListener(
+    // Handle Escape on `root` so any focused control inside `.sm-date-picker--open`
+    // (day button, month nav, toggle button, or date input) closes the picker
+    // first and isolates enclosing dialogs/sheets/drawers.
+    root.addEventListener(
       "keydown",
       (event) => {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && isOpen() && !event.defaultPrevented) {
           event.preventDefault();
           event.stopPropagation();
           setOpen(false, true);
-          return;
         }
+      },
+      { signal }
+    );
+
+    panel.addEventListener(
+      "keydown",
+      (event) => {
         const dayBtn = event.target instanceof Element
           ? event.target.closest(".sm-date-picker__day")
           : null;
@@ -2751,6 +3086,18 @@ export class SurfaceDatePickerElement extends SurfaceElement {
       }
     };
 
+    if (!isModal) {
+      // Tabbing out of the docked picker closes it, so no stale
+      // `.sm-date-picker--open` blocks an outer layer's Escape.
+      closeOnFocusOut(
+        this,
+        () => {
+          if (isOpen()) setOpen(false, false);
+        },
+        signal
+      );
+    }
+
     document.addEventListener(
       "click",
       (event) => {
@@ -2819,8 +3166,15 @@ export class SurfaceTimePickerElement extends SurfaceElement {
       }
 
       if (emitChange) {
+        committed = nativeInput.value;
         nativeInput.dispatchEvent(new Event("change", { bubbles: true }));
       }
+    };
+
+    // The value the form would submit, kept current on every keystroke.
+    let committed = nativeInput.value;
+    const syncNative = () => {
+      nativeInput.value = `${pad2(hour24)}:${pad2(minute)}`;
     };
 
     hourInput.addEventListener(
@@ -2874,6 +3228,7 @@ export class SurfaceTimePickerElement extends SurfaceElement {
           } else {
             hour24 = Math.max(0, Math.min(23, parsed));
           }
+          syncNative();
           if (digits.length >= 2) {
             syncAll(true);
             minuteInput.focus();
@@ -2890,6 +3245,7 @@ export class SurfaceTimePickerElement extends SurfaceElement {
         const parsed = Number.parseInt(digits, 10);
         if (Number.isFinite(parsed)) {
           minute = Math.max(0, Math.min(59, parsed));
+          syncNative();
           if (digits.length >= 2) {
             syncAll(true);
           }
@@ -2897,6 +3253,21 @@ export class SurfaceTimePickerElement extends SurfaceElement {
       },
       { signal }
     );
+
+    // A single typed digit is a complete edit too. Commit it when the field
+    // changes or loses focus, so the named `<input type="time">` submits it.
+    for (const field of [hourInput, minuteInput]) {
+      const commit = () => {
+        const before = committed;
+        syncAll(false);
+        if (nativeInput.value !== before) {
+          committed = nativeInput.value;
+          nativeInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      };
+      field.addEventListener("change", commit, { signal });
+      field.addEventListener("blur", commit, { signal });
+    }
 
     nativeInput.addEventListener(
       "change",
@@ -2908,6 +3279,7 @@ export class SurfaceTimePickerElement extends SurfaceElement {
           if (Number.isFinite(h) && h >= 0 && h <= 23 && Number.isFinite(m) && m >= 0 && m <= 59) {
             hour24 = h;
             minute = m;
+            committed = nativeInput.value;
             syncAll(false);
           }
         }

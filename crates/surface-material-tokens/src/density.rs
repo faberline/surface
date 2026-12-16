@@ -100,6 +100,49 @@ impl Density {
     }
 }
 
+/// The visual size of one component family at each density step.
+///
+/// Most families follow [`Density::scale_height`] (`-4 dp` per step). The
+/// MD3 UX contract gives some families a different curve (tables, toolbars,
+/// banners, navigation items). Each such curve is defined once here, and
+/// both the Canvas components and the generated `tokens.css`
+/// (`--sm-<family>-density-height` per `data-sm-density`) read it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DensityCurve {
+    pub standard: f32,
+    pub comfortable: f32,
+    pub compact: f32,
+    pub dense: f32,
+}
+
+impl DensityCurve {
+    pub const fn new(standard: f32, comfortable: f32, compact: f32, dense: f32) -> Self {
+        Self {
+            standard,
+            comfortable,
+            compact,
+            dense,
+        }
+    }
+
+    /// The size at `density`.
+    pub const fn at(self, density: Density) -> f32 {
+        match density {
+            Density::Standard => self.standard,
+            Density::Comfortable => self.comfortable,
+            Density::Compact => self.compact,
+            Density::Dense => self.dense,
+        }
+    }
+}
+
+impl Density {
+    /// The size of a family with a contract-defined curve at this density.
+    pub const fn resolve(self, curve: DensityCurve) -> f32 {
+        curve.at(self)
+    }
+}
+
 impl fmt::Display for Density {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.as_str())

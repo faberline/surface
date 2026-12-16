@@ -4,9 +4,7 @@ use surface::{
 };
 use surface_app::{CursorStyle, DisplayContrast, SystemColorPair, View};
 
-use crate::{
-    motion::MotionSpeed, ButtonTargetDensity, Density, IconButtonKind, Theme, VectorIcon,
-};
+use crate::{motion::MotionSpeed, ButtonTargetDensity, Density, IconButtonKind, Theme, VectorIcon};
 use surface_material_tokens::components::icon_button as tok;
 
 const MIN_TARGET: f32 = 48.;

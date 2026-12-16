@@ -5,7 +5,7 @@ mod submenu;
 mod typeahead;
 mod vertical;
 
-use std::{cell::RefCell, rc::Rc};
+use std::rc::Rc;
 
 use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style, TextAlignment};
 use surface_app::{
@@ -20,7 +20,11 @@ use crate::{
 };
 pub use motion::MenuPopupMotion;
 pub use submenu::{CommandMenuRow, CommandMenuSubmenu, CommandMenuWithSubmenusOptions};
-pub use typeahead::{MenuTypeahead, MenuTypeaheadItem, TYPEAHEAD_TIMEOUT_MS};
+pub(crate) use typeahead::{
+    make_item_focus_handler, make_item_typeahead_handler, state_for as typeahead_state_for,
+    OwnedTypeaheadItem,
+};
+pub use typeahead::{MenuTypeahead, MenuTypeaheadItem, SharedMenuTypeahead, TYPEAHEAD_TIMEOUT_MS};
 pub use vertical::{
     VerticalChoiceMenuAppearance, VerticalChoiceMenuGroup, VerticalCommandMenuGroup,
     VerticalDetailMenuAppearance, VerticalMenuDetailGroup, VerticalMenuDetailItem,
@@ -47,6 +51,9 @@ pub struct MenuAtOptions<'a> {
     pub position: (f32, f32),
     /// Window viewport `(width, height)` for automatic edge-collision flipping
     /// (`Below ↔ Above`, `Trailing ↔ Leading`) within the 8 dp safe inset.
+    /// `None` uses the viewport the runtime reported to the view being built
+    /// ([`surface_app::view_viewport`]); set it to place a menu in a smaller
+    /// region than the window.
     pub viewport: Option<(f32, f32)>,
     /// Preferred menu width in dp (clamped to `112..=280 dp`).
     pub preferred_width: f32,
@@ -234,7 +241,9 @@ impl Theme {
         let item_height = self.menu_item_height();
         let outer_padding = self.menu_outer_padding();
         let desired_height = desired_height_for(
-            entries.iter().map(|entry| entry_height_for(entry, item_height)),
+            entries
+                .iter()
+                .map(|entry| entry_height_for(entry, item_height)),
             outer_padding,
             measurement,
         );
@@ -273,11 +282,62 @@ impl Theme {
     /// Build an anchored command menu with live 500 ms keyboard typeahead across
     /// all enabled items (in addition to `ArrowUp`/`ArrowDown`, `Home`/`End`, and
     /// `Escape` focus restoration).
+    ///
+    /// The 500 ms buffer is kept per menu ID, so it survives the rebuild that
+    /// `on_typeahead_focus` causes. Use
+    /// [`Self::command_menu_with_typeahead_state`] to own the buffer instead.
     pub fn command_menu_with_typeahead<'a, M: Clone + 'static>(
         &self,
         options: CommandMenuOptions<'_>,
         trigger: View<M>,
         entries: impl IntoIterator<Item = CommandMenuEntry<'a, M>>,
+        on_typeahead_focus: impl Fn(&str) -> M + 'static,
+        on_dismiss: M,
+        measurement: &CommandMenuMeasurement,
+    ) -> View<M> {
+        self.command_menu_typeahead_impl(
+            options,
+            trigger,
+            entries,
+            None,
+            on_typeahead_focus,
+            on_dismiss,
+            measurement,
+        )
+    }
+
+    /// [`Self::command_menu_with_typeahead`] with a caller-owned buffer.
+    /// Keep `state` in the application model (or a reactive controller) so
+    /// a multi-character prefix survives every rebuild.
+    #[allow(clippy::too_many_arguments)]
+    pub fn command_menu_with_typeahead_state<'a, M: Clone + 'static>(
+        &self,
+        options: CommandMenuOptions<'_>,
+        trigger: View<M>,
+        entries: impl IntoIterator<Item = CommandMenuEntry<'a, M>>,
+        state: &SharedMenuTypeahead,
+        on_typeahead_focus: impl Fn(&str) -> M + 'static,
+        on_dismiss: M,
+        measurement: &CommandMenuMeasurement,
+    ) -> View<M> {
+        self.command_menu_typeahead_impl(
+            options,
+            trigger,
+            entries,
+            Some(state),
+            on_typeahead_focus,
+            on_dismiss,
+            measurement,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn command_menu_typeahead_impl<'a, M: Clone + 'static>(
+        &self,
+        options: CommandMenuOptions<'_>,
+        trigger: View<M>,
+        entries: impl IntoIterator<Item = CommandMenuEntry<'a, M>>,
+        state: Option<&SharedMenuTypeahead>,
         on_typeahead_focus: impl Fn(&str) -> M + 'static,
         on_dismiss: M,
         measurement: &CommandMenuMeasurement,
@@ -294,7 +354,9 @@ impl Theme {
         let item_height = self.menu_item_height();
         let outer_padding = self.menu_outer_padding();
         let desired_height = desired_height_for(
-            entries.iter().map(|entry| entry_height_for(entry, item_height)),
+            entries
+                .iter()
+                .map(|entry| entry_height_for(entry, item_height)),
             outer_padding,
             measurement,
         );
@@ -324,7 +386,7 @@ impl Theme {
             .rev()
             .find_map(enabled_entry_id)
             .map(str::to_owned);
-        let state = Rc::new(RefCell::new((MenuTypeahead::new(), None)));
+        let state = typeahead::state_for(options.id, state);
         let on_focus: Rc<dyn Fn(&str) -> M> = Rc::new(on_typeahead_focus);
         let rows = entries.into_iter().map(|entry| match entry {
             CommandMenuEntry::Item(item) => {
@@ -377,11 +439,42 @@ impl Theme {
                 .map(|entry| entry_height_for(entry, item_height))
                 .sum::<f32>();
         let bounds = resolve_menu_at_bounds(&options, desired_height);
-        let first = entries.iter().find_map(enabled_entry_id).or_else(|| entries.iter().find_map(entry_id)).map(str::to_owned);
-        let last = entries.iter().rev().find_map(enabled_entry_id).map(str::to_owned);
-        let rows = entries
-            .into_iter()
-            .map(|entry| themed.flat_command_menu_row(entry, options.direction, None));
+        let first = entries
+            .iter()
+            .find_map(enabled_entry_id)
+            .or_else(|| entries.iter().find_map(entry_id))
+            .map(str::to_owned);
+        let last = entries
+            .iter()
+            .rev()
+            .find_map(enabled_entry_id)
+            .map(str::to_owned);
+        let owned_items: Rc<Vec<typeahead::OwnedTypeaheadItem>> = Rc::new(
+            entries
+                .iter()
+                .filter_map(|entry| match entry {
+                    CommandMenuEntry::Item(item) => Some(typeahead::OwnedTypeaheadItem {
+                        id: item.id.to_owned(),
+                        label: item.label.to_owned(),
+                        disabled: item.disabled,
+                    }),
+                    CommandMenuEntry::Separator { .. } => None,
+                })
+                .collect(),
+        );
+        let state = typeahead::state_for(options.id, None);
+        let rows = entries.into_iter().map(|entry| match entry {
+            CommandMenuEntry::Item(item) => {
+                let item_id = item.id.to_owned();
+                let row = themed.command_menu_item(item, options.direction, None);
+                row.on_key_focus(typeahead::make_item_focus_handler(
+                    Rc::clone(&state),
+                    Rc::clone(&owned_items),
+                    item_id,
+                ))
+            }
+            CommandMenuEntry::Separator { id } => themed.command_menu_separator(id, None),
+        });
         let cmd_opts = CommandMenuOptions {
             id: options.id,
             label: options.name,
@@ -411,10 +504,43 @@ impl Theme {
 
     /// Point-anchored context menu with live 500 ms keyboard typeahead across
     /// enabled items, viewport edge flipping, density scaling, and focus restoration.
+    ///
+    /// The 500 ms buffer is kept per menu ID, so it survives the rebuild that
+    /// `on_typeahead_focus` causes. Use
+    /// [`Self::command_menu_at_with_typeahead_state`] to own the buffer.
     pub fn command_menu_at_with_typeahead<'a, M: Clone + 'static>(
         &self,
         options: MenuAtOptions<'_>,
         entries: impl IntoIterator<Item = CommandMenuEntry<'a, M>>,
+        on_typeahead_focus: impl Fn(&str) -> M + 'static,
+        dismiss: M,
+    ) -> View<M> {
+        self.command_menu_at_typeahead_impl(options, entries, None, on_typeahead_focus, dismiss)
+    }
+
+    /// [`Self::command_menu_at_with_typeahead`] with a caller-owned buffer.
+    pub fn command_menu_at_with_typeahead_state<'a, M: Clone + 'static>(
+        &self,
+        options: MenuAtOptions<'_>,
+        entries: impl IntoIterator<Item = CommandMenuEntry<'a, M>>,
+        state: &SharedMenuTypeahead,
+        on_typeahead_focus: impl Fn(&str) -> M + 'static,
+        dismiss: M,
+    ) -> View<M> {
+        self.command_menu_at_typeahead_impl(
+            options,
+            entries,
+            Some(state),
+            on_typeahead_focus,
+            dismiss,
+        )
+    }
+
+    fn command_menu_at_typeahead_impl<'a, M: Clone + 'static>(
+        &self,
+        options: MenuAtOptions<'_>,
+        entries: impl IntoIterator<Item = CommandMenuEntry<'a, M>>,
+        state: Option<&SharedMenuTypeahead>,
         on_typeahead_focus: impl Fn(&str) -> M + 'static,
         dismiss: M,
     ) -> View<M> {
@@ -451,7 +577,7 @@ impl Theme {
             .rev()
             .find_map(enabled_entry_id)
             .map(str::to_owned);
-        let state = Rc::new(RefCell::new((MenuTypeahead::new(), None)));
+        let state = typeahead::state_for(options.id, state);
         let on_focus: Rc<dyn Fn(&str) -> M> = Rc::new(on_typeahead_focus);
         let rows = entries.into_iter().map(|entry| match entry {
             CommandMenuEntry::Item(item) => {
@@ -764,13 +890,21 @@ fn desired_height_for(
     measurement.content_height.unwrap_or(0.).max(minimum)
 }
 
+/// The viewport a point-anchored menu flips within: the explicit
+/// [`MenuAtOptions::viewport`], else the runtime's viewport while it builds
+/// the view ([`surface_app::view_viewport`]). Reading the runtime viewport
+/// makes the runtime rebuild the view when the window is resized.
+pub(crate) fn menu_at_viewport(options: &MenuAtOptions<'_>) -> Option<(f32, f32)> {
+    options.viewport.or_else(surface_app::view_viewport)
+}
+
 pub(crate) fn resolve_menu_at_bounds(options: &MenuAtOptions<'_>, desired_height: f32) -> Rect {
     let safe_inset = surface_material_tokens::components::menu::SAFE_VIEWPORT_INSET;
     let width = options.preferred_width.clamp(
         surface_material_tokens::components::menu::MIN_WIDTH,
         surface_material_tokens::components::menu::MAX_WIDTH,
     );
-    if let Some((vw, vh)) = options.viewport {
+    if let Some((vw, vh)) = menu_at_viewport(options) {
         if let Some(layout) = place_menu_at_point(
             options.position,
             Rect::new(0., 0., vw, vh),

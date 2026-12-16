@@ -196,10 +196,8 @@ pub fn segmented_button<H: Host>(options: SegmentedButtonOptions<'_, H>) -> Opti
             return None;
         }
         let has_label = seg.label.is_some_and(|l| !l.trim().is_empty());
-        let has_a11y_icon = seg.icon.is_some()
-            && seg
-                .accessible_name
-                .is_some_and(|n| !n.trim().is_empty());
+        let has_a11y_icon =
+            seg.icon.is_some() && seg.accessible_name.is_some_and(|n| !n.trim().is_empty());
         if !has_label && !has_a11y_icon {
             return None;
         }

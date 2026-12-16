@@ -84,7 +84,8 @@ properties emitted in `tokens.css` from the same token definitions:
 - **Web**: `@media (prefers-reduced-motion: reduce)` overrides all
   `--sm-motion-spatial-*` tokens to `0ms linear`, disables corner-morph overshoot,
   scale transforms, and slide translations, and clamps `--sm-motion-effects-*`
-  to `0ms` or opacity-only cross-fades (`<= 100ms linear`). Expressive loading
+  to `0ms` or opacity-only cross-fades (`<= 100ms linear`): component
+  transitions keep only `opacity` at `100ms linear`. Expressive loading
   indicators stop morph-spinning and present a calm opacity pulse or static
   indicator.
 - **Canvas**: When OS Reduce Motion (macOS AppKit Reduce Motion, browser
@@ -132,6 +133,13 @@ In CSS (`tokens.css` / `base.css`):
 Text line heights and icon glyph sizes are never squashed below legibility
 thresholds; vertical padding absorbs the density reduction down to `H_min`.
 
+Families whose row in the table below is not linear (`table` row and header,
+`toolbars`, `banner`, small `app-bars`, `navigation-rail` and
+`navigation-drawer` items) define their curve once as a `DensityCurve` in
+`surface-material-tokens`. Canvas reads it with `Density::resolve`, and
+`tokens.css` emits it as `--sm-<family>-density-height` on `:root` and on each
+`[data-sm-density]` selector.
+
 ### Two-tier cascade (container + per-component override)
 
 1. **Container / Theme tier**:
@@ -141,8 +149,11 @@ thresholds; vertical padding absorbs the density reduction down to `H_min`.
      `<dialog>`, a `<section>`, or any wrapper sets `--sm-density-step` for all
      descendants via standard CSS inheritance.
 2. **Per-component tier**:
-   - **Canvas**: Component option structs expose `density: Option<Density>`.
-     `None` inherits `theme.density`; `Some(d)` overrides only that control.
+   - **Canvas**: `BannerOptions`, `SelectOptions`, `DataTableOptions` and
+     `MenuAtOptions` expose `density: Option<Density>`. `None` inherits
+     `theme.density`; `Some(d)` overrides only that control. Any other
+     component takes a per-control density from the (`Copy`) theme it is built
+     with: `theme.with_density(d).button(..)`.
    - **HTML**: Component option structs expose `.density(Density)` which emits
      `data-sm-density="0|-1|-2|-3"` on that component's root element, overriding
      any ancestor container density.
@@ -151,9 +162,9 @@ thresholds; vertical padding absorbs the density reduction down to `H_min`.
 
 | Mode | Canvas (`Theme::with_target_mode`) | HTML / CSS Media Query | Hit Box Rule |
 | --- | --- | --- | --- |
-| **`TargetMode::Auto`** (default) | Detects pointer vs touch environment (`is_coarse_pointer`) | `@media (pointer: fine)` vs `@media (pointer: coarse)` | **Fine pointer**: hit box matches compact `H_visual` (`28–36dp`) so adjacent toolbar/table/settings controls never overlap or mis-hit. **Coarse pointer**: transparent hit-target expansion (`::before` / invisible padding layer) enforces a minimum `48 × 48 dp` accessible touch target while preserving `H_visual`. |
+| **`TargetMode::Auto`** (default) | Follows `Theme::with_coarse_pointer(bool)` (`hit_target_size_for` takes it directly); without it, `Density::Standard` counts as touch-first and denser scales as fine pointer | `@media (pointer: fine)` vs `@media (pointer: coarse)` | **Fine pointer**: hit box matches compact `H_visual` (`28–36dp`) so adjacent toolbar/table/settings controls never overlap or mis-hit. **Coarse pointer**: transparent hit-target expansion (`::before` / invisible padding layer) enforces a minimum `48 × 48 dp` accessible touch target while preserving `H_visual`. |
 | **`TargetMode::Pointer`** | Always uses compact `H_visual` hit box | `[data-sm-target="pointer"]` | Compact hit box matching visual bounds regardless of input pointer. |
-| **`TargetMode::Touch`** | Always expands hit box to `>= 48 × 48 dp` | `[data-sm-target="touch"]` | Enforces `48 × 48 dp` hit target even on desktop fine pointers. |
+| **`TargetMode::Touch`** | Always expands hit box to `>= 48 × 48 dp` | `[data-sm-target="touch"]`; `@media (pointer: none)` also keeps `48 dp` | Enforces `48 × 48 dp` hit target even on desktop fine pointers. |
 
 ### 40-family visual height & minimum clamp table
 
@@ -199,7 +210,7 @@ scale internal padding, header, or row metrics rather than a single outer height
 | 35 | Comm/Data | `snackbar` | 48 | 44 | 40 | 36 | 36 | Two-line snackbar base 68→min 56 |
 | 36 | Comm/Data | `progress-indicators` | 4 (track) | 4 | 4 | 4 | 4 | Linear track 4dp, Circular diameter 48→32dp at `-3` |
 | 37 | Comm/Data | `loading-indicator` | 48 | 44 | 40 | 32 | 32 | Contained indicator scales 48→32dp while preserving 7-shape silhouette |
-| 38 | Comm/Data | `table` | 52 (row) | 48 | 40 | 36 | 36 | Header row matches (`56→36dp`); horizontal cell padding `16→10dp` |
+| 38 | Comm/Data | `table` | 52 (row) | 48 | 40 | 36 | 36 | Header row `56 / 52 / 44 / 36dp`; horizontal cell padding `16→10dp` |
 | 39 | Pickers | `date-pickers` | 40 (cell) | 36 | 32 | 32 | 32 | Calendar day cell clamps at 32×32dp (48×48dp touch target on coarse) |
 | 40 | Pickers | `time-pickers` | 56 (input) | 52 | 48 | 40 | 40 | Input hour/minute fields clamp at 40dp; clock dial diameter 256→224dp |
 
@@ -279,9 +290,11 @@ viewport edge:
 
 1. **Anchor geometry**:
    - Trigger-anchored overlays use the trigger bounding `Rect`.
-   - Point-anchored context menus (`Theme::menu_at(.., (x, y), ..)`) treat the
-     click point `(x, y)` as a `0×0` (or `1×1`) anchor `Rect` routed through the
-     same `place_menu` collision solver.
+   - Point-anchored context menus (`Theme::menu_at(.., (x, y), ..)`) place the
+     popup at the click point `(x, y)` with `place_menu_at_point`, inside the
+     viewport the runtime reports to the view (`surface_app::view_viewport`)
+     unless `MenuAtOptions::with_viewport` names a smaller region. The runtime
+     rebuilds a view that read the viewport when the window is resized.
 2. **Primary vertical flip (`Below ↔ Above`)**:
    - Preferred placement is below the anchor (`BottomStart` / `BottomEnd`).
    - If the popup overflows the bottom safe inset (`viewport.bottom - safe_inset`)
@@ -307,10 +320,19 @@ When a `Menu` or exposed `Select` popup is open:
   lowercased character to an ephemeral typeahead buffer and resets a **500 ms**
   inactivity timer.
 - Focus immediately moves to the first enabled item whose visible label starts
-  with the buffer (searching forward cyclically from the currently focused item;
-  repeating the same single letter cycles through items starting with that
-  letter).
-- After 500 ms without keystrokes, or when the menu closes, the buffer clears.
+  with the buffer. A single character searches forward cyclically from the item
+  after the focused one (WAI-ARIA APG); a longer prefix keeps the focused item
+  when it still matches. Repeating the same single letter cycles through items
+  starting with that letter.
+- After 500 ms without keystrokes the buffer clears. Web clears it when the
+  menu closes. Canvas keeps the buffer per menu ID (or in a caller-owned
+  `SharedMenuTypeahead`), so it survives the rebuild that each typeahead focus
+  message causes, and times it with the host clock (`Runtime::set_time`), never
+  `std::time::Instant::now`, which panics on `wasm32-unknown-unknown`.
+- Canvas builders with typeahead: `command_menu_with_typeahead`,
+  `command_menu_at_with_typeahead`, `select_with_typeahead` (each with a
+  `*_state` variant), and `menu_at` / `menu_at_with_options` for item views
+  whose root is a `MenuItem` with a stable ID.
 - Pressing `Space` while the buffer is active continues matching multi-word
   labels instead of immediately activating the item; pressing `Space` with an
   empty buffer activates the focused item.
@@ -346,6 +368,13 @@ dismiss their parent modal:
     trigger inside the parent modal.
   - Pressing `Escape` a **second time** (when no inner overlay is open) closes
     the parent `Dialog` / `Sheet` / `Drawer` and restores focus to its opener.
+- On Web only an open inner overlay that contains the focused element blocks
+  the outer layer, and the outer layer also skips an Escape whose
+  `defaultPrevented` is set. `<surface-search>` and the docked
+  `<surface-date-picker>` close when focus leaves them, so no stale open state
+  is left behind. A visible tooltip takes the first Escape in the capture
+  phase. A `cancel` close request (no key) on a modal sends Escape to the
+  focused inner overlay first.
 
 ---
 

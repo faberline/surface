@@ -1,6 +1,6 @@
 use surface::{
-    Cell, CellGrid, CellGridPaint, Color, Corners, EdgeFade, ExtendedDisplayList,
-    ExtendedPaintOp, PaintOp, PathFill, RasterImage, RasterPaint, Rect,
+    Cell, CellGrid, CellGridPaint, Color, Corners, EdgeFade, ExtendedDisplayList, ExtendedPaintOp,
+    PaintOp, PathFill, RasterImage, RasterPaint, Rect,
 };
 use surface_wgpu::{Capture, ExtendedRenderError, Renderer};
 
