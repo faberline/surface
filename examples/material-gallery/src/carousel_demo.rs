@@ -818,6 +818,11 @@ mod tests {
         );
         let probe = Asset::Probe.image();
         assert_eq!((probe.width(), probe.height()), (96, 48));
-        assert!(probe.rgba8().chunks_exact(4).any(|pixel| pixel[3] == 128));
+        assert!(probe
+            .rgba8()
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|pixel| pixel[3] == 128));
     }
 }

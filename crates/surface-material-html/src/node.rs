@@ -3,7 +3,17 @@
 use std::borrow::Cow;
 use std::fmt;
 
+use surface_material_tokens::{Density, MotionScheme, TargetMode};
+
+use crate::button::SubmitAction;
 use crate::host::Host;
+
+/// HTML data attribute controlling the two-tier MD3 density scale (`"0"`, `"-1"`, `"-2"`, `"-3"`).
+pub const DENSITY_ATTR: &str = "data-sm-density";
+/// HTML data attribute controlling the M3 motion scheme (`"expressive"` or `"standard"`).
+pub const MOTION_ATTR: &str = "data-sm-motion";
+/// HTML data attribute controlling hit-target routing (`"auto"`, `"touch"`, or `"pointer"`).
+pub const TARGET_ATTR: &str = "data-sm-target";
 
 /// A node in an HTML component tree.
 ///
@@ -134,6 +144,30 @@ impl<H: Host> Element<H> {
         self.children.push(child);
     }
 
+    /// Set `data-sm-density="0|-1|-2|-3"` on this element (container or component).
+    pub fn density(mut self, density: Density) -> Self {
+        self.push_attr(DENSITY_ATTR, density.as_str());
+        self
+    }
+
+    /// Set `data-sm-motion="expressive|standard"` on this element.
+    pub fn motion(mut self, motion: MotionScheme) -> Self {
+        self.push_attr(MOTION_ATTR, motion.as_str());
+        self
+    }
+
+    /// Set `data-sm-target="auto|touch|pointer"` on this element.
+    pub fn target_mode(mut self, mode: TargetMode) -> Self {
+        self.push_attr(TARGET_ATTR, mode.as_str());
+        self
+    }
+
+    pub(crate) fn push_density(&mut self, density: Option<Density>) {
+        if let Some(d) = density {
+            self.push_attr(DENSITY_ATTR, d.as_str());
+        }
+    }
+
     /// Push caller-supplied `data-*` attributes, rejecting any attribute whose
     /// name does not start with `data-` or contains invalid characters.
     pub(crate) fn push_data_attrs(
@@ -152,6 +186,24 @@ impl<H: Host> Element<H> {
     pub fn into_node(self) -> Node<H> {
         Node::Element(self)
     }
+}
+
+pub(crate) fn apply_submit_attrs<H: Host>(el: &mut Element<H>, submit: SubmitAction) -> Option<()> {
+    if let Some(name) = submit.name {
+        if !name.is_empty() {
+            el.push_attr("name", name);
+        }
+    }
+    if let Some(value) = submit.value {
+        el.push_attr("value", value);
+    }
+    if let Some(form) = submit.form {
+        if !is_valid_id(&form) {
+            return None;
+        }
+        el.push_attr("form", form);
+    }
+    Some(())
 }
 
 pub(crate) fn is_valid_id(id: &str) -> bool {

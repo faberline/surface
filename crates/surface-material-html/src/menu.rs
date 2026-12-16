@@ -2,6 +2,8 @@
 
 use std::borrow::Cow;
 
+use surface_material_tokens::Density;
+
 use crate::button::SubmitAction;
 use crate::host::Host;
 use crate::href::Href;
@@ -20,12 +22,21 @@ pub enum MenuPlacement {
 }
 
 impl MenuPlacement {
-    fn class_name(self) -> &'static str {
+    pub(crate) fn class_name(self) -> &'static str {
         match self {
             Self::BottomStart => "sm-menu--bottom-start",
             Self::BottomEnd => "sm-menu--bottom-end",
             Self::TopStart => "sm-menu--top-start",
             Self::TopEnd => "sm-menu--top-end",
+        }
+    }
+
+    pub(crate) fn data_value(self) -> &'static str {
+        match self {
+            Self::BottomStart => "bottom-start",
+            Self::BottomEnd => "bottom-end",
+            Self::TopStart => "top-start",
+            Self::TopEnd => "top-end",
         }
     }
 }
@@ -112,6 +123,7 @@ pub struct MenuOptions<'a, H: Host> {
     pub entries: Vec<MenuEntry<'a, H>>,
     pub open: bool,
     pub placement: MenuPlacement,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -124,6 +136,7 @@ impl<'a, H: Host> MenuOptions<'a, H> {
             entries: Vec::new(),
             open: false,
             placement: MenuPlacement::BottomStart,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -155,6 +168,11 @@ impl<'a, H: Host> MenuOptions<'a, H> {
 
     pub fn placement(mut self, placement: MenuPlacement) -> Self {
         self.placement = placement;
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -228,6 +246,7 @@ pub fn menu<H: Host>(options: MenuOptions<'_, H>) -> Option<Node<H>> {
     let mut root = Element::new("div")
         .attr("id", options.id.to_owned())
         .attr("class", root_classes.join(" "));
+    root.push_density(options.density);
     root.push_data_attrs(options.data_attrs)?;
     root.push_child(trigger.into_node());
     root.push_child(list.into_node());
@@ -240,7 +259,7 @@ pub fn menu<H: Host>(options: MenuOptions<'_, H>) -> Option<Node<H>> {
     )
 }
 
-fn build_menu_item<H: Host>(item: MenuItem<'_, H>) -> Option<Node<H>> {
+pub(crate) fn build_menu_item<H: Host>(item: MenuItem<'_, H>) -> Option<Node<H>> {
     if item.label.trim().is_empty() {
         return None;
     }

@@ -183,6 +183,18 @@
     --md-sys-motion-state-duration: 200ms;
     --md-sys-motion-state-easing: cubic-bezier(0.2, 0, 0, 1);
 
+    /* M3 Expressive motion scheme (default) */
+    --sm-motion-spatial-fast: 150ms cubic-bezier(0.38, 1.21, 0.22, 1);
+    --sm-motion-spatial-default: 300ms cubic-bezier(0.38, 1.12, 0.22, 1);
+    --sm-motion-spatial-slow: 450ms cubic-bezier(0.38, 1.08, 0.22, 1);
+    --sm-motion-effects-fast: 100ms cubic-bezier(0.31, 0.94, 0.34, 1);
+    --sm-motion-effects-default: 200ms cubic-bezier(0.34, 0.8, 0.34, 1);
+    --sm-motion-effects-slow: 300ms cubic-bezier(0.34, 0.88, 0.34, 1);
+
+    /* Two-tier MD3 density scale */
+    --sm-density-step: 0px;
+    --sm-density-offset: 0px;
+
     /* State layers & accessibility */
     --md-sys-state-hover-opacity: 0.08;
     --md-sys-state-focus-opacity: 0.1;
@@ -263,6 +275,142 @@
     --sm-card-min-height: 48px;
     --sm-card-border-width: 1px;
     --sm-card-mark-size: 24px;
+
+    /* 40-family density clamp limits */
+    --sm-button-min-height: 28px;
+    --sm-button-md-min-height: 44px;
+    --sm-button-lg-min-height: 84px;
+    --sm-button-xl-min-height: 124px;
+    --sm-icon-button-height: 40px;
+    --sm-icon-button-min-height: 28px;
+    --sm-segmented-height: 40px;
+    --sm-segmented-min-height: 28px;
+    --sm-button-group-height: 40px;
+    --sm-button-group-min-height: 28px;
+    --sm-split-button-height: 40px;
+    --sm-split-button-min-height: 28px;
+    --sm-fab-height: 56px;
+    --sm-fab-min-height: 48px;
+    --sm-fab-small-height: 40px;
+    --sm-fab-small-min-height: 36px;
+    --sm-fab-extended-height: 56px;
+    --sm-fab-extended-min-height: 44px;
+    --sm-fab-menu-item-height: 56px;
+    --sm-fab-menu-item-min-height: 44px;
+    --sm-text-field-min-visual-height: 40px;
+    --sm-checkbox-row-height: 40px;
+    --sm-checkbox-min-height: 28px;
+    --sm-radio-row-height: 40px;
+    --sm-radio-min-height: 28px;
+    --sm-switch-row-height: 40px;
+    --sm-switch-min-height: 32px;
+    --sm-slider-height: 44px;
+    --sm-slider-min-height: 32px;
+    --sm-chip-height: 32px;
+    --sm-chip-min-height: 28px;
+    --sm-scroll-field-row-height: 56px;
+    --sm-scroll-field-min-height: 40px;
+    --sm-menu-item-height: 48px;
+    --sm-menu-item-min-height: 32px;
+    --sm-search-bar-height: 56px;
+    --sm-search-bar-min-height: 40px;
+    --sm-dialog-padding: 24px;
+    --sm-dialog-min-padding: 16px;
+    --sm-sheet-padding: 24px;
+    --sm-sheet-min-padding: 16px;
+    --sm-sheet-side-header-height: 64px;
+    --sm-sheet-side-header-min-height: 48px;
+    --sm-carousel-gap: 8px;
+    --sm-carousel-min-gap: 4px;
+    --sm-list-one-line-height: 56px;
+    --sm-list-one-line-min-height: 36px;
+    --sm-list-two-line-height: 72px;
+    --sm-list-two-line-min-height: 52px;
+    --sm-list-three-line-height: 88px;
+    --sm-list-three-line-min-height: 64px;
+    --sm-tooltip-plain-height: 24px;
+    --sm-tooltip-rich-padding: 16px;
+    --sm-tooltip-rich-min-padding: 12px;
+    --sm-app-bar-small-height: 64px;
+    --sm-app-bar-small-min-height: 48px;
+    --sm-nav-bar-height: 80px;
+    --sm-nav-bar-min-height: 56px;
+    --sm-nav-bar-horizontal-height: 64px;
+    --sm-nav-bar-horizontal-min-height: 48px;
+    --sm-nav-rail-item-height: 56px;
+    --sm-nav-rail-item-min-height: 40px;
+    --sm-nav-drawer-item-height: 56px;
+    --sm-nav-drawer-item-min-height: 36px;
+    --sm-tabs-height: 48px;
+    --sm-tabs-min-height: 36px;
+    --sm-toolbar-height: 64px;
+    --sm-toolbar-min-height: 40px;
+    --sm-banner-height: 52px;
+    --sm-banner-min-height: 36px;
+    --sm-snackbar-height: 48px;
+    --sm-snackbar-min-height: 36px;
+    --sm-progress-circular-size: 48px;
+    --sm-progress-circular-min-size: 32px;
+    --sm-loading-size: 48px;
+    --sm-loading-min-size: 32px;
+    --sm-table-header-height: 56px;
+    --sm-table-header-min-height: 36px;
+    --sm-table-row-height: 52px;
+    --sm-table-row-min-height: 36px;
+    --sm-date-cell-size: 40px;
+    --sm-date-cell-min-size: 32px;
+    --sm-time-input-height: 56px;
+    --sm-time-input-min-height: 40px;
+    --sm-time-dial-size: 256px;
+    --sm-time-dial-min-size: 224px;
+  }
+
+  [data-sm-motion="expressive"] {
+    --sm-motion-spatial-fast: 150ms cubic-bezier(0.38, 1.21, 0.22, 1);
+    --sm-motion-spatial-default: 300ms cubic-bezier(0.38, 1.12, 0.22, 1);
+    --sm-motion-spatial-slow: 450ms cubic-bezier(0.38, 1.08, 0.22, 1);
+    --sm-motion-effects-fast: 100ms cubic-bezier(0.31, 0.94, 0.34, 1);
+    --sm-motion-effects-default: 200ms cubic-bezier(0.34, 0.8, 0.34, 1);
+    --sm-motion-effects-slow: 300ms cubic-bezier(0.34, 0.88, 0.34, 1);
+  }
+
+  [data-sm-motion="standard"] {
+    --sm-motion-spatial-fast: 150ms cubic-bezier(0.27, 1.06, 0.18, 1);
+    --sm-motion-spatial-default: 250ms cubic-bezier(0.27, 1.04, 0.18, 1);
+    --sm-motion-spatial-slow: 350ms cubic-bezier(0.27, 1.02, 0.18, 1);
+    --sm-motion-effects-fast: 100ms cubic-bezier(0.31, 0.94, 0.34, 1);
+    --sm-motion-effects-default: 200ms cubic-bezier(0.34, 0.8, 0.34, 1);
+    --sm-motion-effects-slow: 300ms cubic-bezier(0.34, 0.88, 0.34, 1);
+  }
+
+  [data-sm-density="0"] {
+    --sm-density-step: 0px;
+    --sm-density-offset: 0px;
+  }
+  [data-sm-density="-1"] {
+    --sm-density-step: -4px;
+    --sm-density-offset: -4px;
+  }
+  [data-sm-density="-2"] {
+    --sm-density-step: -8px;
+    --sm-density-offset: -8px;
+  }
+  [data-sm-density="-3"] {
+    --sm-density-step: -12px;
+    --sm-density-offset: -12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root,
+    [data-sm-motion="expressive"],
+    [data-sm-motion="standard"] {
+      --sm-motion-spatial-fast: 0ms linear;
+      --sm-motion-spatial-default: 0ms linear;
+      --sm-motion-spatial-slow: 0ms linear;
+      --sm-motion-effects-fast: 100ms linear;
+      --sm-motion-effects-default: 100ms linear;
+      --sm-motion-effects-slow: 100ms linear;
+    }
   }
 
   @media (prefers-contrast: more) {

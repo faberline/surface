@@ -25,7 +25,9 @@
     box-sizing: border-box;
     min-inline-size: var(--sm-menu-min-width);
     max-inline-size: var(--sm-menu-max-width);
-    padding-block: 8px;
+    max-block-size: min(384px, calc(100vh - 16px));
+    overflow-y: auto;
+    padding-block: max(calc(8px + var(--sm-density-step, 0px) * 0.5), 4px);
     border-radius: var(--sm-menu-radius);
     background-color: var(--sm-menu-bg);
     box-shadow: var(--sm-menu-shadow);
@@ -35,21 +37,35 @@
     display: none;
   }
 
-  .sm-menu--bottom-end .sm-menu__list {
+  .sm-menu--bottom-end .sm-menu__list,
+  .sm-menu[data-sm-align="end"] .sm-menu__list,
+  .sm-menu[data-sm-placement="bottom-end"] .sm-menu__list,
+  .sm-menu[data-sm-placement="top-end"] .sm-menu__list {
     inset-inline-start: auto;
     inset-inline-end: 0;
   }
 
-  .sm-menu--top-start .sm-menu__list {
+  .sm-menu[data-sm-align="start"] .sm-menu__list,
+  .sm-menu[data-sm-placement="bottom-start"] .sm-menu__list,
+  .sm-menu[data-sm-placement="top-start"] .sm-menu__list {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+  }
+
+  .sm-menu--top-start .sm-menu__list,
+  .sm-menu--top-end .sm-menu__list,
+  .sm-menu[data-sm-placement="above"] .sm-menu__list,
+  .sm-menu[data-sm-placement="top-start"] .sm-menu__list,
+  .sm-menu[data-sm-placement="top-end"] .sm-menu__list {
     inset-block-start: auto;
     inset-block-end: calc(100% + 4px);
   }
 
-  .sm-menu--top-end .sm-menu__list {
-    inset-block-start: auto;
-    inset-block-end: calc(100% + 4px);
-    inset-inline-start: auto;
-    inset-inline-end: 0;
+  .sm-menu[data-sm-placement="below"] .sm-menu__list,
+  .sm-menu[data-sm-placement="bottom-start"] .sm-menu__list,
+  .sm-menu[data-sm-placement="bottom-end"] .sm-menu__list {
+    inset-block-start: calc(100% + 4px);
+    inset-block-end: auto;
   }
 
   .sm-menu__item {
@@ -59,8 +75,11 @@
     gap: 12px;
     box-sizing: border-box;
     inline-size: 100%;
-    min-block-size: var(--md-sys-state-min-touch-target, 48px);
-    padding-block: 8px;
+    min-block-size: max(
+      calc(var(--sm-menu-item-height, 48px) + var(--sm-density-step, 0px)),
+      var(--sm-menu-item-min-height, 32px)
+    );
+    padding-block: 4px;
     padding-inline: 12px;
     margin: 0;
     border: 0;

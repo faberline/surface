@@ -10,7 +10,8 @@ use crate::{
     split_button_motion::Interaction,
     typography,
     vector_icon::chevron_contour,
-    ButtonGroupAppearance, ButtonGroupSize, Elevation, SplitButtonMotion, Theme, VectorIcon,
+    ButtonGroupAppearance, ButtonGroupSize, Density, Elevation, SplitButtonMotion, Theme,
+    VectorIcon,
 };
 
 const TOUCH: f32 = 48.;
@@ -119,7 +120,8 @@ impl Theme {
             on_toggle,
             menu,
         } = content;
-        let tokens = Tokens::new(options.size);
+        let tokens = Tokens::new(options.size, self.density);
+        let target_height = self.hit_target_size(tokens.height, self.density);
         let primary_id = format!("{}-leading", options.id);
         let trailer_id = format!("{}-trailing", options.id);
         let (label, icon, show_text) = match &leading {
@@ -221,6 +223,7 @@ impl Theme {
                 .id(&primary_id)
                 .disabled(options.leading_disabled),
             widths.leading,
+            target_height,
             leading_face,
             on_primary,
             options.restore_focus_to,
@@ -250,6 +253,7 @@ impl Theme {
         let trailing = button(
             trailer_node,
             widths.trailing,
+            target_height,
             trailing_face,
             on_toggle,
             options.restore_focus_to,
@@ -321,9 +325,11 @@ struct FocusGeometry<'a> {
     ink: Color,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn button<M>(
     node: Node,
     width: f32,
+    min_target_height: f32,
     face: View<M>,
     message: M,
     restore_focus_to: Option<&str>,
@@ -335,7 +341,7 @@ fn button<M>(
         .width(Length::Px(width))
         .align(Align::Center)
         .justify(Align::Center);
-    style.min_height = TOUCH;
+    style.min_height = min_target_height;
     let ring = (!disabled).then(|| {
         let FocusGeometry {
             id,
@@ -350,7 +356,7 @@ fn button<M>(
             .height(Length::Px(height + 2. * outset))
             .absolute(Insets {
                 left: Length::Px(-outset),
-                top: Length::Px((TOUCH.max(height) - height) / 2. - outset),
+                top: Length::Px((min_target_height.max(height) - height) / 2. - outset),
                 ..Insets::default()
             })
             .corners(Corners::new(
@@ -403,7 +409,7 @@ struct Tokens {
 }
 
 impl Tokens {
-    fn new(size: SplitButtonSize) -> Self {
+    fn new(size: SplitButtonSize, density: Density) -> Self {
         use ButtonGroupSize::*;
         let index = match size {
             ExtraSmall => 0,
@@ -412,7 +418,7 @@ impl Tokens {
             Large => 3,
             ExtraLarge => 4,
         };
-        let shared = size.tokens();
+        let shared = size.tokens_for_density(density);
         Self {
             height: shared.height,
             waiting: [4., 4., 4., 8., 12.][index],

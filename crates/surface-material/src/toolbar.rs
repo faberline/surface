@@ -7,7 +7,6 @@ use crate::fab::{FOCUS_GAP, FOCUS_WIDTH};
 use crate::{motion::STATE_CHANGE, shape, shape::LayoutDirection, Elevation, Theme};
 
 const CONTAINER_SIZE: f32 = 64.;
-const TARGET_SIZE: f32 = 48.;
 const BUTTON_SIZE: f32 = 40.;
 const DOCKED_EDGE: f32 = 16.;
 const FLOATING_PADDING: f32 = 8.;
@@ -340,8 +339,13 @@ impl Theme {
         contrast: DisplayContrast,
     ) -> View<M> {
         let (background, ink) = toolbar_button_colors(self, options, contrast);
-        let touch_size = Length::Px(TARGET_SIZE);
-        let visual_size = Length::Px(BUTTON_SIZE);
+        let button_px = self.density.scale_height(
+            BUTTON_SIZE,
+            surface_material_tokens::components::icon_button::MIN_VISUAL_HEIGHT,
+        );
+        let target_px = self.hit_target_size(button_px, self.density);
+        let touch_size = Length::Px(target_px);
+        let visual_size = Length::Px(button_px);
         let mut node = Node::new(Role::Button, options.label)
             .id(options.id)
             .disabled(options.disabled)
@@ -388,7 +392,7 @@ impl Theme {
         )
         .children([icon]);
         let outset = FOCUS_GAP + FOCUS_WIDTH;
-        let ring_size = Length::Px(BUTTON_SIZE + 2. * outset);
+        let ring_size = Length::Px(button_px + 2. * outset);
         let focus_ink = match contrast {
             DisplayContrast::Forced(colors) => colors.canvas.foreground,
             _ => self.colors.secondary,
@@ -399,10 +403,10 @@ impl Theme {
                     Style::row()
                         .width(ring_size)
                         .height(ring_size)
-                        .corners(Corners::all(BUTTON_SIZE / 2. + outset))
+                        .corners(Corners::all(button_px / 2. + outset))
                         .absolute(Insets {
-                            left: Length::Px((TARGET_SIZE - BUTTON_SIZE) / 2. - outset),
-                            top: Length::Px((TARGET_SIZE - BUTTON_SIZE) / 2. - outset),
+                            left: Length::Px((target_px - button_px) / 2. - outset),
+                            top: Length::Px((target_px - button_px) / 2. - outset),
                             ..Insets::default()
                         }),
                 )
@@ -436,6 +440,10 @@ impl Theme {
         items: Vec<View<M>>,
         gap: f32,
     ) -> View<M> {
+        let container_size = self.density.scale_height(
+            CONTAINER_SIZE,
+            surface_material_tokens::components::toolbar::MIN_VISUAL_HEIGHT,
+        );
         let vertical = options.kind == ToolbarKind::FloatingVertical;
         let background = toolbar_colors(self, options.palette, false).0;
         let base = toolbar_axis(vertical)
@@ -443,7 +451,7 @@ impl Theme {
             .background(background);
         let (style, children, elevation) = if options.kind == ToolbarKind::Docked {
             let mut docked = base.width(Length::Percent(1.)).corners(shape::NONE);
-            docked.min_height = CONTAINER_SIZE;
+            docked.min_height = container_size;
             let content = View::new(toolbar_direction(
                 Node::new(Role::Group, "").styled(
                     Style::row()
@@ -465,9 +473,9 @@ impl Theme {
         } else {
             let mut floating = base.padding(FLOATING_PADDING).gap(gap).corners(shape::FULL);
             if vertical {
-                floating.min_width = CONTAINER_SIZE;
+                floating.min_width = container_size;
             } else {
-                floating.min_height = CONTAINER_SIZE;
+                floating.min_height = container_size;
                 floating.max_width = Length::Percent(1.);
                 floating.wrap = true;
             }

@@ -8,9 +8,9 @@ use surface::Transition;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MotionScheme {
     /// Recurring, utilitarian motion.
-    #[default]
     Standard,
-    /// More expressive motion for prominent changes.
+    /// More expressive motion for prominent changes (default).
+    #[default]
     Expressive,
 }
 

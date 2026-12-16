@@ -1,0 +1,114 @@
+/* Material 3 Plain & Rich Tooltip */
+@layer surface-material {
+  .sm-tooltip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sm-tooltip__trigger {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sm-tooltip__popup {
+    position: absolute;
+    inset-block-end: calc(100% + 6px);
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    box-sizing: border-box;
+    min-inline-size: 40px;
+    max-inline-size: 320px;
+    transition: opacity var(--sm-motion-effects-fast, 100ms linear);
+  }
+
+  .sm-tooltip__popup[hidden] {
+    display: none;
+  }
+
+  /* Zero-JS progressive fallback for plain tooltip on keyboard focus-visible */
+  .sm-tooltip--plain:has(:focus-visible) .sm-tooltip__popup[hidden] {
+    display: inline-flex;
+  }
+
+  .sm-tooltip--plain .sm-tooltip__popup {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--sm-tooltip-plain-height, 24px);
+    padding-block: 4px;
+    padding-inline: 8px;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    background-color: var(--md-sys-color-inverse-surface);
+    color: var(--md-sys-color-inverse-on-surface);
+    font-family: var(--md-sys-typescale-body-small-font);
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .sm-tooltip--rich .sm-tooltip__popup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-inline-size: 200px;
+    padding: max(
+      calc(var(--sm-tooltip-rich-padding, 16px) + var(--sm-density-step, 0px) * 0.5),
+      var(--sm-tooltip-rich-min-padding, 12px)
+    );
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+    box-shadow: var(--md-sys-elevation-level2);
+  }
+
+  .sm-tooltip__subhead {
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-title-small-font);
+    font-size: var(--md-sys-typescale-title-small-size);
+    font-weight: var(--md-sys-typescale-title-small-weight);
+  }
+
+  .sm-tooltip__text {
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+  }
+
+  .sm-tooltip__actions {
+    display: flex;
+    gap: 8px;
+    padding-block-start: 4px;
+  }
+
+  /* Placement variants toggled by viewport collision flip */
+  .sm-tooltip[data-sm-placement="bottom"] .sm-tooltip__popup {
+    inset-block-end: auto;
+    inset-block-start: calc(100% + 6px);
+  }
+
+  .sm-tooltip[data-sm-placement="start"] .sm-tooltip__popup {
+    inset-block-end: auto;
+    inset-block-start: 50%;
+    inset-inline-start: auto;
+    inset-inline-end: calc(100% + 6px);
+    transform: translateY(-50%);
+  }
+
+  .sm-tooltip[data-sm-placement="end"] .sm-tooltip__popup {
+    inset-block-end: auto;
+    inset-block-start: 50%;
+    inset-inline-start: calc(100% + 6px);
+    transform: translateY(-50%);
+  }
+
+  @media (forced-colors: active) {
+    .sm-tooltip__popup {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+      color: CanvasText;
+      box-shadow: none;
+    }
+  }
+}

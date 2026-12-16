@@ -13,8 +13,9 @@ use crate::{
     fab::{FOCUS_GAP, FOCUS_WIDTH},
     motion::STATE_CHANGE,
     shape::{self, LayoutDirection},
-    typography, ButtonGroupMotion, Elevation, Theme, VectorIcon,
+    typography, ButtonGroupMotion, Density, Elevation, Theme, VectorIcon,
 };
+use surface_material_tokens::components::button as btn_tok;
 
 const FOCUS_OUTSET: f32 = FOCUS_GAP + FOCUS_WIDTH;
 
@@ -178,7 +179,14 @@ impl Theme {
             .iter()
             .filter(|item| is_toggle(item) && options.selection.is_selected(item.id))
             .count();
-        let layout = GroupLayout::new(options, &items, motion, overflow.is_some(), &trigger_id);
+        let layout = GroupLayout::new(
+            self,
+            options,
+            &items,
+            motion,
+            overflow.is_some(),
+            &trigger_id,
+        );
         let row = group_direction(
             Node::new(Role::Group, "").id(format!("{id}-row")).styled(
                 Style::row()
@@ -360,6 +368,10 @@ pub(super) struct SizeTokens {
 
 impl ButtonGroupSize {
     pub(super) fn tokens(self) -> SizeTokens {
+        self.tokens_for_density(Density::Standard)
+    }
+
+    pub(super) fn tokens_for_density(self, density: Density) -> SizeTokens {
         use ButtonGroupSize::*;
         let index = match self {
             ExtraSmall => 0,
@@ -368,8 +380,15 @@ impl ButtonGroupSize {
             Large => 3,
             ExtraLarge => 4,
         };
+        let min_heights = [
+            btn_tok::XS_MIN_VISUAL_HEIGHT,
+            btn_tok::SM_MIN_VISUAL_HEIGHT,
+            btn_tok::MD_MIN_VISUAL_HEIGHT,
+            btn_tok::LG_MIN_VISUAL_HEIGHT,
+            btn_tok::XL_MIN_VISUAL_HEIGHT,
+        ];
         SizeTokens {
-            height: [32., 40., 56., 96., 136.][index],
+            height: density.scale_height([32., 40., 56., 96., 136.][index], min_heights[index]),
             font: match self {
                 ExtraSmall | Small => typography::LABEL_LARGE,
                 Medium => typography::TITLE_MEDIUM,
@@ -552,11 +571,12 @@ fn group_button<M>(
     let face = View::new(face_node)
         .children(icon.into_iter().chain(label).chain(ring))
         .without_interaction(None);
+    let target_height = theme.hit_target_size(slot.height, theme.density);
     let mut hit = Style::row()
         .width(Length::Px(slot.hit))
         .align(Align::Center)
         .justify(Align::Center);
-    hit.min_height = TOUCH;
+    hit.min_height = target_height;
     let mut button = Node::new(Role::Button, item.label)
         .id(item.id)
         .styled(hit)
@@ -579,7 +599,7 @@ fn group_button<M>(
     let focus = system.map(|colors| {
         let inset = Insets {
             left: Length::Px((slot.hit - size) / 2.),
-            top: Length::Px((slot.height.max(TOUCH) - slot.height) / 2.),
+            top: Length::Px((slot.height.max(target_height) - slot.height) / 2.),
             ..Insets::default()
         };
         View::new(

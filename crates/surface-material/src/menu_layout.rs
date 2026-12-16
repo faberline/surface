@@ -42,6 +42,43 @@ impl MenuAnchor {
     pub fn from_caret_geometry(geometry: surface_app::NodeGeometry) -> Option<Self> {
         Self::from_rect(geometry.caret?, geometry.viewport)
     }
+
+    /// Build a point-sized anchor at logical `(x, y)` inside `viewport`.
+    ///
+    /// Coordinates outside `viewport` are clamped to the viewport interior so
+    /// right-clicks near or on window edges still flip and clamp cleanly via
+    /// [`place_menu`].
+    pub fn from_point(point: (f32, f32), viewport: Rect) -> Option<Self> {
+        if !valid(viewport) || !point.0.is_finite() || !point.1.is_finite() {
+            return None;
+        }
+        let unit_w = 1.0_f32.min(viewport.width);
+        let unit_h = 1.0_f32.min(viewport.height);
+        let max_x = (viewport.x + viewport.width - unit_w).max(viewport.x);
+        let max_y = (viewport.y + viewport.height - unit_h).max(viewport.y);
+        let trigger = Rect::new(
+            point.0.clamp(viewport.x, max_x),
+            point.1.clamp(viewport.y, max_y),
+            unit_w,
+            unit_h,
+        );
+        Self::from_rect(trigger, viewport)
+    }
+}
+
+/// Position a point-anchored context menu at `(x, y)` inside `viewport`.
+///
+/// Treats the click point as a `1×1` anchor [`Rect`] routed through
+/// [`place_menu`], automatically flipping `Below ↔ Above` and
+/// `Trailing ↔ Leading` within the 8 dp safe viewport inset.
+pub fn place_menu_at_point(
+    point: (f32, f32),
+    viewport: Rect,
+    preferred_size: (f32, f32),
+    direction: LayoutDirection,
+) -> Option<MenuLayout> {
+    let anchor = MenuAnchor::from_point(point, viewport)?;
+    place_menu(anchor, preferred_size, direction)
 }
 
 /// Where the menu was placed relative to its trigger.

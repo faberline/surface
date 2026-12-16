@@ -26,9 +26,12 @@
   .sm-dialog__surface {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: max(calc(16px + var(--sm-density-step, 0px) * 0.5), 10px);
     box-sizing: border-box;
-    padding: 24px;
+    padding: max(
+      calc(var(--sm-dialog-padding, 24px) + var(--sm-density-step, 0px) * 0.75),
+      var(--sm-dialog-min-padding, 16px)
+    );
     border-radius: var(--sm-dialog-radius);
     background-color: var(--sm-dialog-bg);
     box-shadow: var(--sm-dialog-shadow);

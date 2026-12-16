@@ -3,12 +3,15 @@
 //! Durations are in milliseconds. Easings are CSS-style cubic Beziers.
 
 /// The two Material motion schemes from the pinned AndroidX MotionScheme.
+///
+/// Surface defaults to [`MotionScheme::Expressive`] on both Canvas and HTML
+/// tracks, keeping [`MotionScheme::Standard`] available as an explicit opt-in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum MotionScheme {
-    /// Recurring, utilitarian motion.
-    #[default]
+    /// Recurring, utilitarian motion (explicit opt-in).
     Standard,
-    /// More expressive motion for prominent changes.
+    /// Expressive M3 motion with lively spatial springs (default).
+    #[default]
     Expressive,
 }
 
@@ -37,6 +40,26 @@ pub struct MotionSpring {
 }
 
 impl MotionScheme {
+    /// Canonical HTML `data-sm-motion` attribute value (`"expressive"` or `"standard"`).
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Expressive => "expressive",
+            Self::Standard => "standard",
+        }
+    }
+
+    /// Parse a motion scheme name (`"expressive"` or `"standard"`).
+    pub fn parse(s: &str) -> Option<Self> {
+        let trimmed = s.trim();
+        if trimmed.eq_ignore_ascii_case("expressive") {
+            Some(Self::Expressive)
+        } else if trimmed.eq_ignore_ascii_case("standard") {
+            Some(Self::Standard)
+        } else {
+            None
+        }
+    }
+
     /// Return one of the six spring tracks for this scheme.
     pub const fn spring(self, track: MotionTrack, speed: MotionSpeed) -> MotionSpring {
         use MotionScheme::{Expressive, Standard};
@@ -57,6 +80,69 @@ impl MotionScheme {
             track,
             stiffness,
             damping_ratio,
+        }
+    }
+
+    /// Map one of the six Spatial/Effects Fast/Default/Slow spring presets to a
+    /// faithful CSS [`Transition`] curve and duration.
+    ///
+    /// Expressive Spatial curves include gentle overshoot matching their
+    /// underdamped springs; Standard Spatial and all Effects curves settle
+    /// cleanly without expressive bounce.
+    pub const fn css_transition(self, track: MotionTrack, speed: MotionSpeed) -> Transition {
+        use MotionScheme::{Expressive, Standard};
+        use MotionSpeed::{Default, Fast, Slow};
+        use MotionTrack::{Effects, Spatial};
+        match (self, track, speed) {
+            (Expressive, Spatial, Fast) => {
+                Transition::new(duration::SHORT3, Easing::CubicBezier(0.38, 1.21, 0.22, 1.0))
+            }
+            (Expressive, Spatial, Default) => {
+                Transition::new(duration::MEDIUM2, Easing::CubicBezier(0.38, 1.12, 0.22, 1.0))
+            }
+            (Expressive, Spatial, Slow) => {
+                Transition::new(duration::LONG1, Easing::CubicBezier(0.38, 1.08, 0.22, 1.0))
+            }
+            (Standard, Spatial, Fast) => {
+                Transition::new(duration::SHORT3, Easing::CubicBezier(0.27, 1.06, 0.18, 1.0))
+            }
+            (Standard, Spatial, Default) => {
+                Transition::new(duration::MEDIUM1, Easing::CubicBezier(0.27, 1.04, 0.18, 1.0))
+            }
+            (Standard, Spatial, Slow) => {
+                Transition::new(duration::MEDIUM3, Easing::CubicBezier(0.27, 1.02, 0.18, 1.0))
+            }
+            (_, Effects, Fast) => {
+                Transition::new(duration::SHORT2, Easing::CubicBezier(0.31, 0.94, 0.34, 1.0))
+            }
+            (_, Effects, Default) => {
+                Transition::new(duration::SHORT4, Easing::CubicBezier(0.34, 0.80, 0.34, 1.0))
+            }
+            (_, Effects, Slow) => {
+                Transition::new(duration::MEDIUM2, Easing::CubicBezier(0.34, 0.88, 0.34, 1.0))
+            }
+        }
+    }
+
+    /// Convenience helper for [`Self::css_transition`] on [`MotionTrack::Spatial`].
+    pub const fn to_css_spatial_transition(self, speed: MotionSpeed) -> Transition {
+        self.css_transition(MotionTrack::Spatial, speed)
+    }
+
+    /// Convenience helper for [`Self::css_transition`] on [`MotionTrack::Effects`].
+    pub const fn to_css_effects_transition(self, speed: MotionSpeed) -> Transition {
+        self.css_transition(MotionTrack::Effects, speed)
+    }
+
+    /// Accessible fallback transition under `prefers-reduced-motion: reduce`.
+    ///
+    /// Geometric (`Spatial`) transitions settle immediately (`0ms linear`) with
+    /// zero overshoot or bounce; non-geometric (`Effects`) transitions use a
+    /// calm `100ms linear` crossfade.
+    pub const fn reduced_motion_transition(track: MotionTrack) -> Transition {
+        match track {
+            MotionTrack::Spatial => Transition::new(0.0, Easing::Linear),
+            MotionTrack::Effects => Transition::new(duration::SHORT2, Easing::Linear),
         }
     }
 }
@@ -93,7 +179,20 @@ impl Transition {
             easing,
         }
     }
+
+    /// Format as a CSS transition duration + timing function value (e.g. `150ms cubic-bezier(...)`).
+    pub fn to_css(self) -> String {
+        if self.duration_ms == 0.0 {
+            return format!("0ms {}", self.easing.to_css());
+        }
+        let formatted = format!("{:.4}", self.duration_ms);
+        let trimmed = formatted.trim_end_matches('0').trim_end_matches('.');
+        format!("{trimmed}ms {}", self.easing.to_css())
+    }
 }
+
+/// Inactivity reset timeout (ms) for Menu and Select keyboard typeahead search.
+pub const TYPEAHEAD_TIMEOUT_MS: u64 = 500;
 
 pub mod duration {
     pub const SHORT1: f32 = 50.;

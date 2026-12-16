@@ -350,16 +350,25 @@ impl Theme {
         let width = options.available_width;
         let scrollable = options.layout == TabBarLayout::Scrollable;
         let fixed_width = width / items.len() as f32;
-        if !scrollable && fixed_width < MIN_TARGET {
+        let base_tab_height = self.density.scale_height(
+            surface_material_tokens::components::tabs::HEIGHT,
+            surface_material_tokens::components::tabs::MIN_VISUAL_HEIGHT,
+        );
+        let tab_min_target = self.hit_target_size(base_tab_height, self.density);
+        if !scrollable && fixed_width < tab_min_target {
             return None;
         }
         let has_labeled_icon = items
             .iter()
             .any(|(item, _)| item.icon.is_some() && !item.label.is_empty());
         let strip_height = if has_labeled_icon && options.kind == TabBarKind::Primary {
-            64.
+            let icon_label_height = self.density.scale_height(
+                surface_material_tokens::components::tabs::ICON_LABEL_HEIGHT,
+                surface_material_tokens::components::tabs::ICON_LABEL_MIN_VISUAL_HEIGHT,
+            );
+            self.hit_target_size(icon_label_height, self.density)
         } else {
-            MIN_TARGET
+            tab_min_target
         };
         let mut strip_children = Vec::with_capacity(items.len() + 3);
         if scrollable {

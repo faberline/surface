@@ -1,0 +1,65 @@
+/* Material 3 Expressive Docked & Floating Toolbar */
+@layer surface-material {
+  .sm-toolbar-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-inline-size: 100%;
+  }
+
+  .sm-toolbar-wrap.sm-toolbar--vertical {
+    flex-direction: column;
+  }
+
+  .sm-toolbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    min-block-size: max(
+      calc(var(--sm-toolbar-height, 64px) + var(--sm-density-step, 0px) * 2),
+      var(--sm-toolbar-min-height, 40px)
+    );
+    padding-block: 4px;
+    padding-inline: 12px;
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .sm-toolbar--docked {
+    inline-size: 100%;
+    justify-content: space-between;
+  }
+
+  .sm-toolbar--floating {
+    padding: 8px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    box-shadow: var(--md-sys-elevation-level3);
+  }
+
+  .sm-toolbar--vibrant {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .sm-toolbar--vertical {
+    flex-direction: column;
+    min-block-size: 0;
+    min-inline-size: max(
+      calc(var(--sm-toolbar-height, 64px) + var(--sm-density-step, 0px) * 2),
+      var(--sm-toolbar-min-height, 40px)
+    );
+  }
+
+  .sm-toolbar__fab {
+    display: inline-flex;
+    flex: none;
+  }
+
+  @media (forced-colors: active) {
+    .sm-toolbar {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+  }
+}

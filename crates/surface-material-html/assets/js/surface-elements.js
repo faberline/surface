@@ -67,6 +67,12 @@ const INTERACTIVE_SELECTOR =
 const FOCUSABLE_SELECTOR =
   "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])";
 
+const OPEN_INNER_OVERLAY_SELECTOR =
+  ".sm-menu--open, .sm-split-button--open, .sm-fab-menu--open, .sm-tooltip--open, .sm-search--open, .sm-date-picker--open";
+
+const TYPEAHEAD_TIMEOUT_MS = 500;
+const VIEWPORT_SAFE_INSET = 8;
+
 /**
  * Count extended grapheme clusters, matching Rust `unicode-segmentation`.
  * @param {string} text
@@ -98,20 +104,436 @@ function escapeAttrValue(value) {
 }
 
 /**
+ * @param {Element} el
+ * @returns {boolean}
+ */
+function isDisabledEl(el) {
+  return (
+    el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true"
+  );
+}
+
+/**
+ * @param {Element} el
+ * @returns {boolean}
+ */
+function isRtl(el) {
+  return (
+    typeof getComputedStyle === "function" &&
+    getComputedStyle(el).direction === "rtl"
+  );
+}
+
+/**
+ * @returns {boolean}
+ */
+function prefersReducedMotion() {
+  return (
+    typeof matchMedia === "function" &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/**
+ * @returns {boolean}
+ */
+function supportsHover() {
+  return (
+    typeof matchMedia !== "function" || matchMedia("(hover: hover)").matches
+  );
+}
+
+/**
+ * Check if any inner anchored overlay is currently open inside a modal container
+ * (used for Escape layer isolation).
+ * @param {Element} container
+ * @returns {boolean}
+ */
+function hasOpenInnerOverlay(container) {
+  return container.querySelector(OPEN_INNER_OVERLAY_SELECTOR) !== null;
+}
+
+/**
+ * Enforce roving tabindex across a list of composite widget items.
+ * @param {HTMLElement[]} items
+ * @param {number} activeIndex
+ * @param {boolean} shouldFocus
+ */
+function applyRovingTabindex(items, activeIndex, shouldFocus) {
+  if (items.length === 0) return;
+  const clamped = ((activeIndex % items.length) + items.length) % items.length;
+  for (let i = 0; i < items.length; i += 1) {
+    items[i].setAttribute("tabindex", i === clamped ? "0" : "-1");
+  }
+  if (shouldFocus && items[clamped] instanceof HTMLElement) {
+    items[clamped].focus();
+  }
+}
+
+/**
+ * Create a 500ms prefix typeahead matcher for menu-like widgets.
+ * @param {() => HTMLElement[]} getItems
+ * @param {(item: HTMLElement) => string} getLabel
+ * @param {(items: HTMLElement[], index: number) => void} onMatch
+ */
+function createTypeahead(getItems, getLabel, onMatch) {
+  let buffer = "";
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let timer = null;
+
+  const reset = () => {
+    buffer = "";
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+
+  /**
+   * @param {KeyboardEvent} event
+   * @returns {boolean} true when consumed by typeahead
+   */
+  const handleKey = (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return false;
+    const key = event.key;
+    if (key.length !== 1) return false;
+    if (key === " " && buffer.length === 0) return false;
+
+    const items = getItems();
+    if (items.length === 0) return false;
+
+    const ch = key.toLowerCase();
+    const isRepeat = buffer.length === 1 && buffer === ch;
+    const nextBuffer = isRepeat ? ch : buffer + ch;
+    buffer = nextBuffer;
+
+    if (timer !== null) clearTimeout(timer);
+    timer = setTimeout(reset, TYPEAHEAD_TIMEOUT_MS);
+
+    const activeIdx = items.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+    const startIdx = isRepeat
+      ? (activeIdx + 1) % items.length
+      : Math.max(0, activeIdx);
+
+    for (let offset = 0; offset < items.length; offset += 1) {
+      const idx = (startIdx + offset) % items.length;
+      const label = getLabel(items[idx]).trim().toLowerCase();
+      if (label.startsWith(nextBuffer)) {
+        event.preventDefault();
+        onMatch(items, idx);
+        return true;
+      }
+    }
+
+    if (nextBuffer.length > 1) {
+      // Fallback to matching just the newly typed character.
+      buffer = ch;
+      for (let offset = 1; offset <= items.length; offset += 1) {
+        const idx = (Math.max(0, activeIdx) + offset) % items.length;
+        const label = getLabel(items[idx]).trim().toLowerCase();
+        if (label.startsWith(ch)) {
+          event.preventDefault();
+          onMatch(items, idx);
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  return { handleKey, reset };
+}
+
+/**
+ * Compute viewport collision flip using `data-sm-placement` and `data-sm-align`
+ * attributes only (zero inline styles).
+ * @param {Element} anchorEl
+ * @param {Element} popupEl
+ * @param {Element} rootEl
+ * @param {"below" | "above"} preferredVertical
+ * @param {"start" | "end"} preferredAlign
+ */
+function applyViewportFlip(
+  anchorEl,
+  popupEl,
+  rootEl,
+  preferredVertical,
+  preferredAlign
+) {
+  if (typeof window === "undefined") return;
+  const anchorRect = anchorEl.getBoundingClientRect();
+  const popupRect = popupEl.getBoundingClientRect();
+  const vw = window.innerWidth || 0;
+  const vh = window.innerHeight || 0;
+  if (vw === 0 || vh === 0) return;
+
+  const spaceBelow = vh - anchorRect.bottom - VIEWPORT_SAFE_INSET;
+  const spaceAbove = anchorRect.top - VIEWPORT_SAFE_INSET;
+  let vertical = preferredVertical;
+  if (vertical === "below" && popupRect.height > spaceBelow && spaceAbove > spaceBelow) {
+    vertical = "above";
+  } else if (vertical === "above" && popupRect.height > spaceAbove && spaceBelow > spaceAbove) {
+    vertical = "below";
+  }
+
+  const rtl = isRtl(rootEl);
+  let align = preferredAlign;
+  const spaceFromStart = rtl
+    ? anchorRect.right - VIEWPORT_SAFE_INSET
+    : vw - anchorRect.left - VIEWPORT_SAFE_INSET;
+  const spaceFromEnd = rtl
+    ? vw - anchorRect.left - VIEWPORT_SAFE_INSET
+    : anchorRect.right - VIEWPORT_SAFE_INSET;
+  if (align === "start" && popupRect.width > spaceFromStart && spaceFromEnd > spaceFromStart) {
+    align = "end";
+  } else if (align === "end" && popupRect.width > spaceFromEnd && spaceFromStart > spaceFromEnd) {
+    align = "start";
+  }
+
+  const combined =
+    vertical === "above"
+      ? align === "end"
+        ? "top-end"
+        : "top-start"
+      : align === "end"
+        ? "bottom-end"
+        : "bottom-start";
+  rootEl.setAttribute("data-sm-placement", combined);
+  rootEl.setAttribute("data-sm-align", align);
+}
+
+/**
+ * Shared controller for anchored menus (`<surface-menu>`, `<surface-split-button>`, `<surface-fab-menu>`).
+ * @param {{
+ *   host: HTMLElement,
+ *   root: Element,
+ *   trigger: HTMLElement,
+ *   list: HTMLElement,
+ *   openClass: string,
+ *   preferredVertical: "below" | "above",
+ *   preferredAlign: "start" | "end",
+ *   onOpenChange?: (open: boolean) => void,
+ *   signal: AbortSignal,
+ * }} cfg
+ */
+function attachMenuController(cfg) {
+  const {
+    host,
+    root,
+    trigger,
+    list,
+    openClass,
+    preferredVertical,
+    preferredAlign,
+    onOpenChange,
+    signal,
+  } = cfg;
+
+  if (list.id) {
+    trigger.setAttribute("aria-controls", list.id);
+  }
+  trigger.setAttribute("aria-haspopup", "menu");
+
+  const isOpen = () => !list.hidden;
+  const enabledItems = () =>
+    /** @type {HTMLElement[]} */ (
+      Array.from(
+        list.querySelectorAll(
+          '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]'
+        )
+      ).filter((el) => !isDisabledEl(el))
+    );
+
+  const typeahead = createTypeahead(
+    enabledItems,
+    (el) => el.textContent || "",
+    (items, idx) => applyRovingTabindex(items, idx, true)
+  );
+
+  const setOpen = (next, focusIndex, restoreFocus) => {
+    list.hidden = !next;
+    root.classList.toggle(openClass, next);
+    trigger.setAttribute("aria-expanded", next ? "true" : "false");
+    if (typeof onOpenChange === "function") {
+      onOpenChange(next);
+    }
+
+    if (next) {
+      applyViewportFlip(trigger, list, root, preferredVertical, preferredAlign);
+      const items = enabledItems();
+      if (items.length > 0) {
+        const targetIdx = typeof focusIndex === "number" ? focusIndex : 0;
+        applyRovingTabindex(items, targetIdx, typeof focusIndex === "number");
+      }
+    } else {
+      typeahead.reset();
+      if (restoreFocus && trigger.isConnected) {
+        trigger.focus();
+      }
+    }
+  };
+
+  trigger.setAttribute("aria-expanded", isOpen() ? "true" : "false");
+  const initialItems = enabledItems();
+  if (initialItems.length > 0) {
+    applyRovingTabindex(initialItems, 0, false);
+  }
+
+  trigger.addEventListener(
+    "click",
+    (event) => {
+      if (isDisabledEl(trigger)) return;
+      event.preventDefault();
+      if (isOpen()) {
+        setOpen(false, undefined, true);
+      } else {
+        setOpen(true, 0, false);
+      }
+    },
+    { signal }
+  );
+
+  trigger.addEventListener(
+    "keydown",
+    (event) => {
+      if (isDisabledEl(trigger)) return;
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setOpen(true, 0, false);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        const items = enabledItems();
+        setOpen(true, Math.max(0, items.length - 1), false);
+      } else if (event.key === "Escape" && isOpen()) {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false, undefined, true);
+      }
+    },
+    { signal }
+  );
+
+  list.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false, undefined, true);
+        return;
+      }
+      if (event.key === "Tab") {
+        setOpen(false, undefined, false);
+        return;
+      }
+
+      const items = enabledItems();
+      if (items.length === 0) return;
+      const currentIndex = items.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        const next = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length;
+        applyRovingTabindex(items, next, true);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        const prev =
+          currentIndex < 0
+            ? items.length - 1
+            : (currentIndex - 1 + items.length) % items.length;
+        applyRovingTabindex(items, prev, true);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        applyRovingTabindex(items, 0, true);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        applyRovingTabindex(items, items.length - 1, true);
+      } else {
+        typeahead.handleKey(event);
+      }
+    },
+    { signal }
+  );
+
+  list.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const item = target.closest(
+        '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]'
+      );
+      if (!item) return;
+      if (isDisabledEl(item)) {
+        event.preventDefault();
+        return;
+      }
+      const role = item.getAttribute("role");
+      if (role === "menuitemcheckbox") {
+        const checked = item.getAttribute("aria-checked") === "true";
+        item.setAttribute("aria-checked", checked ? "false" : "true");
+        return;
+      }
+      setOpen(false, undefined, true);
+    },
+    { signal }
+  );
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (!isOpen()) return;
+      const target = event.target;
+      if (target instanceof Node && !host.contains(target)) {
+        setOpen(false, undefined, false);
+      }
+    },
+    { signal }
+  );
+
+  signal.addEventListener("abort", () => typeahead.reset());
+  return { setOpen, isOpen };
+}
+
+/**
+ * Trap Tab focus within a modal panel element.
+ * @param {Element} panel
+ * @param {KeyboardEvent} event
+ */
+function trapFocusInPanel(panel, event) {
+  if (event.key !== "Tab") return;
+  const focusables = /** @type {HTMLElement[]} */ (
+    Array.from(panel.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+      (el) => el instanceof HTMLElement && !el.hidden
+    )
+  );
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Core 10 Custom Elements
+// ---------------------------------------------------------------------------
+
+/**
  * `<surface-button>`: Light-DOM enhancement for `.sm-button`.
- * Adds pointer/keyboard press feedback class toggles without inline styles.
+ * Adds pointer/keyboard press feedback class toggles for Expressive corner morph.
  */
 export class SurfaceButtonElement extends SurfaceElement {
   mount(signal) {
     const control = this.querySelector(".sm-button");
     if (!control) return;
 
-    const isDisabled = () =>
-      control.hasAttribute("disabled") ||
-      control.getAttribute("aria-disabled") === "true";
-
     const pressOn = () => {
-      if (!isDisabled()) {
+      if (!isDisabledEl(control)) {
         control.classList.add("sm-button--pressing");
       }
     };
@@ -128,7 +550,7 @@ export class SurfaceButtonElement extends SurfaceElement {
     control.addEventListener(
       "keydown",
       (event) => {
-        if (isDisabled()) return;
+        if (isDisabledEl(control)) return;
         const isButton = control.tagName === "BUTTON";
         if (event.key === "Enter" || (isButton && event.key === " ")) {
           pressOn();
@@ -151,9 +573,6 @@ export class SurfaceButtonElement extends SurfaceElement {
 
 /**
  * `<surface-text-field>`: Light-DOM enhancement for `.sm-text-field`.
- * - Live grapheme counter sync for `[data-sm-counter]`
- * - Auto-grow `<textarea>` fallback via `rows` when `field-sizing: content` is unavailable
- * - Face click delegation to focus the inner input
  */
 export class SurfaceTextFieldElement extends SurfaceElement {
   mount(signal) {
@@ -219,8 +638,6 @@ export class SurfaceTextFieldElement extends SurfaceElement {
 
 /**
  * `<surface-card>`: Light-DOM enhancement for `.sm-card`.
- * Delegates pointer press state and keyboard activation on interactive cards
- * without interfering with nested controls or text selection.
  */
 export class SurfaceCardElement extends SurfaceElement {
   mount(signal) {
@@ -235,9 +652,7 @@ export class SurfaceCardElement extends SurfaceElement {
     if (!target) return;
 
     const isDisabled = () =>
-      card.classList.contains("sm-card--disabled") ||
-      target.hasAttribute("disabled") ||
-      target.getAttribute("aria-disabled") === "true";
+      card.classList.contains("sm-card--disabled") || isDisabledEl(target);
 
     const pressOn = (event) => {
       if (isDisabled()) return;
@@ -283,8 +698,6 @@ export class SurfaceCardElement extends SurfaceElement {
 
 /**
  * `<surface-checkbox>`: Light-DOM enhancement for `.sm-checkbox`.
- * Synchronizes the IDL `indeterminate` property from `data-sm-indeterminate="true"`
- * and clears mixed state once the user toggles the checkbox.
  */
 export class SurfaceCheckboxElement extends SurfaceElement {
   mount(signal) {
@@ -313,8 +726,7 @@ export class SurfaceCheckboxElement extends SurfaceElement {
 
 /**
  * `<surface-dialog>`: Light-DOM enhancement for native `<dialog class="sm-dialog">`.
- * Handles `[data-sm-dialog-open="<id>"]` triggers, `[data-sm-dialog-close]` buttons,
- * backdrop click dismissal, Escape key handling, and focus restoration on close.
+ * Includes Escape layer isolation so inner open menus/tooltips/popups close first.
  */
 export class SurfaceDialogElement extends SurfaceElement {
   constructor() {
@@ -356,14 +768,10 @@ export class SurfaceDialogElement extends SurfaceElement {
         (event) => {
           const target = event.target;
           if (!(target instanceof Element)) return;
-          const opener = target.closest(`[data-sm-dialog-open="${escapeAttrValue(dialogId)}"]`);
-          if (!opener) return;
-          if (
-            opener.hasAttribute("disabled") ||
-            opener.getAttribute("aria-disabled") === "true"
-          ) {
-            return;
-          }
+          const opener = target.closest(
+            `[data-sm-dialog-open="${escapeAttrValue(dialogId)}"]`
+          );
+          if (!opener || isDisabledEl(opener)) return;
           event.preventDefault();
           openDialog(opener);
         },
@@ -405,9 +813,23 @@ export class SurfaceDialogElement extends SurfaceElement {
     );
 
     dialog.addEventListener(
+      "cancel",
+      (event) => {
+        if (hasOpenInnerOverlay(dialog)) {
+          event.preventDefault();
+        }
+      },
+      { signal }
+    );
+
+    dialog.addEventListener(
       "keydown",
       (event) => {
         if (event.key === "Escape" && dialog.hasAttribute("open")) {
+          if (event.defaultPrevented || hasOpenInnerOverlay(dialog)) {
+            return;
+          }
+          event.preventDefault();
           closeDialog("escape");
         }
       },
@@ -429,159 +851,47 @@ export class SurfaceDialogElement extends SurfaceElement {
 
 /**
  * `<surface-menu>`: Light-DOM enhancement for `.sm-menu`.
- * Handles trigger toggle (`aria-expanded`), outside-click & Escape dismissal,
- * and ArrowUp / ArrowDown / Home / End keyboard navigation across `[role="menuitem"]`.
+ * Roving tabindex, 500ms typeahead, viewport collision flip, Escape isolation,
+ * outside-click dismiss, and mandatory focus restoration to trigger.
  */
 export class SurfaceMenuElement extends SurfaceElement {
   mount(signal) {
     const root = this.querySelector(".sm-menu");
     const triggerWrap = this.querySelector("[data-sm-menu-trigger]");
-    const list = this.querySelector('[role="menu"]');
+    const list = /** @type {HTMLElement | null} */ (
+      this.querySelector('[role="menu"]')
+    );
     if (!root || !triggerWrap || !list) return;
 
-    const triggerControl =
-      triggerWrap.querySelector("button, a[href], [tabindex]") || triggerWrap;
-
-    if (list.id) {
-      triggerControl.setAttribute("aria-controls", list.id);
-    }
-    triggerControl.setAttribute("aria-haspopup", "menu");
-
-    const isOpen = () => !list.hidden;
-
-    const enabledItems = () =>
-      Array.from(list.querySelectorAll('[role="menuitem"]')).filter(
-        (el) =>
-          !el.hasAttribute("disabled") &&
-          el.getAttribute("aria-disabled") !== "true"
-      );
-
-    const setOpen = (next, focusIndex) => {
-      list.hidden = !next;
-      root.classList.toggle("sm-menu--open", next);
-      triggerControl.setAttribute("aria-expanded", next ? "true" : "false");
-      if (next && typeof focusIndex === "number") {
-        const items = enabledItems();
-        if (items.length > 0) {
-          const clamped = ((focusIndex % items.length) + items.length) % items.length;
-          items[clamped].focus();
-        }
-      }
-    };
-
-    triggerControl.setAttribute("aria-expanded", isOpen() ? "true" : "false");
-
-    triggerWrap.addEventListener(
-      "click",
-      (event) => {
-        if (
-          triggerControl.hasAttribute("disabled") ||
-          triggerControl.getAttribute("aria-disabled") === "true"
-        ) {
-          return;
-        }
-        event.preventDefault();
-        if (isOpen()) {
-          setOpen(false);
-        } else {
-          setOpen(true, 0);
-        }
-      },
-      { signal }
+    const triggerControl = /** @type {HTMLElement} */ (
+      triggerWrap.querySelector("button, a[href], [tabindex]") || triggerWrap
     );
+    const preferredVertical =
+      root.classList.contains("sm-menu--top-start") ||
+      root.classList.contains("sm-menu--top-end")
+        ? "above"
+        : "below";
+    const preferredAlign =
+      root.classList.contains("sm-menu--bottom-end") ||
+      root.classList.contains("sm-menu--top-end")
+        ? "end"
+        : "start";
 
-    triggerWrap.addEventListener(
-      "keydown",
-      (event) => {
-        if (event.key === "ArrowDown") {
-          event.preventDefault();
-          setOpen(true, 0);
-        } else if (event.key === "ArrowUp") {
-          event.preventDefault();
-          const items = enabledItems();
-          setOpen(true, Math.max(0, items.length - 1));
-        } else if (event.key === "Escape" && isOpen()) {
-          event.preventDefault();
-          setOpen(false);
-        }
-      },
-      { signal }
-    );
-
-    list.addEventListener(
-      "keydown",
-      (event) => {
-        const items = enabledItems();
-        if (items.length === 0) return;
-        const currentIndex = items.indexOf(document.activeElement);
-
-        if (event.key === "ArrowDown") {
-          event.preventDefault();
-          const next = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length;
-          items[next].focus();
-        } else if (event.key === "ArrowUp") {
-          event.preventDefault();
-          const prev =
-            currentIndex < 0
-              ? items.length - 1
-              : (currentIndex - 1 + items.length) % items.length;
-          items[prev].focus();
-        } else if (event.key === "Home") {
-          event.preventDefault();
-          items[0].focus();
-        } else if (event.key === "End") {
-          event.preventDefault();
-          items[items.length - 1].focus();
-        } else if (event.key === "Escape") {
-          event.preventDefault();
-          setOpen(false);
-          if (triggerControl instanceof HTMLElement) {
-            triggerControl.focus();
-          }
-        } else if (event.key === "Tab") {
-          setOpen(false);
-        }
-      },
-      { signal }
-    );
-
-    list.addEventListener(
-      "click",
-      (event) => {
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        const item = target.closest('[role="menuitem"]');
-        if (!item) return;
-        if (
-          item.hasAttribute("disabled") ||
-          item.getAttribute("aria-disabled") === "true"
-        ) {
-          event.preventDefault();
-          return;
-        }
-        setOpen(false);
-      },
-      { signal }
-    );
-
-    document.addEventListener(
-      "click",
-      (event) => {
-        if (!isOpen()) return;
-        const target = event.target;
-        if (target instanceof Node && !this.contains(target)) {
-          setOpen(false);
-        }
-      },
-      { signal }
-    );
+    attachMenuController({
+      host: this,
+      root,
+      trigger: triggerControl,
+      list,
+      openClass: "sm-menu--open",
+      preferredVertical,
+      preferredAlign,
+      signal,
+    });
   }
 }
 
 /**
  * `<surface-tabs>`: Light-DOM enhancement for `.sm-tabs`.
- * Handles tab click and ArrowLeft / ArrowRight / Home / End switching, updating
- * `aria-selected`, `tabindex`, and panel `hidden` state without requiring WASM.
  */
 export class SurfaceTabsElement extends SurfaceElement {
   mount(signal) {
@@ -590,10 +900,10 @@ export class SurfaceTabsElement extends SurfaceElement {
     if (!root || !tablist) return;
 
     const allTabs = () => Array.from(tablist.querySelectorAll('[role="tab"]'));
-    const enabledTabs = () => allTabs().filter((tab) => !tab.hasAttribute("disabled"));
+    const enabledTabs = () => allTabs().filter((tab) => !isDisabledEl(tab));
 
     const activateTab = (targetTab, shouldFocus) => {
-      if (targetTab.hasAttribute("disabled")) return;
+      if (isDisabledEl(targetTab)) return;
       const tabs = allTabs();
       for (const tab of tabs) {
         const selected = tab === targetTab;
@@ -639,17 +949,14 @@ export class SurfaceTabsElement extends SurfaceElement {
         const currentIndex = tabs.indexOf(currentTab);
         if (currentIndex < 0) return;
 
-        const isRtl =
-          typeof getComputedStyle === "function" &&
-          getComputedStyle(tablist).direction === "rtl";
-
+        const rtl = isRtl(tablist);
         let nextIndex = -1;
         if (event.key === "ArrowRight") {
-          nextIndex = isRtl
+          nextIndex = rtl
             ? (currentIndex - 1 + tabs.length) % tabs.length
             : (currentIndex + 1) % tabs.length;
         } else if (event.key === "ArrowLeft") {
-          nextIndex = isRtl
+          nextIndex = rtl
             ? (currentIndex + 1) % tabs.length
             : (currentIndex - 1 + tabs.length) % tabs.length;
         } else if (event.key === "Home") {
@@ -670,8 +977,6 @@ export class SurfaceTabsElement extends SurfaceElement {
 
 /**
  * `<surface-table>`: Light-DOM enhancement for `.sm-table`.
- * Synchronizes `[data-sm-select-all]` checkbox with row selection checkboxes
- * and keeps row `aria-selected` / `.sm-table__row--selected` classes in sync.
  */
 export class SurfaceTableElement extends SurfaceElement {
   mount(signal) {
@@ -753,8 +1058,7 @@ export class SurfaceTableElement extends SurfaceElement {
 
 /**
  * `<surface-drawer>`: Light-DOM enhancement for `.sm-drawer`.
- * Handles `[data-sm-drawer-toggle="<id>"]`, `[data-sm-drawer-close]` (including
- * scrim backdrop), Escape dismissal, and focus management.
+ * Includes modal focus trap, Escape layer isolation, and focus restoration.
  */
 export class SurfaceDrawerElement extends SurfaceElement {
   constructor() {
@@ -839,10 +1143,23 @@ export class SurfaceDrawerElement extends SurfaceElement {
       { signal }
     );
 
+    panel.addEventListener(
+      "keydown",
+      (event) => {
+        if (isOpen() && isModal) {
+          trapFocusInPanel(panel, event);
+        }
+      },
+      { signal }
+    );
+
     document.addEventListener(
       "keydown",
       (event) => {
         if (event.key === "Escape" && isOpen() && isModal) {
+          if (event.defaultPrevented || hasOpenInnerOverlay(drawer)) {
+            return;
+          }
           event.preventDefault();
           setOpen(false, null);
         }
@@ -854,8 +1171,6 @@ export class SurfaceDrawerElement extends SurfaceElement {
 
 /**
  * `<surface-snackbar>`: Light-DOM enhancement for `.sm-snackbar`.
- * Handles `[data-sm-snackbar-dismiss]` clicks and optional `data-sm-timeout-ms`
- * auto-dismiss (pausing on hover/focus).
  */
 export class SurfaceSnackbarElement extends SurfaceElement {
   constructor() {
@@ -922,8 +1237,1712 @@ export class SurfaceSnackbarElement extends SurfaceElement {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Extended 15 Custom Elements (40-family MD3 Parity)
+// ---------------------------------------------------------------------------
+
 /**
- * Define all registered Surface custom elements in the browser registry.
+ * `<surface-icon-button>`: Press corner morph and client-managed toggle sync.
+ */
+export class SurfaceIconButtonElement extends SurfaceElement {
+  mount(signal) {
+    const control = this.querySelector(".sm-icon-button");
+    if (!control) return;
+
+    const pressOn = () => {
+      if (!isDisabledEl(control)) {
+        control.classList.add("sm-icon-button--pressing");
+      }
+    };
+    const pressOff = () => {
+      control.classList.remove("sm-icon-button--pressing");
+    };
+
+    control.addEventListener("pointerdown", pressOn, { signal });
+    control.addEventListener("pointerup", pressOff, { signal });
+    control.addEventListener("pointercancel", pressOff, { signal });
+    control.addEventListener("pointerleave", pressOff, { signal });
+    control.addEventListener("blur", pressOff, { signal });
+
+    control.addEventListener(
+      "keydown",
+      (event) => {
+        if (isDisabledEl(control)) return;
+        if (event.key === "Enter" || (control.tagName === "BUTTON" && event.key === " ")) {
+          pressOn();
+        }
+      },
+      { signal }
+    );
+    control.addEventListener(
+      "keyup",
+      (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          pressOff();
+        }
+      },
+      { signal }
+    );
+
+    if (
+      control.getAttribute("data-sm-toggle") === "client" &&
+      control.hasAttribute("aria-pressed")
+    ) {
+      control.addEventListener(
+        "click",
+        () => {
+          if (isDisabledEl(control)) return;
+          const next = control.getAttribute("aria-pressed") !== "true";
+          control.setAttribute("aria-pressed", next ? "true" : "false");
+          control.classList.toggle("sm-icon-button--selected", next);
+          const unSel = control.querySelector(".sm-icon-button__icon-slot--unselected");
+          const sel = control.querySelector(".sm-icon-button__icon-slot--selected");
+          if (unSel instanceof HTMLElement) unSel.hidden = next;
+          if (sel instanceof HTMLElement) sel.hidden = !next;
+          control.dispatchEvent(new Event("change", { bubbles: true }));
+        },
+        { signal }
+      );
+    }
+  }
+}
+
+/**
+ * `<surface-segmented-button>`: Roving tabindex, RTL arrows, single/multi selection.
+ */
+export class SurfaceSegmentedButtonElement extends SurfaceElement {
+  mount(signal) {
+    const root = this.querySelector(".sm-segmented");
+    if (!root) return;
+
+    const isMulti = this.getAttribute("data-sm-selection") === "multiple";
+    const showCheck = this.getAttribute("data-sm-show-check") !== "false";
+
+    const allItems = () =>
+      /** @type {HTMLElement[]} */ (
+        Array.from(root.querySelectorAll(".sm-segmented__item"))
+      );
+    const enabledItems = () => allItems().filter((el) => !isDisabledEl(el));
+
+    const syncItemVisual = (item, selected) => {
+      item.classList.toggle("sm-segmented__item--selected", selected);
+      if (isMulti) {
+        item.setAttribute("aria-pressed", selected ? "true" : "false");
+      } else {
+        item.setAttribute("aria-checked", selected ? "true" : "false");
+      }
+      const checkWrap = item.querySelector(".sm-segmented__check-wrap");
+      const iconWrap = item.querySelector(".sm-segmented__icon-wrap");
+      const hasLabel = item.querySelector(".sm-segmented__label") !== null;
+      if (checkWrap instanceof HTMLElement) {
+        checkWrap.hidden = !(showCheck && selected);
+      }
+      if (iconWrap instanceof HTMLElement && hasLabel && showCheck) {
+        iconWrap.hidden = selected;
+      }
+    };
+
+    const selectItem = (target, shouldFocus) => {
+      if (isDisabledEl(target)) return;
+      const items = allItems();
+      if (isMulti) {
+        const next = target.getAttribute("aria-pressed") !== "true";
+        syncItemVisual(target, next);
+      } else {
+        for (const item of items) {
+          syncItemVisual(item, item === target);
+        }
+      }
+      const enabled = enabledItems();
+      const idx = enabled.indexOf(target);
+      if (idx >= 0) {
+        applyRovingTabindex(enabled, idx, shouldFocus);
+      }
+      root.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    root.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const item = target.closest(".sm-segmented__item");
+        if (!(item instanceof HTMLElement) || !root.contains(item)) return;
+        selectItem(item, false);
+      },
+      { signal }
+    );
+
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        const items = enabledItems();
+        if (items.length === 0) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const current = target.closest(".sm-segmented__item");
+        if (!(current instanceof HTMLElement)) return;
+        const currentIndex = items.indexOf(current);
+        if (currentIndex < 0) return;
+
+        const rtl = isRtl(root);
+        let nextIndex = -1;
+        if (event.key === "ArrowRight") {
+          nextIndex = rtl
+            ? (currentIndex - 1 + items.length) % items.length
+            : (currentIndex + 1) % items.length;
+        } else if (event.key === "ArrowLeft") {
+          nextIndex = rtl
+            ? (currentIndex + 1) % items.length
+            : (currentIndex - 1 + items.length) % items.length;
+        } else if (event.key === "Home") {
+          nextIndex = 0;
+        } else if (event.key === "End") {
+          nextIndex = items.length - 1;
+        }
+
+        if (nextIndex >= 0) {
+          event.preventDefault();
+          if (!isMulti) {
+            selectItem(items[nextIndex], true);
+          } else {
+            applyRovingTabindex(items, nextIndex, true);
+          }
+        }
+      },
+      { signal }
+    );
+  }
+}
+
+/**
+ * `<surface-button-group>`: Roving tabindex, connected press morph, optional selection.
+ */
+export class SurfaceButtonGroupElement extends SurfaceElement {
+  mount(signal) {
+    const root = this.querySelector(".sm-button-group");
+    if (!root) return;
+
+    const selection = this.getAttribute("data-sm-selection") || "none";
+    const enabledItems = () =>
+      /** @type {HTMLElement[]} */ (
+        Array.from(root.querySelectorAll(".sm-button-group__item")).filter(
+          (el) => !isDisabledEl(el)
+        )
+      );
+
+    root.addEventListener(
+      "pointerdown",
+      (event) => {
+        const item = event.target instanceof Element
+          ? event.target.closest(".sm-button-group__item")
+          : null;
+        if (item && !isDisabledEl(item)) {
+          item.classList.add("sm-button-group__item--pressing");
+        }
+      },
+      { signal }
+    );
+
+    const clearPress = () => {
+      for (const el of root.querySelectorAll(".sm-button-group__item--pressing")) {
+        el.classList.remove("sm-button-group__item--pressing");
+      }
+    };
+    root.addEventListener("pointerup", clearPress, { signal });
+    root.addEventListener("pointercancel", clearPress, { signal });
+    root.addEventListener("pointerleave", clearPress, { signal });
+
+    root.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const item = target.closest(".sm-button-group__item");
+        if (!(item instanceof HTMLElement) || isDisabledEl(item)) return;
+
+        const enabled = enabledItems();
+        const idx = enabled.indexOf(item);
+        if (idx >= 0) applyRovingTabindex(enabled, idx, false);
+
+        if (selection === "single") {
+          for (const el of enabled) {
+            const sel = el === item;
+            el.classList.toggle("sm-button-group__item--selected", sel);
+            el.setAttribute("aria-pressed", sel ? "true" : "false");
+          }
+          root.dispatchEvent(new Event("change", { bubbles: true }));
+        } else if (selection === "multiple") {
+          const next = item.getAttribute("aria-pressed") !== "true";
+          item.classList.toggle("sm-button-group__item--selected", next);
+          item.setAttribute("aria-pressed", next ? "true" : "false");
+          root.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      },
+      { signal }
+    );
+
+    root.addEventListener(
+      "keydown",
+      (event) => {
+        const items = enabledItems();
+        if (items.length === 0) return;
+        const current = event.target instanceof Element
+          ? event.target.closest(".sm-button-group__item")
+          : null;
+        if (!(current instanceof HTMLElement)) return;
+        const idx = items.indexOf(current);
+        if (idx < 0) return;
+
+        const rtl = isRtl(root);
+        let next = -1;
+        if (event.key === "ArrowRight") {
+          next = rtl
+            ? (idx - 1 + items.length) % items.length
+            : (idx + 1) % items.length;
+        } else if (event.key === "ArrowLeft") {
+          next = rtl
+            ? (idx + 1) % items.length
+            : (idx - 1 + items.length) % items.length;
+        } else if (event.key === "Home") {
+          next = 0;
+        } else if (event.key === "End") {
+          next = items.length - 1;
+        }
+
+        if (next >= 0) {
+          event.preventDefault();
+          applyRovingTabindex(items, next, true);
+        }
+      },
+      { signal }
+    );
+  }
+}
+
+/**
+ * `<surface-split-button>`: Trailing disclosure menu with full MD3 Menu UX.
+ */
+export class SurfaceSplitButtonElement extends SurfaceElement {
+  mount(signal) {
+    const root = this.querySelector(".sm-split-button");
+    const trigger = /** @type {HTMLElement | null} */ (
+      this.querySelector("[data-sm-split-trigger]")
+    );
+    const list = /** @type {HTMLElement | null} */ (
+      this.querySelector('[role="menu"]')
+    );
+    if (!root || !trigger || !list) return;
+
+    const placement = root.getAttribute("data-sm-placement") || "bottom-end";
+    const preferredVertical = placement.startsWith("top") ? "above" : "below";
+    const preferredAlign = placement.endsWith("start") ? "start" : "end";
+
+    attachMenuController({
+      host: this,
+      root,
+      trigger,
+      list,
+      openClass: "sm-split-button--open",
+      preferredVertical,
+      preferredAlign,
+      signal,
+    });
+  }
+}
+
+/**
+ * `<surface-fab-menu>`: Expandable FAB speed-dial menu with icon/label swap,
+ * roving tabindex, 500ms typeahead, viewport flip, and Escape focus restoration.
+ */
+export class SurfaceFabMenuElement extends SurfaceElement {
+  mount(signal) {
+    const root = this.querySelector(".sm-fab-menu");
+    const trigger = /** @type {HTMLElement | null} */ (
+      this.querySelector("[data-sm-fab-toggle]")
+    );
+    const list = /** @type {HTMLElement | null} */ (
+      this.querySelector('[role="menu"]')
+    );
+    if (!root || !trigger || !list) return;
+
+    const openIcon = trigger.querySelector(".sm-fab-menu__icon-open");
+    const closeIcon = trigger.querySelector(".sm-fab-menu__icon-close");
+    const openLabel = trigger.getAttribute("data-sm-open-label") || "Open menu";
+    const closeLabel = trigger.getAttribute("data-sm-close-label") || "Close menu";
+
+    attachMenuController({
+      host: this,
+      root,
+      trigger,
+      list,
+      openClass: "sm-fab-menu--open",
+      preferredVertical: "above",
+      preferredAlign: "end",
+      onOpenChange: (open) => {
+        if (openIcon instanceof HTMLElement) openIcon.hidden = open;
+        if (closeIcon instanceof HTMLElement) closeIcon.hidden = !open;
+        trigger.setAttribute("aria-label", open ? closeLabel : openLabel);
+      },
+      signal,
+    });
+  }
+}
+
+/**
+ * `<surface-slider>`: Syncs floating `<output>` bubble and discrete stops.
+ */
+export class SurfaceSliderElement extends SurfaceElement {
+  mount(signal) {
+    const root = this.querySelector(".sm-slider");
+    const input = /** @type {HTMLInputElement | null} */ (
+      this.querySelector("input.sm-slider__input")
+    );
+    if (!root || !input) return;
+
+    const bubble = this.querySelector(".sm-slider__bubble");
+    const stops = Array.from(this.querySelectorAll("[data-sm-stop-value]"));
+
+    const sync = () => {
+      if (bubble) {
+        bubble.textContent = input.value;
+      }
+      const num = Number.parseFloat(input.value);
+      for (const stop of stops) {
+        const sv = Number.parseFloat(stop.getAttribute("data-sm-stop-value") || "0");
+        stop.classList.toggle("sm-slider__stop--active", Number.isFinite(num) && sv <= num);
+      }
+    };
+
+    input.addEventListener("input", sync, { signal });
+    input.addEventListener(
+      "pointerdown",
+      () => root.classList.add("sm-slider--active"),
+      { signal }
+    );
+    const deactivate = () => root.classList.remove("sm-slider--active");
+    input.addEventListener("pointerup", deactivate, { signal });
+    input.addEventListener("pointercancel", deactivate, { signal });
+    input.addEventListener("blur", deactivate, { signal });
+    sync();
+  }
+}
+
+/**
+ * `<surface-scroll-field>`: Step buttons, wheel selection, and looping sync.
+ */
+export class SurfaceScrollFieldElement extends SurfaceElement {
+  mount(signal) {
+    const root = this.querySelector(".sm-scroll-field");
+    if (!root) return;
+
+    const input = /** @type {HTMLInputElement | null} */ (
+      root.querySelector("input.sm-scroll-field__input")
+    );
+    const select = /** @type {HTMLSelectElement | null} */ (
+      root.querySelector("select.sm-scroll-field__select")
+    );
+    const wheel = root.querySelector(".sm-scroll-field__wheel");
+    const looping = root.getAttribute("data-sm-looping") === "true";
+
+    const syncWheel = (val) => {
+      if (!wheel) return;
+      for (const opt of wheel.querySelectorAll(".sm-scroll-field__option")) {
+        const active = opt.getAttribute("data-sm-scroll-value") === String(val);
+        opt.classList.toggle("sm-scroll-field__option--active", active);
+      }
+    };
+
+    const stepBy = (delta) => {
+      if (input && !input.disabled) {
+        const min = Number.parseFloat(input.min);
+        const max = Number.parseFloat(input.max);
+        const step = Number.parseFloat(input.step) || 1;
+        const cur = Number.parseFloat(input.value) || min;
+        let next = cur + delta * step;
+        if (next > max) next = looping ? min : max;
+        if (next < min) next = looping ? max : min;
+        input.value = String(next);
+        input.setAttribute("aria-valuenow", String(next));
+        syncWheel(next);
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (select && !select.disabled && select.options.length > 0) {
+        const len = select.options.length;
+        let next = select.selectedIndex + delta;
+        if (next >= len) next = looping ? 0 : len - 1;
+        if (next < 0) next = looping ? len - 1 : 0;
+        select.selectedIndex = next;
+        syncWheel(select.value);
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+
+    root.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const stepBtn = target.closest("[data-sm-scroll-step]");
+        if (stepBtn && !isDisabledEl(stepBtn)) {
+          const dir = Number.parseInt(stepBtn.getAttribute("data-sm-step-dir") || "0", 10);
+          if (dir !== 0) stepBy(dir);
+          return;
+        }
+        const opt = target.closest(".sm-scroll-field__option");
+        if (opt) {
+          const val = opt.getAttribute("data-sm-scroll-value");
+          if (val !== null) {
+            if (input && !input.disabled) {
+              input.value = val;
+              input.setAttribute("aria-valuenow", val);
+              syncWheel(val);
+              input.dispatchEvent(new Event("change", { bubbles: true }));
+            } else if (select && !select.disabled) {
+              select.value = val;
+              syncWheel(val);
+              select.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }
+        }
+      },
+      { signal }
+    );
+
+    if (input) {
+      input.addEventListener(
+        "change",
+        () => {
+          input.setAttribute("aria-valuenow", input.value);
+          syncWheel(input.value);
+        },
+        { signal }
+      );
+    }
+    if (select) {
+      select.addEventListener("change", () => syncWheel(select.value), { signal });
+    }
+  }
+}
+
+/**
+ * `<surface-search>`: WAI-ARIA combobox filtering, active descendant navigation,
+ * clear button, and two-stage Escape layer isolation.
+ */
+export class SurfaceSearchElement extends SurfaceElement {
+  mount(signal) {
+    const root = this.querySelector(".sm-search");
+    const input = /** @type {HTMLInputElement | null} */ (
+      this.querySelector(".sm-search__input")
+    );
+    if (!root || !input) return;
+
+    const clearBtn = /** @type {HTMLElement | null} */ (
+      this.querySelector("[data-sm-search-clear]")
+    );
+    const list = /** @type {HTMLElement | null} */ (
+      this.querySelector('[role="listbox"]')
+    );
+    let activeIdx = -1;
+
+    const visibleOptions = () =>
+      list
+        ? /** @type {HTMLElement[]} */ (
+            Array.from(list.querySelectorAll('[role="option"]')).filter(
+              (el) => el instanceof HTMLElement && !el.hidden
+            )
+          )
+        : [];
+
+    const setListOpen = (open) => {
+      if (!list) return;
+      const opts = visibleOptions();
+      const shouldOpen = open && opts.length > 0;
+      list.hidden = !shouldOpen;
+      root.classList.toggle("sm-search--open", shouldOpen);
+      input.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+      if (!shouldOpen) {
+        activeIdx = -1;
+        input.removeAttribute("aria-activedescendant");
+        for (const el of list.querySelectorAll(".sm-search__option--active")) {
+          el.classList.remove("sm-search__option--active");
+          el.setAttribute("aria-selected", "false");
+        }
+      }
+    };
+
+    const setActive = (idx) => {
+      const opts = visibleOptions();
+      if (opts.length === 0) return;
+      activeIdx = ((idx % opts.length) + opts.length) % opts.length;
+      for (let i = 0; i < opts.length; i += 1) {
+        const isAct = i === activeIdx;
+        opts[i].classList.toggle("sm-search__option--active", isAct);
+        opts[i].setAttribute("aria-selected", isAct ? "true" : "false");
+      }
+      const activeEl = opts[activeIdx];
+      if (activeEl.id) {
+        input.setAttribute("aria-activedescendant", activeEl.id);
+      }
+    };
+
+    const syncClear = () => {
+      if (clearBtn) {
+        clearBtn.hidden = input.value.length === 0;
+      }
+    };
+
+    const filterOptions = () => {
+      if (!list) return;
+      const q = input.value.trim().toLowerCase();
+      for (const opt of list.querySelectorAll('[role="option"]')) {
+        if (!(opt instanceof HTMLElement)) continue;
+        const text = (
+          (opt.getAttribute("data-sm-search-value") || "") +
+          " " +
+          (opt.textContent || "")
+        ).toLowerCase();
+        opt.hidden = q.length > 0 && !text.includes(q);
+      }
+      activeIdx = -1;
+      input.removeAttribute("aria-activedescendant");
+    };
+
+    const activateOption = (opt) => {
+      const link = opt.querySelector("a[href]");
+      if (link instanceof HTMLElement) {
+        link.click();
+        setListOpen(false);
+        return;
+      }
+      const btn = opt.querySelector("button");
+      if (btn instanceof HTMLElement) {
+        btn.click();
+        setListOpen(false);
+        return;
+      }
+      const val = opt.getAttribute("data-sm-search-value") || opt.textContent || "";
+      input.value = val.trim();
+      syncClear();
+      setListOpen(false);
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      input.focus();
+    };
+
+    input.addEventListener(
+      "input",
+      () => {
+        syncClear();
+        filterOptions();
+        setListOpen(true);
+      },
+      { signal }
+    );
+
+    input.addEventListener(
+      "focus",
+      () => {
+        if (list) {
+          filterOptions();
+          setListOpen(true);
+        }
+      },
+      { signal }
+    );
+
+    input.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "ArrowDown" && list) {
+          event.preventDefault();
+          if (list.hidden) setListOpen(true);
+          setActive(activeIdx < 0 ? 0 : activeIdx + 1);
+        } else if (event.key === "ArrowUp" && list) {
+          event.preventDefault();
+          if (list.hidden) setListOpen(true);
+          const opts = visibleOptions();
+          setActive(activeIdx < 0 ? opts.length - 1 : activeIdx - 1);
+        } else if (event.key === "Enter" && list && !list.hidden && activeIdx >= 0) {
+          const opts = visibleOptions();
+          if (opts[activeIdx]) {
+            event.preventDefault();
+            activateOption(opts[activeIdx]);
+          }
+        } else if (event.key === "Escape") {
+          if (list && !list.hidden) {
+            event.preventDefault();
+            event.stopPropagation();
+            setListOpen(false);
+          } else if (input.value.length > 0) {
+            event.preventDefault();
+            event.stopPropagation();
+            input.value = "";
+            syncClear();
+            filterOptions();
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }
+      },
+      { signal }
+    );
+
+    if (list) {
+      list.addEventListener(
+        "click",
+        (event) => {
+          const opt = event.target instanceof Element
+            ? event.target.closest('[role="option"]')
+            : null;
+          if (opt instanceof HTMLElement) {
+            activateOption(opt);
+          }
+        },
+        { signal }
+      );
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener(
+        "click",
+        () => {
+          input.value = "";
+          syncClear();
+          filterOptions();
+          setListOpen(false);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+          input.focus();
+        },
+        { signal }
+      );
+    }
+
+    document.addEventListener(
+      "click",
+      (event) => {
+        if (list && !list.hidden && event.target instanceof Node && !this.contains(event.target)) {
+          setListOpen(false);
+        }
+      },
+      { signal }
+    );
+
+    syncClear();
+  }
+}
+
+/**
+ * `<surface-sheet>`: Bottom & Side sheet controller with modal focus trap,
+ * Escape layer isolation, backdrop close, and focus restoration.
+ */
+export class SurfaceSheetElement extends SurfaceElement {
+  constructor() {
+    super();
+    /** @type {HTMLElement | null} */
+    this._returnFocus = null;
+  }
+
+  mount(signal) {
+    const sheet = this.querySelector(".sm-sheet");
+    if (!sheet) return;
+
+    const sheetId = this.getAttribute("data-sm-sheet-id") || sheet.id;
+    const isModal = sheet.tagName === "DIALOG";
+    const surface = sheet.querySelector(".sm-sheet__surface");
+
+    const openSheet = (trigger) => {
+      this._returnFocus = trigger instanceof HTMLElement ? trigger : null;
+      if (isModal) {
+        const dlg = /** @type {HTMLDialogElement} */ (sheet);
+        if (dlg.hasAttribute("open")) return;
+        sheet.classList.add("sm-sheet--open");
+        if (typeof dlg.showModal === "function") {
+          dlg.showModal();
+        } else {
+          dlg.setAttribute("open", "");
+        }
+      } else {
+        if (sheet instanceof HTMLElement) sheet.hidden = false;
+        sheet.classList.add("sm-sheet--open");
+        sheet.setAttribute("data-sm-open", "true");
+      }
+    };
+
+    const closeSheet = (reason) => {
+      if (isModal) {
+        const dlg = /** @type {HTMLDialogElement} */ (sheet);
+        if (!dlg.hasAttribute("open")) return;
+        sheet.classList.remove("sm-sheet--open");
+        if (typeof dlg.close === "function") {
+          dlg.close(reason);
+        } else {
+          dlg.removeAttribute("open");
+          dlg.dispatchEvent(new Event("close"));
+        }
+      } else {
+        sheet.classList.remove("sm-sheet--open");
+        sheet.setAttribute("data-sm-open", "false");
+        if (sheet instanceof HTMLElement) sheet.hidden = true;
+        sheet.dispatchEvent(new Event("close"));
+        if (this._returnFocus && this._returnFocus.isConnected) {
+          this._returnFocus.focus();
+        }
+        this._returnFocus = null;
+      }
+    };
+
+    if (sheetId) {
+      document.addEventListener(
+        "click",
+        (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const opener = target.closest(
+            `[data-sm-sheet-open="${escapeAttrValue(sheetId)}"]`
+          );
+          if (!opener || isDisabledEl(opener)) return;
+          event.preventDefault();
+          openSheet(opener);
+        },
+        { signal }
+      );
+    }
+
+    this.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const closer = target.closest("[data-sm-sheet-close]");
+        if (closer && this.contains(closer)) {
+          event.preventDefault();
+          closeSheet("dismiss");
+          return;
+        }
+        if (
+          isModal &&
+          event.target === sheet &&
+          sheet.getAttribute("data-sm-close-on-backdrop") !== "false"
+        ) {
+          if (surface) {
+            const rect = surface.getBoundingClientRect();
+            const inside =
+              event.clientX >= rect.left &&
+              event.clientX <= rect.right &&
+              event.clientY >= rect.top &&
+              event.clientY <= rect.bottom;
+            if (inside) return;
+          }
+          closeSheet("backdrop");
+        }
+      },
+      { signal }
+    );
+
+    if (isModal) {
+      sheet.addEventListener(
+        "cancel",
+        (event) => {
+          if (hasOpenInnerOverlay(sheet)) {
+            event.preventDefault();
+          }
+        },
+        { signal }
+      );
+      sheet.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Escape" && sheet.hasAttribute("open")) {
+            if (event.defaultPrevented || hasOpenInnerOverlay(sheet)) return;
+            event.preventDefault();
+            closeSheet("escape");
+          }
+        },
+        { signal }
+      );
+      sheet.addEventListener(
+        "close",
+        () => {
+          sheet.classList.remove("sm-sheet--open");
+          if (this._returnFocus && this._returnFocus.isConnected) {
+            this._returnFocus.focus();
+          }
+          this._returnFocus = null;
+        },
+        { signal }
+      );
+    }
+  }
+}
+
+/**
+ * `<surface-carousel>`: Roving tabindex across slides, RTL arrows, scroll-snap nav.
+ */
+export class SurfaceCarouselElement extends SurfaceElement {
+  mount(signal) {
+    const root = this.querySelector(".sm-carousel");
+    const track = this.querySelector(".sm-carousel__track");
+    if (!root || !track) return;
+
+    const prevBtn = /** @type {HTMLButtonElement | null} */ (
+      root.querySelector("[data-sm-carousel-prev]")
+    );
+    const nextBtn = /** @type {HTMLButtonElement | null} */ (
+      root.querySelector("[data-sm-carousel-next]")
+    );
+    const slides = () =>
+      /** @type {HTMLElement[]} */ (
+        Array.from(track.querySelectorAll(".sm-carousel__item"))
+      );
+    let activeIdx = 0;
+
+    const syncButtons = () => {
+      const items = slides();
+      if (prevBtn) prevBtn.disabled = activeIdx <= 0;
+      if (nextBtn) nextBtn.disabled = activeIdx >= items.length - 1;
+    };
+
+    const goTo = (idx, shouldFocus) => {
+      const items = slides();
+      if (items.length === 0) return;
+      activeIdx = Math.max(0, Math.min(items.length - 1, idx));
+      applyRovingTabindex(items, activeIdx, shouldFocus);
+      const target = items[activeIdx];
+      if (typeof target.scrollIntoView === "function") {
+        target.scrollIntoView({
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+          inline: "start",
+          block: "nearest",
+        });
+      }
+      syncButtons();
+    };
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => goTo(activeIdx - 1, false), { signal });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => goTo(activeIdx + 1, false), { signal });
+    }
+
+    track.addEventListener(
+      "keydown",
+      (event) => {
+        const items = slides();
+        if (items.length === 0) return;
+        const rtl = isRtl(track);
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          goTo(rtl ? activeIdx - 1 : activeIdx + 1, true);
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          goTo(rtl ? activeIdx + 1 : activeIdx - 1, true);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          goTo(0, true);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          goTo(items.length - 1, true);
+        } else if (event.key === "PageDown") {
+          event.preventDefault();
+          goTo(activeIdx + 2, true);
+        } else if (event.key === "PageUp") {
+          event.preventDefault();
+          goTo(activeIdx - 2, true);
+        }
+      },
+      { signal }
+    );
+
+    syncButtons();
+  }
+}
+
+/**
+ * `<surface-list>`: Roving tabindex, selection toggle, and disclosure expansion.
+ */
+export class SurfaceListElement extends SurfaceElement {
+  mount(signal) {
+    const ul = this.querySelector(".sm-list");
+    if (!ul) return;
+
+    const selection = this.getAttribute("data-sm-selection") || "none";
+    const focusableRows = () =>
+      /** @type {HTMLElement[]} */ (
+        Array.from(
+          ul.querySelectorAll(
+            '.sm-list__item[tabindex], .sm-list__action[tabindex]'
+          )
+        ).filter((el) => !isDisabledEl(el))
+      );
+
+    const toggleSelect = (li) => {
+      if (selection === "none" || li.classList.contains("sm-list__item--disabled")) {
+        return;
+      }
+      if (selection === "single") {
+        for (const item of ul.querySelectorAll(".sm-list__item")) {
+          const sel = item === li;
+          item.classList.toggle("sm-list__item--selected", sel);
+          item.setAttribute("aria-selected", sel ? "true" : "false");
+        }
+      } else {
+        const next = li.getAttribute("aria-selected") !== "true";
+        li.classList.toggle("sm-list__item--selected", next);
+        li.setAttribute("aria-selected", next ? "true" : "false");
+      }
+      ul.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    ul.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const li = target.closest(".sm-list__item");
+        if (li && ul.contains(li)) {
+          toggleSelect(li);
+        }
+      },
+      { signal }
+    );
+
+    ul.addEventListener(
+      "keydown",
+      (event) => {
+        const rows = focusableRows();
+        if (rows.length === 0) return;
+        const current = /** @type {HTMLElement | null} */ (
+          event.target instanceof Element
+            ? event.target.closest(".sm-list__item[tabindex], .sm-list__action[tabindex]")
+            : null
+        );
+        if (!current) return;
+        const idx = rows.indexOf(current);
+        if (idx < 0) return;
+
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          applyRovingTabindex(rows, Math.min(rows.length - 1, idx + 1), true);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          applyRovingTabindex(rows, Math.max(0, idx - 1), true);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          applyRovingTabindex(rows, 0, true);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          applyRovingTabindex(rows, rows.length - 1, true);
+        } else if (
+          (event.key === "Enter" || event.key === " ") &&
+          selection !== "none" &&
+          current.classList.contains("sm-list__item")
+        ) {
+          event.preventDefault();
+          toggleSelect(current);
+        } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          const li = current.closest(".sm-list__item");
+          const details = li ? li.querySelector("details.sm-list__disclosure") : null;
+          if (details instanceof HTMLDetailsElement) {
+            event.preventDefault();
+            details.open = event.key === "ArrowRight";
+          }
+        }
+      },
+      { signal }
+    );
+  }
+}
+
+/**
+ * `<surface-tooltip>`: Hover delay (500ms, hover: hover), immediate focus-visible,
+ * hoverable Rich tooltip, viewport flip, and isolated Escape dismissal.
+ */
+export class SurfaceTooltipElement extends SurfaceElement {
+  constructor() {
+    super();
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    this._showTimer = null;
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    this._hideTimer = null;
+  }
+
+  mount(signal) {
+    const root = this.querySelector(".sm-tooltip");
+    const trigger = this.querySelector("[data-sm-tooltip-trigger]");
+    const popup = /** @type {HTMLElement | null} */ (
+      this.querySelector('[role="tooltip"]')
+    );
+    if (!root || !trigger || !popup) return;
+
+    const preferred = root.getAttribute("data-sm-placement") || "top";
+    const isRich = root.classList.contains("sm-tooltip--rich");
+
+    // Link aria-describedby directly onto inner focusable control when present.
+    const innerControl = trigger.querySelector(FOCUSABLE_SELECTOR);
+    if (innerControl && popup.id) {
+      const existing = innerControl.getAttribute("aria-describedby") || "";
+      if (!existing.split(/\s+/).includes(popup.id)) {
+        innerControl.setAttribute(
+          "aria-describedby",
+          existing ? `${existing} ${popup.id}` : popup.id
+        );
+      }
+    }
+
+    const clearTimers = () => {
+      if (this._showTimer !== null) {
+        clearTimeout(this._showTimer);
+        this._showTimer = null;
+      }
+      if (this._hideTimer !== null) {
+        clearTimeout(this._hideTimer);
+        this._hideTimer = null;
+      }
+    };
+
+    const flipPlacement = () => {
+      if (typeof window === "undefined") return;
+      const trigRect = trigger.getBoundingClientRect();
+      const popRect = popup.getBoundingClientRect();
+      const vw = window.innerWidth || 0;
+      const vh = window.innerHeight || 0;
+      if (vw === 0 || vh === 0) return;
+
+      let next = preferred;
+      if (next === "top" && trigRect.top - popRect.height < VIEWPORT_SAFE_INSET) {
+        next = "bottom";
+      } else if (
+        next === "bottom" &&
+        trigRect.bottom + popRect.height > vh - VIEWPORT_SAFE_INSET
+      ) {
+        next = "top";
+      } else if (next === "start" && trigRect.left - popRect.width < VIEWPORT_SAFE_INSET) {
+        next = "end";
+      } else if (
+        next === "end" &&
+        trigRect.right + popRect.width > vw - VIEWPORT_SAFE_INSET
+      ) {
+        next = "start";
+      }
+      root.setAttribute("data-sm-placement", next);
+    };
+
+    const show = () => {
+      clearTimers();
+      popup.hidden = false;
+      root.classList.add("sm-tooltip--open");
+      flipPlacement();
+    };
+
+    const hide = () => {
+      clearTimers();
+      popup.hidden = true;
+      root.classList.remove("sm-tooltip--open");
+    };
+
+    const scheduleShow = () => {
+      if (!supportsHover()) return;
+      clearTimers();
+      this._showTimer = setTimeout(show, 500);
+    };
+
+    const scheduleHide = () => {
+      clearTimers();
+      this._hideTimer = setTimeout(hide, isRich ? 150 : 50);
+    };
+
+    trigger.addEventListener("pointerenter", scheduleShow, { signal });
+    trigger.addEventListener("pointerleave", scheduleHide, { signal });
+    trigger.addEventListener("focusin", show, { signal });
+    trigger.addEventListener("focusout", scheduleHide, { signal });
+
+    if (isRich) {
+      popup.addEventListener("pointerenter", clearTimers, { signal });
+      popup.addEventListener("pointerleave", scheduleHide, { signal });
+      popup.addEventListener("focusin", clearTimers, { signal });
+      popup.addEventListener("focusout", scheduleHide, { signal });
+    }
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape" && !popup.hidden) {
+          event.preventDefault();
+          event.stopPropagation();
+          hide();
+        }
+      },
+      { signal }
+    );
+  }
+
+  unmount() {
+    if (this._showTimer !== null) clearTimeout(this._showTimer);
+    if (this._hideTimer !== null) clearTimeout(this._hideTimer);
+    this._showTimer = null;
+    this._hideTimer = null;
+  }
+}
+
+/**
+ * `<surface-toolbar>`: WAI-ARIA Toolbar roving tabindex navigation.
+ */
+export class SurfaceToolbarElement extends SurfaceElement {
+  mount(signal) {
+    const bar = this.querySelector('[role="toolbar"]');
+    if (!bar) return;
+
+    const isVertical = bar.getAttribute("aria-orientation") === "vertical";
+    const controls = () =>
+      /** @type {HTMLElement[]} */ (
+        Array.from(
+          bar.querySelectorAll("button, a[href], input, select")
+        ).filter(
+          (el) =>
+            !isDisabledEl(el) &&
+            !el.closest('[role="menu"]')
+        )
+      );
+
+    const init = controls();
+    if (init.length > 0) {
+      applyRovingTabindex(init, 0, false);
+    }
+
+    bar.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.target instanceof Element && event.target.closest('[role="menu"]')) {
+          return;
+        }
+        const items = controls();
+        if (items.length === 0) return;
+        const current = /** @type {HTMLElement | null} */ (
+          event.target instanceof Element
+            ? event.target.closest("button, a[href], input, select")
+            : null
+        );
+        if (!current) return;
+        const idx = items.indexOf(current);
+        if (idx < 0) return;
+
+        const rtl = isRtl(bar);
+        let next = -1;
+        if (isVertical) {
+          if (event.key === "ArrowDown") next = (idx + 1) % items.length;
+          else if (event.key === "ArrowUp") next = (idx - 1 + items.length) % items.length;
+        } else {
+          if (event.key === "ArrowRight") {
+            next = rtl
+              ? (idx - 1 + items.length) % items.length
+              : (idx + 1) % items.length;
+          } else if (event.key === "ArrowLeft") {
+            next = rtl
+              ? (idx + 1) % items.length
+              : (idx - 1 + items.length) % items.length;
+          }
+        }
+        if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = items.length - 1;
+
+        if (next >= 0) {
+          event.preventDefault();
+          applyRovingTabindex(items, next, true);
+        }
+      },
+      { signal }
+    );
+  }
+}
+
+/**
+ * `<surface-date-picker>`: 2D calendar grid keyboard navigation (±1d, ±7d,
+ * Home/End, PageUp/PageDown month/year), single & range selection, docked
+ * viewport flip, modal focus trap, Escape isolation & focus restoration.
+ */
+export class SurfaceDatePickerElement extends SurfaceElement {
+  mount(signal) {
+    const root = this.querySelector(".sm-date-picker");
+    const toggle = /** @type {HTMLElement | null} */ (
+      this.querySelector("[data-sm-date-toggle]")
+    );
+    const panel = /** @type {HTMLElement | null} */ (
+      this.querySelector(".sm-date-picker__panel, .sm-date-picker__dialog")
+    );
+    if (!root || !toggle || !panel) return;
+
+    const mode = this.getAttribute("data-sm-picker-mode") || "docked";
+    const isModal = panel.tagName === "DIALOG";
+    const singleInput = /** @type {HTMLInputElement | null} */ (
+      this.querySelector("[data-sm-date-input]")
+    );
+    const startInput = /** @type {HTMLInputElement | null} */ (
+      this.querySelector("[data-sm-date-start]")
+    );
+    const endInput = /** @type {HTMLInputElement | null} */ (
+      this.querySelector("[data-sm-date-end]")
+    );
+    const grid = panel.querySelector('[role="grid"]');
+    const monthLabel = panel.querySelector(".sm-date-picker__month-label");
+    const firstDay = Number.parseInt(this.getAttribute("data-sm-first-day") || "0", 10) || 0;
+
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December",
+    ];
+
+    let viewYear = Number.parseInt(monthLabel?.getAttribute("data-sm-year") || "2026", 10);
+    let viewMonth = Number.parseInt(monthLabel?.getAttribute("data-sm-month") || "12", 10);
+    let awaitingEnd = false;
+
+    const isOpen = () => (isModal ? panel.hasAttribute("open") : !panel.hidden);
+
+    const enabledDays = () =>
+      /** @type {HTMLButtonElement[]} */ (
+        Array.from(panel.querySelectorAll(".sm-date-picker__day:not(:disabled)"))
+      );
+
+    const formatIso = (y, m, d) =>
+      `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+    const rebuildMonth = (focusDayNumber) => {
+      if (!grid) return;
+      const tbody = grid.querySelector("tbody");
+      if (!tbody) return;
+
+      const title = `${MONTH_NAMES[viewMonth - 1]} ${viewYear}`;
+      if (monthLabel) {
+        monthLabel.textContent = title;
+        monthLabel.setAttribute("data-sm-year", String(viewYear));
+        monthLabel.setAttribute("data-sm-month", String(viewMonth));
+      }
+      grid.setAttribute("aria-label", title);
+
+      while (tbody.firstChild) {
+        tbody.removeChild(tbody.firstChild);
+      }
+
+      const daysInMonth = new Date(Date.UTC(viewYear, viewMonth, 0)).getUTCDate();
+      const firstWd = new Date(Date.UTC(viewYear, viewMonth - 1, 1)).getUTCDay();
+      const blanks = (firstWd + 7 - firstDay) % 7;
+      const minVal = (singleInput || startInput)?.min || "";
+      const maxVal = (singleInput || endInput)?.max || "";
+      const selStart = mode === "range" ? startInput?.value || "" : singleInput?.value || "";
+      const selEnd = mode === "range" ? endInput?.value || "" : "";
+
+      const rows = Math.ceil((blanks + daysInMonth) / 7);
+      let d = 1;
+      const targetDay = Math.max(1, Math.min(daysInMonth, focusDayNumber || 1));
+
+      for (let r = 0; r < rows; r += 1) {
+        const tr = document.createElement("tr");
+        for (let c = 0; c < 7; c += 1) {
+          const td = document.createElement("td");
+          const cellIdx = r * 7 + c;
+          if (cellIdx < blanks || d > daysInMonth) {
+            td.className = "sm-date-picker__cell sm-date-picker__cell--empty";
+          } else {
+            td.className = "sm-date-picker__cell";
+            td.setAttribute("role", "gridcell");
+            const iso = formatIso(viewYear, viewMonth, d);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sm-date-picker__day";
+            btn.setAttribute("data-sm-date", iso);
+            btn.textContent = String(d);
+
+            const isSel = iso === selStart || (selEnd && iso === selEnd);
+            const inRange = selStart && selEnd && iso > selStart && iso < selEnd;
+            if (isSel) btn.classList.add("sm-date-picker__day--selected");
+            else if (inRange) btn.classList.add("sm-date-picker__day--in-range");
+            btn.setAttribute("aria-selected", isSel ? "true" : "false");
+
+            const outOfBounds = (minVal && iso < minVal) || (maxVal && iso > maxVal);
+            if (outOfBounds) btn.disabled = true;
+            btn.setAttribute("tabindex", d === targetDay ? "0" : "-1");
+
+            td.appendChild(btn);
+            d += 1;
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+
+      if (typeof focusDayNumber === "number") {
+        const focusBtn = tbody.querySelector('.sm-date-picker__day[tabindex="0"]');
+        if (focusBtn instanceof HTMLElement && !focusBtn.hasAttribute("disabled")) {
+          focusBtn.focus();
+        }
+      }
+    };
+
+    const shiftMonth = (deltaMonths, focusDay) => {
+      const total = viewYear * 12 + (viewMonth - 1) + deltaMonths;
+      viewYear = Math.floor(total / 12);
+      viewMonth = ((total % 12) + 12) % 12 + 1;
+      rebuildMonth(focusDay);
+    };
+
+    const setOpen = (next, restoreFocus) => {
+      if (isModal) {
+        const dlg = /** @type {HTMLDialogElement} */ (panel);
+        if (next && !dlg.hasAttribute("open")) {
+          root.classList.add("sm-date-picker--open");
+          if (typeof dlg.showModal === "function") dlg.showModal();
+          else dlg.setAttribute("open", "");
+        } else if (!next && dlg.hasAttribute("open")) {
+          root.classList.remove("sm-date-picker--open");
+          if (typeof dlg.close === "function") dlg.close("dismiss");
+          else dlg.removeAttribute("open");
+        }
+      } else {
+        panel.hidden = !next;
+        root.classList.toggle("sm-date-picker--open", next);
+        if (next) {
+          applyViewportFlip(toggle, panel, root, "below", "start");
+        }
+      }
+      toggle.setAttribute("aria-expanded", next ? "true" : "false");
+      if (next) {
+        const target =
+          panel.querySelector('.sm-date-picker__day[tabindex="0"]:not(:disabled)') ||
+          enabledDays()[0];
+        if (target instanceof HTMLElement) target.focus();
+      } else if (restoreFocus && toggle.isConnected) {
+        toggle.focus();
+      }
+    };
+
+    toggle.addEventListener(
+      "click",
+      (event) => {
+        if (isDisabledEl(toggle)) return;
+        event.preventDefault();
+        setOpen(!isOpen(), true);
+      },
+      { signal }
+    );
+
+    panel.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target.closest("[data-sm-date-prev]")) {
+          shiftMonth(-1);
+          return;
+        }
+        if (target.closest("[data-sm-date-next]")) {
+          shiftMonth(1);
+          return;
+        }
+        if (target.closest("[data-sm-date-close]")) {
+          setOpen(false, true);
+          return;
+        }
+        const dayBtn = target.closest(".sm-date-picker__day");
+        if (dayBtn instanceof HTMLButtonElement && !dayBtn.disabled) {
+          const iso = dayBtn.getAttribute("data-sm-date");
+          if (!iso) return;
+          if (mode === "range" && startInput && endInput) {
+            if (!awaitingEnd || !startInput.value || iso < startInput.value) {
+              startInput.value = iso;
+              endInput.value = "";
+              awaitingEnd = true;
+              rebuildMonth(Number.parseInt(iso.slice(8, 10), 10));
+            } else {
+              endInput.value = iso;
+              awaitingEnd = false;
+              endInput.dispatchEvent(new Event("change", { bubbles: true }));
+              rebuildMonth(Number.parseInt(iso.slice(8, 10), 10));
+              setOpen(false, true);
+            }
+          } else if (singleInput) {
+            singleInput.value = iso;
+            singleInput.dispatchEvent(new Event("change", { bubbles: true }));
+            rebuildMonth(Number.parseInt(iso.slice(8, 10), 10));
+            setOpen(false, true);
+          }
+        }
+      },
+      { signal }
+    );
+
+    panel.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(false, true);
+          return;
+        }
+        const dayBtn = event.target instanceof Element
+          ? event.target.closest(".sm-date-picker__day")
+          : null;
+        if (!(dayBtn instanceof HTMLButtonElement)) return;
+        const iso = dayBtn.getAttribute("data-sm-date");
+        if (!iso) return;
+        const curDay = Number.parseInt(iso.slice(8, 10), 10);
+        const rtl = isRtl(panel);
+
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          moveDay(curDay + (rtl ? -1 : 1));
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          moveDay(curDay + (rtl ? 1 : -1));
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          moveDay(curDay + 7);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          moveDay(curDay - 7);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          const cell = dayBtn.closest("td");
+          const row = cell?.closest("tr");
+          const firstInRow = row?.querySelector(".sm-date-picker__day:not(:disabled)");
+          if (firstInRow instanceof HTMLButtonElement) {
+            const days = enabledDays();
+            applyRovingTabindex(days, days.indexOf(firstInRow), true);
+          }
+        } else if (event.key === "End") {
+          event.preventDefault();
+          const row = dayBtn.closest("tr");
+          const rowDays = row
+            ? Array.from(row.querySelectorAll(".sm-date-picker__day:not(:disabled)"))
+            : [];
+          const lastInRow = rowDays[rowDays.length - 1];
+          if (lastInRow instanceof HTMLButtonElement) {
+            const days = enabledDays();
+            applyRovingTabindex(days, days.indexOf(lastInRow), true);
+          }
+        } else if (event.key === "PageDown") {
+          event.preventDefault();
+          shiftMonth(event.shiftKey ? 12 : 1, curDay);
+        } else if (event.key === "PageUp") {
+          event.preventDefault();
+          shiftMonth(event.shiftKey ? -12 : -1, curDay);
+        }
+      },
+      { signal }
+    );
+
+    const moveDay = (targetDay) => {
+      const daysInMonth = new Date(Date.UTC(viewYear, viewMonth, 0)).getUTCDate();
+      if (targetDay < 1) {
+        const prevDays = new Date(Date.UTC(viewYear, viewMonth - 1, 0)).getUTCDate();
+        shiftMonth(-1, Math.max(1, prevDays + targetDay));
+        return;
+      }
+      if (targetDay > daysInMonth) {
+        shiftMonth(1, targetDay - daysInMonth);
+        return;
+      }
+      const nextIso = formatIso(viewYear, viewMonth, targetDay);
+      const nextBtn = panel.querySelector(
+        `.sm-date-picker__day[data-sm-date="${escapeAttrValue(nextIso)}"]:not(:disabled)`
+      );
+      if (nextBtn instanceof HTMLButtonElement) {
+        const days = enabledDays();
+        applyRovingTabindex(days, days.indexOf(nextBtn), true);
+      }
+    };
+
+    document.addEventListener(
+      "click",
+      (event) => {
+        if (!isModal && isOpen() && event.target instanceof Node && !this.contains(event.target)) {
+          setOpen(false, false);
+        }
+      },
+      { signal }
+    );
+  }
+}
+
+/**
+ * `<surface-time-picker>`: Spinbutton stepping, unit switching, auto-advance,
+ * dial selection, and bidirectional sync with native `<input type="time">`.
+ */
+export class SurfaceTimePickerElement extends SurfaceElement {
+  mount(signal) {
+    const root = this.querySelector(".sm-time-picker");
+    const nativeInput = /** @type {HTMLInputElement | null} */ (
+      this.querySelector("[data-sm-time-native]")
+    );
+    const hourInput = /** @type {HTMLInputElement | null} */ (
+      this.querySelector("[data-sm-time-hour]")
+    );
+    const minuteInput = /** @type {HTMLInputElement | null} */ (
+      this.querySelector("[data-sm-time-minute]")
+    );
+    if (!root || !nativeInput || !hourInput || !minuteInput) return;
+
+    const is12h = root.getAttribute("data-sm-time-format") === "12h";
+    const dial = root.querySelector(".sm-time-picker__dial");
+
+    let hour24 = Number.parseInt(root.getAttribute("data-sm-hour") || "9", 10) || 0;
+    let minute = Number.parseInt(root.getAttribute("data-sm-minute") || "0", 10) || 0;
+
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    const syncAll = (emitChange) => {
+      const isPm = hour24 >= 12;
+      const dispHour = is12h ? (hour24 % 12 === 0 ? 12 : hour24 % 12) : hour24;
+      hourInput.value = pad2(dispHour);
+      hourInput.setAttribute("aria-valuenow", String(dispHour));
+      minuteInput.value = pad2(minute);
+      minuteInput.setAttribute("aria-valuenow", String(minute));
+      nativeInput.value = `${pad2(hour24)}:${pad2(minute)}`;
+      root.setAttribute("data-sm-hour", String(hour24));
+      root.setAttribute("data-sm-minute", String(minute));
+
+      for (const btn of root.querySelectorAll("[data-sm-time-period]")) {
+        const period = btn.getAttribute("data-sm-time-period");
+        const active = (period === "pm") === isPm;
+        btn.classList.toggle("sm-time-picker__period-btn--active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      }
+
+      if (dial) {
+        const step = dispHour % 12;
+        dial.setAttribute("data-sm-dial-step", String(step));
+        for (const mark of dial.querySelectorAll("[data-sm-dial-value]")) {
+          const val = Number.parseInt(mark.getAttribute("data-sm-dial-value") || "0", 10);
+          const active = val % 12 === step;
+          mark.classList.toggle("sm-time-picker__dial-mark--active", active);
+          mark.setAttribute("aria-selected", active ? "true" : "false");
+        }
+      }
+
+      if (emitChange) {
+        nativeInput.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+
+    hourInput.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+          hour24 = (hour24 + 1) % 24;
+          syncAll(true);
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          hour24 = (hour24 + 23) % 24;
+          syncAll(true);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          minuteInput.focus();
+        }
+      },
+      { signal }
+    );
+
+    minuteInput.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+          minute = (minute + 1) % 60;
+          syncAll(true);
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          minute = (minute + 59) % 60;
+          syncAll(true);
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          hourInput.focus();
+        }
+      },
+      { signal }
+    );
+
+    hourInput.addEventListener(
+      "input",
+      () => {
+        const digits = hourInput.value.replace(/\D/g, "");
+        const parsed = Number.parseInt(digits, 10);
+        if (Number.isFinite(parsed)) {
+          if (is12h) {
+            const clamped = Math.max(1, Math.min(12, parsed));
+            const isPm = hour24 >= 12;
+            hour24 = (clamped % 12) + (isPm ? 12 : 0);
+          } else {
+            hour24 = Math.max(0, Math.min(23, parsed));
+          }
+          if (digits.length >= 2) {
+            syncAll(true);
+            minuteInput.focus();
+          }
+        }
+      },
+      { signal }
+    );
+
+    minuteInput.addEventListener(
+      "input",
+      () => {
+        const digits = minuteInput.value.replace(/\D/g, "");
+        const parsed = Number.parseInt(digits, 10);
+        if (Number.isFinite(parsed)) {
+          minute = Math.max(0, Math.min(59, parsed));
+          if (digits.length >= 2) {
+            syncAll(true);
+          }
+        }
+      },
+      { signal }
+    );
+
+    nativeInput.addEventListener(
+      "change",
+      () => {
+        const parts = nativeInput.value.split(":");
+        if (parts.length >= 2) {
+          const h = Number.parseInt(parts[0], 10);
+          const m = Number.parseInt(parts[1], 10);
+          if (Number.isFinite(h) && h >= 0 && h <= 23 && Number.isFinite(m) && m >= 0 && m <= 59) {
+            hour24 = h;
+            minute = m;
+            syncAll(false);
+          }
+        }
+      },
+      { signal }
+    );
+
+    root.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const periodBtn = target.closest("[data-sm-time-period]");
+        if (periodBtn && !isDisabledEl(periodBtn)) {
+          const wantPm = periodBtn.getAttribute("data-sm-time-period") === "pm";
+          if (wantPm && hour24 < 12) hour24 += 12;
+          else if (!wantPm && hour24 >= 12) hour24 -= 12;
+          syncAll(true);
+          return;
+        }
+        const dialMark = target.closest("[data-sm-dial-value]");
+        if (dialMark && !isDisabledEl(dialMark)) {
+          const v = Number.parseInt(dialMark.getAttribute("data-sm-dial-value") || "12", 10);
+          const isPm = hour24 >= 12;
+          hour24 = (v % 12) + (isPm ? 12 : 0);
+          syncAll(true);
+        }
+      },
+      { signal }
+    );
+  }
+}
+
+/**
+ * Define all 25 registered Surface Light-DOM custom elements in the browser registry.
  */
 export function defineSurfaceElements() {
   registerSurfaceElement("surface-button", SurfaceButtonElement);
@@ -936,6 +2955,21 @@ export function defineSurfaceElements() {
   registerSurfaceElement("surface-table", SurfaceTableElement);
   registerSurfaceElement("surface-drawer", SurfaceDrawerElement);
   registerSurfaceElement("surface-snackbar", SurfaceSnackbarElement);
+  registerSurfaceElement("surface-icon-button", SurfaceIconButtonElement);
+  registerSurfaceElement("surface-segmented-button", SurfaceSegmentedButtonElement);
+  registerSurfaceElement("surface-button-group", SurfaceButtonGroupElement);
+  registerSurfaceElement("surface-split-button", SurfaceSplitButtonElement);
+  registerSurfaceElement("surface-fab-menu", SurfaceFabMenuElement);
+  registerSurfaceElement("surface-slider", SurfaceSliderElement);
+  registerSurfaceElement("surface-scroll-field", SurfaceScrollFieldElement);
+  registerSurfaceElement("surface-search", SurfaceSearchElement);
+  registerSurfaceElement("surface-sheet", SurfaceSheetElement);
+  registerSurfaceElement("surface-carousel", SurfaceCarouselElement);
+  registerSurfaceElement("surface-list", SurfaceListElement);
+  registerSurfaceElement("surface-tooltip", SurfaceTooltipElement);
+  registerSurfaceElement("surface-toolbar", SurfaceToolbarElement);
+  registerSurfaceElement("surface-date-picker", SurfaceDatePickerElement);
+  registerSurfaceElement("surface-time-picker", SurfaceTimePickerElement);
 }
 
 // Auto-define when loaded in a browser module graph.

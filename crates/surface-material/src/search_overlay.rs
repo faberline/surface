@@ -127,7 +127,10 @@ impl Theme {
         on_open: M,
         contrast: DisplayContrast,
     ) -> View<M> {
-        const HEIGHT: f32 = 56.;
+        let height = self.density.scale_height(
+            surface_material_tokens::components::search::BAR_HEIGHT,
+            surface_material_tokens::components::search::MIN_VISUAL_HEIGHT,
+        );
         const ICON_SIDE: f32 = 24.;
         const PADDING: f32 = 16.;
         const LABEL_GAP: f32 = 16.;
@@ -138,7 +141,7 @@ impl Theme {
         } else {
             1.
         };
-        let allocation = Rect::new(0., 0., width, HEIGHT);
+        let allocation = Rect::new(0., 0., width, height);
         let bounds = options
             .style
             .resting_bar_bounds(allocation)
@@ -164,7 +167,7 @@ impl Theme {
         };
         let mut style = Style::row()
             .width(Length::Px(bounds.width))
-            .height(Length::Px(HEIGHT))
+            .height(Length::Px(height))
             .corners(shape::FULL)
             .align(Align::Center)
             .justify(Align::Start)
@@ -206,7 +209,7 @@ impl Theme {
         } else {
             PADDING + ICON_SIDE + LABEL_GAP
         };
-        let label_bounds = Rect::new(label_x, 0., label_width, HEIGHT);
+        let label_bounds = Rect::new(label_x, 0., label_width, height);
         let text = View::new(
             Node::new(Role::Text, "")
                 .id(format!("{}-label", options.id))
@@ -233,7 +236,7 @@ impl Theme {
             -FOCUS_OUTSET,
             -FOCUS_OUTSET,
             bounds.width + 2. * FOCUS_OUTSET,
-            HEIGHT + 2. * FOCUS_OUTSET,
+            height + 2. * FOCUS_OUTSET,
         );
         let focus = View::new(
             Node::new(Role::Group, "")

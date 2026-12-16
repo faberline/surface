@@ -105,7 +105,12 @@ impl ListActionRow {
         }
     }
 
-    pub(super) fn primary_style(self, list_style: ListStyle, lines: ListLines) -> Style {
+    pub(super) fn primary_style(
+        self,
+        list_style: ListStyle,
+        lines: ListLines,
+        density: crate::Density,
+    ) -> Style {
         let mut style = Style::column()
             .justify(row_alignment(lines))
             .padding(self.padding())
@@ -115,7 +120,7 @@ impl ListActionRow {
                 shape::LARGE
             });
         style.min_width = TARGET;
-        style.min_height = lines.min_height();
+        style.min_height = lines.min_height(density);
         if self.inline {
             style.width(Length::Px(0.)).grow(1.)
         } else {
@@ -305,7 +310,7 @@ impl Theme {
         } else {
             (self.colors.on_surface, self.colors.on_surface_variant)
         };
-        let style = placement.primary_style(options.style, item.lines);
+        let style = placement.primary_style(options.style, item.lines, self.density);
         let mut node = Node::new(Role::Button, item.headline).id(item.id);
         if item.supporting.is_some() {
             node = node.described_by_text(format!("{}-supporting", item.id));

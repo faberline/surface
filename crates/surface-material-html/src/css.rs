@@ -5,8 +5,9 @@ use std::fmt::Write as _;
 use surface_material_tokens::{
     color::{ColorScheme, DEFAULT_SEED},
     components,
+    density::Density,
     elevation::Elevation,
-    motion::{duration, easing, STATE_CHANGE},
+    motion::{duration, easing, MotionScheme, MotionSpeed, MotionTrack, STATE_CHANGE},
     shape,
     typography::{TypeRole, DEFAULT_TYPEFACE_BRAND, DEFAULT_TYPEFACE_PLAIN},
 };
@@ -47,6 +48,42 @@ pub const TABLE_CSS: &str = include_str!("../assets/css/table.css");
 pub const NAVIGATION_CSS: &str = include_str!("../assets/css/navigation.css");
 /// Feedback styles: chip, chip group, badge, snackbar, banner (`feedback.css`).
 pub const FEEDBACK_CSS: &str = include_str!("../assets/css/feedback.css");
+/// Icon button styles (`icon-button.css`).
+pub const ICON_BUTTON_CSS: &str = include_str!("../assets/css/icon-button.css");
+/// Segmented button styles (`segmented-button.css`).
+pub const SEGMENTED_BUTTON_CSS: &str = include_str!("../assets/css/segmented-button.css");
+/// Button group styles (`button-group.css`).
+pub const BUTTON_GROUP_CSS: &str = include_str!("../assets/css/button-group.css");
+/// Split button styles (`split-button.css`).
+pub const SPLIT_BUTTON_CSS: &str = include_str!("../assets/css/split-button.css");
+/// FAB, Extended FAB, and FAB Menu styles (`fab.css`).
+pub const FAB_CSS: &str = include_str!("../assets/css/fab.css");
+/// Slider styles (`slider.css`).
+pub const SLIDER_CSS: &str = include_str!("../assets/css/slider.css");
+/// Scroll field styles (`scroll-field.css`).
+pub const SCROLL_FIELD_CSS: &str = include_str!("../assets/css/scroll-field.css");
+/// Search bar and search view styles (`search.css`).
+pub const SEARCH_CSS: &str = include_str!("../assets/css/search.css");
+/// Bottom sheet and side sheet styles (`sheet.css`).
+pub const SHEET_CSS: &str = include_str!("../assets/css/sheet.css");
+/// Carousel styles (`carousel.css`).
+pub const CAROUSEL_CSS: &str = include_str!("../assets/css/carousel.css");
+/// Divider styles (`divider.css`).
+pub const DIVIDER_CSS: &str = include_str!("../assets/css/divider.css");
+/// List styles (`list.css`).
+pub const LIST_CSS: &str = include_str!("../assets/css/list.css");
+/// Tooltip styles (`tooltip.css`).
+pub const TOOLTIP_CSS: &str = include_str!("../assets/css/tooltip.css");
+/// Navigation bar styles (`nav-bar.css`).
+pub const NAV_BAR_CSS: &str = include_str!("../assets/css/nav-bar.css");
+/// Toolbar styles (`toolbar.css`).
+pub const TOOLBAR_CSS: &str = include_str!("../assets/css/toolbar.css");
+/// Progress and loading indicator styles (`progress.css`).
+pub const PROGRESS_CSS: &str = include_str!("../assets/css/progress.css");
+/// Date picker styles (`date-picker.css`).
+pub const DATE_PICKER_CSS: &str = include_str!("../assets/css/date-picker.css");
+/// Time picker styles (`time-picker.css`).
+pub const TIME_PICKER_CSS: &str = include_str!("../assets/css/time-picker.css");
 /// Combined stylesheet containing all bundled CSS files in cascade order.
 pub const COMBINED_CSS: &str = include_str!("../assets/css/surface-material.css");
 
@@ -103,6 +140,78 @@ pub const CSS_FILES: &[CssFile] = &[
     CssFile {
         name: "feedback.css",
         content: FEEDBACK_CSS,
+    },
+    CssFile {
+        name: "icon-button.css",
+        content: ICON_BUTTON_CSS,
+    },
+    CssFile {
+        name: "segmented-button.css",
+        content: SEGMENTED_BUTTON_CSS,
+    },
+    CssFile {
+        name: "button-group.css",
+        content: BUTTON_GROUP_CSS,
+    },
+    CssFile {
+        name: "split-button.css",
+        content: SPLIT_BUTTON_CSS,
+    },
+    CssFile {
+        name: "fab.css",
+        content: FAB_CSS,
+    },
+    CssFile {
+        name: "slider.css",
+        content: SLIDER_CSS,
+    },
+    CssFile {
+        name: "scroll-field.css",
+        content: SCROLL_FIELD_CSS,
+    },
+    CssFile {
+        name: "search.css",
+        content: SEARCH_CSS,
+    },
+    CssFile {
+        name: "sheet.css",
+        content: SHEET_CSS,
+    },
+    CssFile {
+        name: "carousel.css",
+        content: CAROUSEL_CSS,
+    },
+    CssFile {
+        name: "divider.css",
+        content: DIVIDER_CSS,
+    },
+    CssFile {
+        name: "list.css",
+        content: LIST_CSS,
+    },
+    CssFile {
+        name: "tooltip.css",
+        content: TOOLTIP_CSS,
+    },
+    CssFile {
+        name: "nav-bar.css",
+        content: NAV_BAR_CSS,
+    },
+    CssFile {
+        name: "toolbar.css",
+        content: TOOLBAR_CSS,
+    },
+    CssFile {
+        name: "progress.css",
+        content: PROGRESS_CSS,
+    },
+    CssFile {
+        name: "date-picker.css",
+        content: DATE_PICKER_CSS,
+    },
+    CssFile {
+        name: "time-picker.css",
+        content: TIME_PICKER_CSS,
     },
 ];
 
@@ -328,6 +437,15 @@ pub fn generate_tokens_css() -> String {
         "    --md-sys-motion-state-easing: {};",
         STATE_CHANGE.easing.to_css()
     );
+
+    // 5b. M3 Expressive motion scheme defaults (spatial & effects tracks).
+    out.push_str("\n    /* M3 Expressive motion scheme (default) */\n");
+    write_motion_scheme_tokens(&mut out, "    ", MotionScheme::Expressive);
+
+    // 5c. Two-tier MD3 Density scale defaults (0px standard, -4px per step).
+    out.push_str("\n    /* Two-tier MD3 density scale */\n");
+    out.push_str("    --sm-density-step: 0px;\n");
+    out.push_str("    --sm-density-offset: 0px;\n");
 
     // 6. State layers & accessibility metrics.
     out.push_str("\n    /* State layers & accessibility */\n");
@@ -568,6 +686,134 @@ pub fn generate_tokens_css() -> String {
         fmt_num(components::card::SELECTION_SIZE)
     );
 
+    // 7b. Extended 40-family visual height & density clamp limits.
+    out.push_str("\n    /* 40-family density clamp limits */\n");
+    for (name, val) in [
+        ("button-min-height", components::button::MIN_VISUAL_HEIGHT),
+        ("button-md-min-height", components::button::MD_MIN_VISUAL_HEIGHT),
+        ("button-lg-min-height", components::button::LG_MIN_VISUAL_HEIGHT),
+        ("button-xl-min-height", components::button::XL_MIN_VISUAL_HEIGHT),
+        ("icon-button-height", components::icon_button::HEIGHT),
+        ("icon-button-min-height", components::icon_button::MIN_VISUAL_HEIGHT),
+        ("segmented-height", components::segmented_button::HEIGHT),
+        ("segmented-min-height", components::segmented_button::MIN_VISUAL_HEIGHT),
+        ("button-group-height", components::button_group::HEIGHT),
+        ("button-group-min-height", components::button_group::MIN_VISUAL_HEIGHT),
+        ("split-button-height", components::split_button::HEIGHT),
+        ("split-button-min-height", components::split_button::MIN_VISUAL_HEIGHT),
+        ("fab-height", components::fab::HEIGHT),
+        ("fab-min-height", components::fab::MIN_VISUAL_HEIGHT),
+        ("fab-small-height", components::fab::SMALL_SIZE),
+        ("fab-small-min-height", components::fab::SMALL_MIN_VISUAL_HEIGHT),
+        ("fab-extended-height", components::fab::EXTENDED_HEIGHT),
+        ("fab-extended-min-height", components::fab::EXTENDED_MIN_VISUAL_HEIGHT),
+        ("fab-menu-item-height", components::fab::MENU_ITEM_HEIGHT),
+        ("fab-menu-item-min-height", components::fab::MENU_ITEM_MIN_VISUAL_HEIGHT),
+        ("text-field-min-visual-height", components::text_field::MIN_VISUAL_HEIGHT),
+        ("checkbox-row-height", components::checkbox::ROW_HEIGHT),
+        ("checkbox-min-height", components::checkbox::MIN_VISUAL_HEIGHT),
+        ("radio-row-height", components::radio::ROW_HEIGHT),
+        ("radio-min-height", components::radio::MIN_VISUAL_HEIGHT),
+        ("switch-row-height", components::switch::ROW_HEIGHT),
+        ("switch-min-height", components::switch::MIN_VISUAL_HEIGHT),
+        ("slider-height", components::slider::HEIGHT),
+        ("slider-min-height", components::slider::MIN_VISUAL_HEIGHT),
+        ("chip-height", components::chip::HEIGHT),
+        ("chip-min-height", components::chip::MIN_VISUAL_HEIGHT),
+        ("scroll-field-row-height", components::scroll_field::ROW_HEIGHT),
+        ("scroll-field-min-height", components::scroll_field::MIN_VISUAL_HEIGHT),
+        ("menu-item-height", components::menu::ITEM_HEIGHT),
+        ("menu-item-min-height", components::menu::MIN_VISUAL_HEIGHT),
+        ("search-bar-height", components::search::BAR_HEIGHT),
+        ("search-bar-min-height", components::search::MIN_VISUAL_HEIGHT),
+        ("dialog-padding", components::dialog::PADDING),
+        ("dialog-min-padding", components::dialog::MIN_PADDING),
+        ("sheet-padding", components::sheet::PADDING),
+        ("sheet-min-padding", components::sheet::MIN_PADDING),
+        ("sheet-side-header-height", components::sheet::SIDE_HEADER_HEIGHT),
+        ("sheet-side-header-min-height", components::sheet::SIDE_HEADER_MIN_VISUAL_HEIGHT),
+        ("carousel-gap", components::carousel::GAP),
+        ("carousel-min-gap", components::carousel::MIN_GAP),
+        ("list-one-line-height", components::list::ONE_LINE_HEIGHT),
+        ("list-one-line-min-height", components::list::ONE_LINE_MIN_VISUAL_HEIGHT),
+        ("list-two-line-height", components::list::TWO_LINE_HEIGHT),
+        ("list-two-line-min-height", components::list::TWO_LINE_MIN_VISUAL_HEIGHT),
+        ("list-three-line-height", components::list::THREE_LINE_HEIGHT),
+        ("list-three-line-min-height", components::list::THREE_LINE_MIN_VISUAL_HEIGHT),
+        ("tooltip-plain-height", components::tooltip::PLAIN_MIN_HEIGHT),
+        ("tooltip-rich-padding", components::tooltip::RICH_PADDING),
+        ("tooltip-rich-min-padding", components::tooltip::RICH_MIN_PADDING),
+        ("app-bar-small-height", components::app_bar::SMALL_HEIGHT),
+        ("app-bar-small-min-height", components::app_bar::SMALL_MIN_VISUAL_HEIGHT),
+        ("nav-bar-height", components::nav_bar::HEIGHT),
+        ("nav-bar-min-height", components::nav_bar::MIN_VISUAL_HEIGHT),
+        ("nav-bar-horizontal-height", components::nav_bar::HORIZONTAL_HEIGHT),
+        ("nav-bar-horizontal-min-height", components::nav_bar::HORIZONTAL_MIN_VISUAL_HEIGHT),
+        ("nav-rail-item-height", components::nav_rail::ITEM_HEIGHT),
+        ("nav-rail-item-min-height", components::nav_rail::MIN_VISUAL_HEIGHT),
+        ("nav-drawer-item-height", components::nav_drawer::ITEM_HEIGHT),
+        ("nav-drawer-item-min-height", components::nav_drawer::MIN_VISUAL_HEIGHT),
+        ("tabs-height", components::tabs::HEIGHT),
+        ("tabs-min-height", components::tabs::MIN_VISUAL_HEIGHT),
+        ("toolbar-height", components::toolbar::DOCKED_HEIGHT),
+        ("toolbar-min-height", components::toolbar::MIN_VISUAL_HEIGHT),
+        ("banner-height", components::banner::HEIGHT),
+        ("banner-min-height", components::banner::MIN_VISUAL_HEIGHT),
+        ("snackbar-height", components::snackbar::SINGLE_LINE_HEIGHT),
+        ("snackbar-min-height", components::snackbar::MIN_VISUAL_HEIGHT),
+        ("progress-circular-size", components::progress::CIRCULAR_SIZE),
+        ("progress-circular-min-size", components::progress::CIRCULAR_MIN_VISUAL_HEIGHT),
+        ("loading-size", components::progress::LOADING_SIZE),
+        ("loading-min-size", components::progress::LOADING_MIN_VISUAL_HEIGHT),
+        ("table-header-height", components::table::HEADER_HEIGHT),
+        ("table-header-min-height", components::table::HEADER_MIN_VISUAL_HEIGHT),
+        ("table-row-height", components::table::ROW_HEIGHT),
+        ("table-row-min-height", components::table::MIN_VISUAL_HEIGHT),
+        ("date-cell-size", components::date_picker::DAY_CELL_SIZE),
+        ("date-cell-min-size", components::date_picker::MIN_VISUAL_HEIGHT),
+        ("time-input-height", components::time_picker::INPUT_HEIGHT),
+        ("time-input-min-height", components::time_picker::MIN_VISUAL_HEIGHT),
+        ("time-dial-size", components::time_picker::DIAL_DIAMETER),
+        ("time-dial-min-size", components::time_picker::DIAL_MIN_DIAMETER),
+    ] {
+        let _ = writeln!(out, "    --sm-{name}: {}px;", fmt_num(val));
+    }
+
+    out.push_str("  }\n\n");
+
+    // 7c. Motion scheme attribute selectors.
+    out.push_str("  [data-sm-motion=\"expressive\"] {\n");
+    write_motion_scheme_tokens(&mut out, "    ", MotionScheme::Expressive);
+    out.push_str("  }\n\n");
+    out.push_str("  [data-sm-motion=\"standard\"] {\n");
+    write_motion_scheme_tokens(&mut out, "    ", MotionScheme::Standard);
+    out.push_str("  }\n\n");
+
+    // 7d. Two-tier MD3 Density attribute selectors.
+    for density in Density::ALL {
+        let step_str = density.as_str();
+        let px = fmt_num(density.offset_px());
+        let _ = writeln!(out, "  [data-sm-density=\"{step_str}\"] {{");
+        let _ = writeln!(out, "    --sm-density-step: {px}px;");
+        let _ = writeln!(out, "    --sm-density-offset: {px}px;");
+        out.push_str("  }\n");
+    }
+    out.push('\n');
+
+    // 7e. Reduced motion token overrides (zero overshoot / immediate spatial settle).
+    out.push_str("  @media (prefers-reduced-motion: reduce) {\n");
+    out.push_str("    :root,\n");
+    out.push_str("    [data-sm-motion=\"expressive\"],\n");
+    out.push_str("    [data-sm-motion=\"standard\"] {\n");
+    let spatial_reduced = MotionScheme::reduced_motion_transition(MotionTrack::Spatial).to_css();
+    let effects_reduced = MotionScheme::reduced_motion_transition(MotionTrack::Effects).to_css();
+    let _ = writeln!(out, "      --sm-motion-spatial-fast: {spatial_reduced};");
+    let _ = writeln!(out, "      --sm-motion-spatial-default: {spatial_reduced};");
+    let _ = writeln!(out, "      --sm-motion-spatial-slow: {spatial_reduced};");
+    let _ = writeln!(out, "      --sm-motion-effects-fast: {effects_reduced};");
+    let _ = writeln!(out, "      --sm-motion-effects-default: {effects_reduced};");
+    let _ = writeln!(out, "      --sm-motion-effects-slow: {effects_reduced};");
+    out.push_str("    }\n");
     out.push_str("  }\n\n");
 
     // 8. High-contrast overrides.
@@ -650,6 +896,43 @@ fn write_color_pairs(out: &mut String, indent: &str, light: &ColorScheme, dark: 
             d_rgba.to_css_hex()
         );
     }
+}
+
+fn write_motion_scheme_tokens(out: &mut String, indent: &str, scheme: MotionScheme) {
+    let _ = writeln!(
+        out,
+        "{indent}--sm-motion-spatial-fast: {};",
+        scheme.to_css_spatial_transition(MotionSpeed::Fast).to_css()
+    );
+    let _ = writeln!(
+        out,
+        "{indent}--sm-motion-spatial-default: {};",
+        scheme
+            .to_css_spatial_transition(MotionSpeed::Default)
+            .to_css()
+    );
+    let _ = writeln!(
+        out,
+        "{indent}--sm-motion-spatial-slow: {};",
+        scheme.to_css_spatial_transition(MotionSpeed::Slow).to_css()
+    );
+    let _ = writeln!(
+        out,
+        "{indent}--sm-motion-effects-fast: {};",
+        scheme.to_css_effects_transition(MotionSpeed::Fast).to_css()
+    );
+    let _ = writeln!(
+        out,
+        "{indent}--sm-motion-effects-default: {};",
+        scheme
+            .to_css_effects_transition(MotionSpeed::Default)
+            .to_css()
+    );
+    let _ = writeln!(
+        out,
+        "{indent}--sm-motion-effects-slow: {};",
+        scheme.to_css_effects_transition(MotionSpeed::Slow).to_css()
+    );
 }
 
 fn fmt_num(value: f32) -> String {

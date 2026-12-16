@@ -67,11 +67,14 @@ pub enum ListLines {
 }
 
 impl ListLines {
-    fn min_height(self) -> f32 {
+    fn min_height(self, density: crate::Density) -> f32 {
+        use surface_material_tokens::components::list as tok;
         match self {
-            Self::One => 56.,
-            Self::Two => 72.,
-            Self::Three => 88.,
+            Self::One => density.scale_height(tok::ONE_LINE_HEIGHT, tok::ONE_LINE_MIN_VISUAL_HEIGHT),
+            Self::Two => density.scale_height(tok::TWO_LINE_HEIGHT, tok::TWO_LINE_MIN_VISUAL_HEIGHT),
+            Self::Three => {
+                density.scale_height(tok::THREE_LINE_HEIGHT, tok::THREE_LINE_MIN_VISUAL_HEIGHT)
+            }
         }
     }
 }
@@ -775,7 +778,7 @@ impl Theme {
             })
             .corners(corners)
             .background(background);
-        style.min_height = item.lines.min_height();
+        style.min_height = item.lines.min_height(self.density);
         if !passive {
             style = style
                 .state_layer(active_icon_ink.unwrap_or(ink))

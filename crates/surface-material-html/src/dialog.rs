@@ -2,6 +2,8 @@
 
 use std::borrow::Cow;
 
+use surface_material_tokens::Density;
+
 use crate::host::Host;
 use crate::icon::{icon_node, IconSource};
 use crate::node::{is_valid_id, Element, Event, Node};
@@ -18,6 +20,7 @@ pub struct DialogOptions<'a, H: Host> {
     pub actions: Vec<H::Slot>,
     pub close_on_backdrop: bool,
     pub on_close: Option<H::Handler>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -33,6 +36,7 @@ impl<'a, H: Host> DialogOptions<'a, H> {
             actions: Vec::new(),
             close_on_backdrop: true,
             on_close: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -74,6 +78,11 @@ impl<'a, H: Host> DialogOptions<'a, H> {
 
     pub fn on_close(mut self, handler: H::Handler) -> Self {
         self.on_close = Some(handler);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -120,6 +129,7 @@ pub fn dialog<H: Host>(options: DialogOptions<'_, H>) -> Option<Node<H>> {
     if let Some(handler) = options.on_close {
         dialog_el.push_event(Event::Close, handler);
     }
+    dialog_el.push_density(options.density);
     dialog_el.push_data_attrs(options.data_attrs)?;
 
     let mut surface = Element::new("div").attr("class", "sm-dialog__surface");

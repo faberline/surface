@@ -3,7 +3,7 @@
 
 use std::borrow::Cow;
 
-use surface_material_tokens::MaterialSymbol;
+use surface_material_tokens::{Density, MaterialSymbol};
 
 use crate::button::SubmitAction;
 use crate::host::Host;
@@ -69,6 +69,7 @@ pub struct ChipOptions<'a, H: Host> {
     pub action: ChipAction<H>,
     pub remove: Option<ChipRemoveAction<H>>,
     pub remove_label: Option<&'a str>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -84,6 +85,7 @@ impl<'a, H: Host> ChipOptions<'a, H> {
             action: ChipAction::None,
             remove: None,
             remove_label: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -120,6 +122,11 @@ impl<'a, H: Host> ChipOptions<'a, H> {
 
     pub fn remove_label(mut self, label: &'a str) -> Self {
         self.remove_label = Some(label);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -231,6 +238,7 @@ pub fn chip<H: Host>(options: ChipOptions<'_, H>) -> Option<Node<H>> {
         let mut wrapper = Element::new("span")
             .attr("id", options.id.to_owned())
             .attr("class", chip_classes.join(" "));
+        wrapper.push_density(options.density);
         wrapper.push_data_attrs(options.data_attrs)?;
 
         let mut remove_btn = Element::new("button").attr("class", "sm-chip__remove");
@@ -262,6 +270,7 @@ pub fn chip<H: Host>(options: ChipOptions<'_, H>) -> Option<Node<H>> {
         wrapper.push_child(remove_btn.into_node());
         Some(wrapper.into_node())
     } else {
+        primary.push_density(options.density);
         primary.push_data_attrs(options.data_attrs)?;
         Some(primary.into_node())
     }
@@ -273,6 +282,7 @@ pub struct ChipGroupOptions<'a, H: Host> {
     pub id: &'a str,
     pub label: &'a str,
     pub chips: Vec<H::Slot>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -282,6 +292,7 @@ impl<'a, H: Host> ChipGroupOptions<'a, H> {
             id,
             label,
             chips: Vec::new(),
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -293,6 +304,11 @@ impl<'a, H: Host> ChipGroupOptions<'a, H> {
 
     pub fn chips(mut self, slots: impl IntoIterator<Item = H::Slot>) -> Self {
         self.chips.extend(slots);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -320,6 +336,7 @@ pub fn chip_group<H: Host>(options: ChipGroupOptions<'_, H>) -> Option<Node<H>> 
         .attr("class", "sm-chip-group")
         .attr("role", "group")
         .attr("aria-label", options.label.to_owned());
+    group.push_density(options.density);
     group.push_data_attrs(options.data_attrs)?;
 
     for slot in options.chips {
@@ -429,6 +446,7 @@ pub struct SnackbarOptions<'a, H: Host> {
     pub dismiss_label: &'a str,
     pub timeout_ms: Option<u32>,
     pub on_close: Option<H::Handler>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -443,6 +461,7 @@ impl<'a, H: Host> SnackbarOptions<'a, H> {
             dismiss_label: "Dismiss",
             timeout_ms: None,
             on_close: None,
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -474,6 +493,11 @@ impl<'a, H: Host> SnackbarOptions<'a, H> {
 
     pub fn on_close(mut self, handler: H::Handler) -> Self {
         self.on_close = Some(handler);
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
         self
     }
 
@@ -520,6 +544,7 @@ pub fn snackbar<H: Host>(options: SnackbarOptions<'_, H>) -> Option<Node<H>> {
     if let Some(handler) = options.on_close {
         root.push_event(Event::Close, handler);
     }
+    root.push_density(options.density);
     root.push_data_attrs(options.data_attrs)?;
 
     root.push_child(
@@ -619,6 +644,7 @@ pub struct BannerOptions<'a, H: Host> {
     pub icon: Option<IconSource>,
     pub show_icon: bool,
     pub actions: Vec<H::Slot>,
+    pub density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -633,6 +659,7 @@ impl<'a, H: Host> BannerOptions<'a, H> {
             icon: None,
             show_icon: true,
             actions: Vec::new(),
+            density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -674,6 +701,11 @@ impl<'a, H: Host> BannerOptions<'a, H> {
         self
     }
 
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = Some(density);
+        self
+    }
+
     pub fn data(
         mut self,
         name: impl Into<Cow<'static, str>>,
@@ -707,6 +739,7 @@ pub fn banner<H: Host>(options: BannerOptions<'_, H>) -> Option<Node<H>> {
             format!("sm-banner {}", options.severity.class_name()),
         )
         .attr("role", role);
+    root.push_density(options.density);
     root.push_data_attrs(options.data_attrs)?;
 
     if options.show_icon {

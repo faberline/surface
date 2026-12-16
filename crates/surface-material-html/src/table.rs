@@ -2,6 +2,8 @@
 
 use std::borrow::Cow;
 
+use surface_material_tokens::Density;
+
 use crate::host::Host;
 use crate::node::{is_valid_id, Element, Node};
 
@@ -154,6 +156,7 @@ pub struct TableOptions<'a, H: Host> {
     pub rows: Vec<TableRow<'a, H>>,
     pub empty_state: Option<H::Slot>,
     pub empty_text: Option<&'a str>,
+    pub scale_density: Option<Density>,
     pub data_attrs: Vec<(Cow<'static, str>, Cow<'static, str>)>,
 }
 
@@ -171,6 +174,7 @@ impl<'a, H: Host> TableOptions<'a, H> {
             rows: Vec::new(),
             empty_state: None,
             empty_text: None,
+            scale_density: None,
             data_attrs: Vec::new(),
         }
     }
@@ -228,6 +232,12 @@ impl<'a, H: Host> TableOptions<'a, H> {
 
     pub fn empty_text(mut self, text: &'a str) -> Self {
         self.empty_text = Some(text);
+        self
+    }
+
+    /// Set the MD3 density scale (`data-sm-density="0|-1|-2|-3"`) on the table container.
+    pub fn scale_density(mut self, density: Density) -> Self {
+        self.scale_density = Some(density);
         self
     }
 
@@ -410,6 +420,7 @@ pub fn table<H: Host>(options: TableOptions<'_, H>) -> Option<Node<H>> {
         .attr("role", "region")
         .attr("aria-label", options.caption.to_owned())
         .attr("tabindex", "0");
+    wrapper.push_density(options.scale_density);
     wrapper.push_data_attrs(options.data_attrs)?;
     wrapper.push_child(table_el.into_node());
 

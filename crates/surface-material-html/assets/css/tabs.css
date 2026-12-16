@@ -34,9 +34,12 @@
     justify-content: center;
     gap: 8px;
     box-sizing: border-box;
-    min-block-size: var(--md-sys-state-min-touch-target, 48px);
-    padding-block: 12px;
-    padding-inline: 16px;
+    min-block-size: max(
+      calc(var(--sm-tabs-height, 48px) + var(--sm-density-step, 0px)),
+      var(--sm-tabs-min-height, 36px)
+    );
+    padding-block: max(calc(12px + var(--sm-density-step, 0px) * 0.5), 6px);
+    padding-inline: max(calc(16px + var(--sm-density-step, 0px) * 0.25), 12px);
     margin: 0;
     border: 0;
     background: transparent;
@@ -49,14 +52,14 @@
     cursor: pointer;
     user-select: none;
     appearance: none;
-    transition: color var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+    transition: color var(--sm-motion-effects-default, 200ms linear);
   }
 
   .sm-tabs--primary .sm-tabs__tab--with-icon {
     flex-direction: column;
     gap: 4px;
-    min-block-size: 64px;
-    padding-block: 10px;
+    min-block-size: max(calc(64px + var(--sm-density-step, 0px)), 52px);
+    padding-block: max(calc(10px + var(--sm-density-step, 0px) * 0.5), 4px);
   }
 
   .sm-tabs__tab::before {

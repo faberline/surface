@@ -2,7 +2,7 @@
 
 use crate::{
     button_group::{ButtonGroupItem, ButtonGroupOptions, ButtonGroupWidth},
-    ButtonGroupKind, ButtonGroupMotion,
+    ButtonGroupKind, ButtonGroupMotion, Theme,
 };
 
 pub(super) const TOUCH: f32 = 48.;
@@ -37,19 +37,21 @@ pub(super) struct GroupLayout {
 
 impl GroupLayout {
     pub fn new<M>(
+        theme: &Theme,
         options: ButtonGroupOptions<'_>,
         items: &[ButtonGroupItem<'_, M>],
         motion: &ButtonGroupMotion,
         can_overflow: bool,
         overflow_id: &str,
     ) -> Self {
-        let tokens = options.size.tokens();
+        let tokens = options.size.tokens_for_density(theme.density);
+        let target = theme.hit_target_size(tokens.height.min(TOUCH), theme.density);
         let connected = options.kind == ButtonGroupKind::Connected;
         let gap = if connected { 2. } else { tokens.standard_gap };
         let limit = if options.available_width.is_finite() && options.available_width > 0. {
             options.available_width
         } else {
-            TOUCH
+            target
         };
         let mut slots: Vec<_> = items
             .iter()
@@ -91,9 +93,9 @@ impl GroupLayout {
                 };
                 // XS/S standard icon faces can use their spacing for hit area.
                 let floor = if connected || !icon_only {
-                    TOUCH
+                    target
                 } else {
-                    TOUCH - gap
+                    (target - gap).max(tokens.height)
                 };
                 let min = if icon_only {
                     floor.max(tokens.icon_only + 8.)
@@ -105,7 +107,7 @@ impl GroupLayout {
                 } else {
                     f32::INFINITY
                 };
-                let mut slot = slot(requested.clamp(min, max), min, flex);
+                let mut slot = slot(requested.clamp(min, max), min, flex, target);
                 slot.max = max + 2. * slot.margin;
                 slot.min_label = min_label;
                 slot.height = if connected {
@@ -116,8 +118,8 @@ impl GroupLayout {
                 slot
             })
             .collect();
-        let overflow_face = tokens.icon_widths[1].max(TOUCH - gap);
-        let mut trigger = slot(overflow_face, overflow_face, 0.);
+        let overflow_face = tokens.icon_widths[1].max((target - gap).max(tokens.height));
+        let mut trigger = slot(overflow_face, overflow_face, 0., target);
         trigger.height = tokens.height;
         let mut visible_items = items.len();
         if can_overflow && !connected && row_width(&slots, gap) > limit {
@@ -163,8 +165,8 @@ impl GroupLayout {
     }
 }
 
-fn slot(face: f32, min: f32, flex: f32) -> Slot {
-    let hit = face.max(TOUCH);
+fn slot(face: f32, min: f32, flex: f32, target: f32) -> Slot {
+    let hit = face.max(target);
     Slot {
         hit,
         margin: (hit - face) / 2.,
@@ -172,7 +174,7 @@ fn slot(face: f32, min: f32, flex: f32) -> Slot {
         min_label: 0.,
         height: 0.,
         // The hit areas are always disjoint, including during press.
-        min: (min + hit - face).max(TOUCH),
+        min: (min + hit - face).max(target),
         max: f32::INFINITY,
         flex,
     }

@@ -8,6 +8,7 @@ mod app_bar_scroll;
 mod app_bar_search;
 mod badge;
 mod badge_motion;
+mod banner;
 mod baseline_segmented_button;
 mod basic_dialog;
 mod bottom_sheet;
@@ -27,6 +28,7 @@ mod chip_group;
 mod chip_reorder;
 mod command_menu;
 mod components;
+mod data_table;
 mod date_picker;
 mod date_picker_state;
 mod date_range_picker;
@@ -62,6 +64,7 @@ mod scroll_field_state;
 mod search_layout;
 mod search_motion;
 mod search_overlay;
+mod select;
 pub mod shape;
 mod side_sheet;
 mod snackbar;
@@ -109,6 +112,7 @@ pub use app_bar_search::{
 };
 pub use badge::{BadgeBoundary, BadgeContent, BadgedAnchorOptions};
 pub use badge_motion::BadgeMotion;
+pub use banner::{BannerAction, BannerOptions, BannerSeverity};
 pub use baseline_segmented_button::{
     BaselineClearableSegmentedButtonOptions, BaselineSegmentedButtonOptions, BaselineSegmentedItem,
     BaselineSegmentedSelection,
@@ -147,16 +151,19 @@ pub use chip_reorder::{
 };
 pub use command_menu::{
     CommandMenuEntry, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions, CommandMenuRow,
-    CommandMenuSubmenu, CommandMenuWithSubmenusOptions, MenuPopupMotion,
-    VerticalChoiceMenuAppearance, VerticalChoiceMenuGroup, VerticalCommandMenuGroup,
-    VerticalDetailMenuAppearance, VerticalMenuDetailGroup, VerticalMenuDetailItem,
-    VerticalMenuGroupBoundary, VerticalMenuPalette, VerticalMenuSelection, VerticalMenuSubmenu,
-    VerticalMenuSubmenusOptions, VerticalMenuTrailing,
+    CommandMenuSubmenu, CommandMenuWithSubmenusOptions, MenuAtOptions, MenuPopupMotion,
+    MenuTypeahead, MenuTypeaheadItem, VerticalChoiceMenuAppearance, VerticalChoiceMenuGroup,
+    VerticalCommandMenuGroup, VerticalDetailMenuAppearance, VerticalMenuDetailGroup,
+    VerticalMenuDetailItem, VerticalMenuGroupBoundary, VerticalMenuPalette, VerticalMenuSelection,
+    VerticalMenuSubmenu, VerticalMenuSubmenusOptions, VerticalMenuTrailing, TYPEAHEAD_TIMEOUT_MS,
 };
 pub use components::{
     BadgedNavigationBarItem, ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind,
     FabColor, FabSize, IconButtonKind, LoadingKind, NavigationBarIcon, NavigationRailItem,
     SegmentPosition,
+};
+pub use data_table::{
+    DataTableAlign, DataTableColumn, DataTableOptions, DataTableRow, DataTableSort,
 };
 pub use date_picker::{
     DatePickerLabels, DatePickerLayout, DatePickerOptions, DatePickerSwipe, DatePickerSwipeInput,
@@ -221,7 +228,9 @@ pub use loading_indicator::{
     LoadingIndicatorColors, LoadingIndicatorMotion, LoadingIndicatorOptions, LoadingIndicatorPose,
 };
 pub use material_symbols::MaterialSymbol;
-pub use menu_layout::{place_menu, MenuAnchor, MenuLayout, MenuPlacement};
+pub use menu_layout::{
+    place_menu, place_menu_at_point, MenuAnchor, MenuLayout, MenuPlacement,
+};
 pub use navigation_drawer::{
     ModalNavigationDrawerOptions, NavigationDrawerItem, NavigationDrawerSwipe,
 };
@@ -254,6 +263,7 @@ pub use scroll_field_state::{
 pub use search_layout::SearchStyle;
 pub use search_motion::{SearchOverlayMotion, SearchOverlayMotionTarget};
 pub use search_overlay::{SearchOpenerOptions, SearchOverlayContent, SearchOverlayOptions};
+pub use select::{SelectAppearance, SelectMeasurement, SelectOption, SelectOptions};
 pub use side_sheet::{
     SideSheetContent, SideSheetEdge, SideSheetMotion, SideSheetOptions, SideSheetPresentation,
     SideSheetStyle,
@@ -302,6 +312,7 @@ pub use time_scroll_state::{
     TimeScrollColumn, TimeScrollDrag, TimeScrollEvent, TimeScrollMode, TimeScrollState,
     TimeScrollStep,
 };
+pub use surface_material_tokens::{Density, TargetMode};
 pub use tokens::ColorScheme;
 pub use toolbar::{
     ToolbarButtonOptions, ToolbarContent, ToolbarKind, ToolbarOptions, ToolbarPalette,
@@ -334,6 +345,15 @@ pub struct Theme {
     pub tonal: Color,
     pub on_tonal: Color,
     pub input_container: Color,
+    /// Two-tier Material 3 density scale (`Standard = 0`, `Comfortable = -1`,
+    /// `Compact = -2`, `Dense = -3`). Defaults to [`Density::Standard`].
+    pub density: Density,
+    /// Controls interactive hit-target sizing across fine desktop pointers and
+    /// coarse touch pointers. Defaults to [`TargetMode::Auto`].
+    pub target_mode: TargetMode,
+    /// Motion physics scheme used for interactive springs. Defaults to
+    /// [`motion::MotionScheme::Expressive`].
+    pub motion_scheme: motion::MotionScheme,
 }
 impl Theme {
     pub fn light() -> Self {
@@ -390,7 +410,74 @@ impl Theme {
             tonal: colors.secondary_container,
             on_tonal: colors.on_secondary_container,
             input_container: colors.surface_container_highest,
+            density: Density::Standard,
+            target_mode: TargetMode::Auto,
+            motion_scheme: motion::MotionScheme::Expressive,
         }
+    }
+
+    /// Return a copy of this theme configured with `density`.
+    pub fn with_density(mut self, density: Density) -> Self {
+        self.density = density;
+        self
+    }
+
+    /// Return a copy of this theme configured with `mode`.
+    pub fn with_target_mode(mut self, mode: TargetMode) -> Self {
+        self.target_mode = mode;
+        self
+    }
+
+    /// Return a copy of this theme configured with `scheme`.
+    pub fn with_motion_scheme(mut self, scheme: motion::MotionScheme) -> Self {
+        self.motion_scheme = scheme;
+        self
+    }
+
+    /// Resolve an optional per-component density override against this theme's density.
+    pub const fn effective_density(&self, override_density: Option<Density>) -> Density {
+        match override_density {
+            Some(density) => density,
+            None => self.density,
+        }
+    }
+
+    /// Return a copy of this theme with an optional per-component density override applied.
+    pub fn with_density_override(self, override_density: Option<Density>) -> Self {
+        self.with_density(self.effective_density(override_density))
+    }
+
+    /// Resolve the interactive hit-target size for a component with `visual_size`
+    /// rendered at `density`.
+    ///
+    /// - [`TargetMode::Touch`] always enforces at least `48 dp`.
+    /// - [`TargetMode::Pointer`] always matches `visual_size`.
+    /// - [`TargetMode::Auto`] enforces `48 dp` at [`Density::Standard`] and uses
+    ///   compact fine-pointer bounds (`visual_size`) for denser desktop scales
+    ///   (`Comfortable`, `Compact`, `Dense`).
+    pub fn hit_target_size(&self, visual_size: f32, density: Density) -> f32 {
+        self.target_mode
+            .hit_target_size(visual_size, density == Density::Standard)
+    }
+
+    /// Resolve the interactive hit-target size for an explicit pointer coarseness.
+    pub fn hit_target_size_for(&self, visual_size: f32, is_coarse_pointer: bool) -> f32 {
+        self.target_mode
+            .hit_target_size(visual_size, is_coarse_pointer)
+    }
+
+    /// Return the configured spatial spring preset for `speed`.
+    pub const fn spatial_spring(&self, speed: motion::MotionSpeed) -> motion::MotionSpring {
+        self.motion_scheme
+            .spring(motion::MotionTrack::Spatial, speed)
+    }
+
+    /// Preserve density, target mode, and motion scheme when deriving a forced-colors theme.
+    pub(crate) fn with_settings_from(mut self, source: &Theme) -> Self {
+        self.density = source.density;
+        self.target_mode = source.target_mode;
+        self.motion_scheme = source.motion_scheme;
+        self
     }
     pub fn page<M>(&self, children: impl IntoIterator<Item = View<M>>) -> View<M> {
         View::new(
@@ -495,12 +582,17 @@ impl Theme {
         value: &str,
         on_input: impl Fn(String) -> M + 'static,
     ) -> View<M> {
+        let height = self.density.scale_height(
+            surface_material_tokens::components::text_field::FACE_MIN_HEIGHT,
+            surface_material_tokens::components::text_field::MIN_VISUAL_HEIGHT,
+        );
+        let padding = self.density.scale_padding(16., 10.);
         View::new(
             Node::new(Role::TextInput, label).id(id).text(value).styled(
                 Style::default()
                     .with_text_style(typography::BODY_LARGE)
-                    .padding(16.)
-                    .height(Length::Px(56.))
+                    .padding(padding)
+                    .height(Length::Px(height))
                     .corners(shape::EXTRA_SMALL_TOP)
                     .background(self.input_container)
                     .foreground(self.on_container),

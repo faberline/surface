@@ -981,3 +981,23 @@ fn component_constants_match() {
     assert_eq!(card::ACTIVE_ALPHA, tok::components::card::ACTIVE_ALPHA);
     assert_eq!(card::DRAG_ALPHA, tok::components::card::DRAG_ALPHA);
 }
+
+#[test]
+fn density_target_mode_motion_and_typeahead_parity() {
+    let theme = Theme::default();
+    assert_eq!(theme.density, tok::Density::Standard);
+    assert_eq!(theme.target_mode, tok::TargetMode::Auto);
+    assert_eq!(theme.motion_scheme, motion::MotionScheme::Expressive);
+    assert_eq!(
+        crate::TYPEAHEAD_TIMEOUT_MS,
+        tok::components::menu::TYPEAHEAD_TIMEOUT_MS
+    );
+    assert_eq!(
+        theme.with_density(tok::Density::Compact).density.offset_px(),
+        -8.0
+    );
+    assert_eq!(
+        theme.with_density(tok::Density::Dense).density.offset_px(),
+        -12.0
+    );
+}

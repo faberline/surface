@@ -255,7 +255,11 @@ impl Theme {
         };
         let placement = ListActionRow::new(options.available_width, options.style, &copy, 3);
         let primary = View::new(
-            Node::new(Role::Group, "").styled(placement.primary_style(options.style, copy.lines)),
+            Node::new(Role::Group, "").styled(placement.primary_style(
+                options.style,
+                copy.lines,
+                self.density,
+            )),
         )
         .children([list_action_copy(options, &copy, placement, ink, icon_ink)]);
         let size = list_icon_size(options.style);

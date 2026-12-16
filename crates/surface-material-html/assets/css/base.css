@@ -1,6 +1,12 @@
 /* Shared base layer for Surface Material HTML components. */
 @layer surface-material {
-  surface-button {
+  surface-button,
+  surface-icon-button,
+  surface-segmented-button,
+  surface-button-group,
+  surface-split-button,
+  surface-fab-menu,
+  surface-tooltip {
     display: inline-flex;
     vertical-align: middle;
   }
@@ -9,7 +15,15 @@
   surface-select,
   surface-card,
   surface-tabs,
-  surface-table {
+  surface-table,
+  surface-slider,
+  surface-scroll-field,
+  surface-search,
+  surface-carousel,
+  surface-list,
+  surface-toolbar,
+  surface-date-picker,
+  surface-time-picker {
     display: block;
     inline-size: 100%;
     max-inline-size: 100%;
@@ -25,8 +39,35 @@
 
   surface-dialog,
   surface-drawer,
+  surface-sheet,
   surface-snackbar {
     display: contents;
+  }
+
+  /* Two-tier TargetMode::Auto hit-target routing:
+     Fine pointer matches compact visual bounds; coarse pointer expands to 48px. */
+  :root {
+    --sm-hit-target-min: 0px;
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --sm-hit-target-min: var(--md-sys-state-min-touch-target, 48px);
+    }
+  }
+
+  @media (pointer: fine) {
+    :root {
+      --sm-hit-target-min: 0px;
+    }
+  }
+
+  [data-sm-target="touch"] {
+    --sm-hit-target-min: var(--md-sys-state-min-touch-target, 48px);
+  }
+
+  [data-sm-target="pointer"] {
+    --sm-hit-target-min: 0px;
   }
 
   .sm-visually-hidden {
@@ -45,10 +86,23 @@
     .sm-button,
     .sm-button::before,
     .sm-button::after,
+    .sm-icon-button,
+    .sm-icon-button::before,
+    .sm-segmented__item,
+    .sm-segmented__item::before,
+    .sm-button-group__item,
+    .sm-button-group__item::before,
+    .sm-split-button *,
+    .sm-fab,
+    .sm-fab *,
+    .sm-fab-menu *,
     .sm-text-field,
     .sm-text-field *,
     .sm-text-field *::before,
     .sm-text-field *::after,
+    .sm-slider *,
+    .sm-scroll-field *,
+    .sm-search *,
     .sm-card,
     .sm-card::before,
     .sm-card *,
@@ -60,21 +114,34 @@
     .sm-select *,
     .sm-dialog,
     .sm-dialog *,
+    .sm-sheet,
+    .sm-sheet *,
+    .sm-carousel *,
+    .sm-list *,
+    .sm-tooltip *,
     .sm-menu *,
     .sm-menu *::before,
     .sm-tabs *,
     .sm-tabs *::before,
     .sm-table *,
+    .sm-nav-bar *,
     .sm-nav-rail *,
     .sm-drawer *,
+    .sm-toolbar *,
     .sm-chip,
     .sm-chip *,
     .sm-snackbar,
     .sm-snackbar *,
     .sm-banner,
-    .sm-banner * {
+    .sm-banner *,
+    .sm-progress *,
+    .sm-loading,
+    .sm-loading *,
+    .sm-date-picker *,
+    .sm-time-picker * {
       transition-duration: 0.001ms !important;
       animation-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }

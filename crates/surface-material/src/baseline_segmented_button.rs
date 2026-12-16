@@ -6,16 +6,16 @@ use surface::{
 };
 use surface_app::{CursorStyle, DisplayContrast, Roving, SystemContrastColors, View};
 
-use crate::{shape::LayoutDirection, typography, Theme, VectorIcon};
+use crate::{motion::MotionSpeed, shape::LayoutDirection, typography, Theme, VectorIcon};
+use surface_material_tokens::components::segmented_button as tok;
 
-const FACE_HEIGHT: f32 = 40.;
-const TARGET: f32 = 48.;
-const BORDER: f32 = 1.;
-const INSET: f32 = 12.;
-const GAP: f32 = 8.;
-const ICON: f32 = 18.;
-const BLOCK_PADDING: f32 = 10.;
-const HIT_SLACK: f32 = TARGET - FACE_HEIGHT;
+const FACE_HEIGHT: f32 = tok::HEIGHT;
+const BORDER: f32 = tok::BORDER_WIDTH;
+const INSET: f32 = tok::PADDING_INLINE;
+const GAP: f32 = tok::GAP;
+const ICON: f32 = tok::ICON_SIZE;
+const BLOCK_PADDING: f32 = tok::PADDING_BLOCK;
+const PRESSED_CORNER: f32 = tok::PRESSED_CORNER_RADIUS;
 const FOCUS_WIDTH: f32 = 3.;
 const FOCUS_OUTSET: f32 = 2. + FOCUS_WIDTH;
 const CHECK: [[f32; 2]; 6] = [
@@ -135,13 +135,20 @@ impl Theme {
         colors: Option<SystemContrastColors>,
         clearable: Option<Option<&str>>,
     ) -> Option<View<M>> {
+        let face_height = self
+            .density
+            .scale_height(FACE_HEIGHT, tok::MIN_VISUAL_HEIGHT);
+        let target = self.hit_target_size(face_height, self.density);
+        let hit_slack = (target - face_height).max(0.);
+        let block_padding = self.density.scale_padding(BLOCK_PADDING, 4.);
+        let inset = self.density.scale_padding(INSET, tok::MIN_PADDING_INLINE);
         let items: Vec<_> = items.into_iter().collect();
         let font = typography::LABEL_LARGE.scaled(options.text_scale);
         if text(options.id).is_none()
             || text(options.name).is_none()
             || !(2..=5).contains(&items.len())
             || !options.available_width.is_finite()
-            || options.available_width < TARGET + 2. * FOCUS_OUTSET
+            || options.available_width < target + 2. * FOCUS_OUTSET
             || !options.text_scale.is_finite()
             || options.text_scale <= 0.
             || !font.line_height.is_some_and(f32::is_finite)
@@ -180,6 +187,9 @@ impl Theme {
                 rtl,
                 icon: item.icon.is_some(),
                 checked,
+                inset,
+                block_padding,
+                target,
             };
             let disabled = item.disabled;
             outlines.push(outline(self, edge, disabled, colors));
@@ -202,20 +212,25 @@ impl Theme {
                 edge,
                 (single, clearable.is_some()),
                 colors,
+                hit_slack,
             )?);
             contents.push(layout);
         }
 
         let minimum_slot = if contents.iter().any(|item| item.label.is_some()) {
-            TARGET.max(2. * INSET + font.font_size.ceil())
+            target.max(2. * inset + font.font_size.ceil())
         } else {
-            TARGET
+            target
         };
         let geometry = TrackLayout {
             contents,
             minimum_slot,
             rtl,
             available: options.available_width,
+            face_height,
+            block_padding,
+            target,
+            hit_slack,
         };
         let min_width = geometry.min_width();
         let scroll = min_width > options.available_width;
@@ -271,6 +286,7 @@ impl Theme {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn baseline_segment<M>(
         &self,
         item: BaselineSegmentedItem<'_, M>,
@@ -279,6 +295,7 @@ impl Theme {
         edge: Edge,
         selection: (bool, bool),
         colors: Option<SystemContrastColors>,
+        hit_slack: f32,
     ) -> Option<View<M>> {
         let (single, clearable) = selection;
         let checked = layout.checked;
@@ -317,10 +334,9 @@ impl Theme {
         if checked || item.icon.is_some() {
             let contour = if checked && layout.label.is_some() {
                 FillContour::new(CHECK, ink)?
-            } else if let Some(icon) = item.icon {
-                icon.contour_dp(ICON, ink)?
             } else {
-                return None;
+                let icon = item.icon?;
+                icon.contour_dp(ICON, ink)?
             };
             children.push(passive(
                 Node::new(Role::Group, "")
@@ -335,40 +351,59 @@ impl Theme {
                     .fill_contour(FillContour::new(CHECK, ink)?),
             ));
         }
-        let face = passive(
-            Node::new(Role::Group, "")
-                .id(&face_id)
-                .styled(
-                    Style::column()
-                        .corners(edge.corners())
-                        .background(if let Some(c) = colors {
-                            if checked && !disabled {
-                                c.highlight.background
-                            } else {
-                                c.canvas.background
-                            }
-                        } else if checked {
-                            self.colors.secondary_container
+        let target = layout.target;
+        let corner_spring = self.spatial_spring(MotionSpeed::Fast);
+        let pressed_face = (!disabled).then_some(Corners::all(PRESSED_CORNER));
+        let pressed_focus = (!disabled).then_some(Corners::all(PRESSED_CORNER + FOCUS_OUTSET));
+        let mut face_node = Node::new(Role::Group, "")
+            .id(&face_id)
+            .styled(
+                Style::column()
+                    .corners(edge.corners())
+                    .background(if let Some(c) = colors {
+                        if checked && !disabled {
+                            c.highlight.background
                         } else {
-                            Color::TRANSPARENT
-                        })
-                        .state_layer(if disabled { Color::TRANSPARENT } else { ink }),
-                )
-                .keyboard_focus_only()
-                .state_layer_alphas(20, 26, 26)
-                .measured_group(layout),
-        )
-        .children(children);
-        let focus = passive(
-            Node::new(Role::Group, "")
-                .id(format!("{}-focus", item.id))
-                .styled(Style::column().corners(edge.focus_corners()))
-                .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
-                .focus_outline_width(FOCUS_WIDTH)
-                .keyboard_focus_only()
-                .focus_outline_from_parent()
-                .paint_above_parent_siblings(),
-        );
+                            c.canvas.background
+                        }
+                    } else if checked {
+                        self.colors.secondary_container
+                    } else {
+                        Color::TRANSPARENT
+                    })
+                    .state_layer(if disabled { Color::TRANSPARENT } else { ink }),
+            )
+            .keyboard_focus_only()
+            .state_layer_alphas(20, 26, 26)
+            .measured_group(layout);
+        if !disabled {
+            face_node = face_node
+                .interaction_corners(None, pressed_face, None)
+                .interaction_corners_from_parent()
+                .animate_interaction_corners_with_spring(
+                    corner_spring.stiffness(),
+                    corner_spring.damping_ratio(),
+                );
+        }
+        let face = passive(face_node).children(children);
+        let mut focus_node = Node::new(Role::Group, "")
+            .id(format!("{}-focus", item.id))
+            .styled(Style::column().corners(edge.focus_corners()))
+            .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
+            .focus_outline_width(FOCUS_WIDTH)
+            .keyboard_focus_only()
+            .focus_outline_from_parent()
+            .paint_above_parent_siblings();
+        if !disabled {
+            focus_node = focus_node
+                .interaction_corners(None, pressed_focus, None)
+                .interaction_corners_from_parent()
+                .animate_interaction_corners_with_spring(
+                    corner_spring.stiffness(),
+                    corner_spring.damping_ratio(),
+                );
+        }
+        let focus = passive(focus_node);
         let selected_required = single && checked && !clearable;
         let mut node = Node::new(if single { Role::Radio } else { Role::Checkbox }, name)
             .id(item.id)
@@ -377,7 +412,7 @@ impl Theme {
             .focus_color(Color::TRANSPARENT)
             .keyboard_focus_only()
             .press_ripple_to(face_id)
-            .measured_group(ActionLayout);
+            .measured_group(ActionLayout { target, hit_slack });
         if selected_required {
             node = node.press_ripple_without_activation();
         }
@@ -534,6 +569,9 @@ struct ContentLayout {
     rtl: bool,
     icon: bool,
     checked: bool,
+    inset: f32,
+    block_padding: f32,
+    target: f32,
 }
 
 impl ContentLayout {
@@ -541,11 +579,11 @@ impl ContentLayout {
         let content = self.label.as_ref().map_or(2. * ICON, |label| {
             fonts.measure_text(label, &self.font, None).0 + ICON
         });
-        (content + GAP + 2. * INSET).ceil()
+        (content + GAP + 2. * self.inset).ceil()
     }
 
     fn layout(&self, width: f32, fonts: &mut dyn TextMeasurer, reserve: bool) -> (f32, Vec<Rect>) {
-        let usable = width - 2. * INSET;
+        let usable = width - 2. * self.inset;
         let first = self.label.as_ref().map_or((ICON, ICON), |label| {
             fonts.measure_text(label, &self.font, None)
         });
@@ -618,10 +656,10 @@ impl MeasuredGroupLayout for ContentLayout {
         width: Option<f32>,
         fonts: &mut dyn TextMeasurer,
     ) -> (f32, f32) {
-        let width = width.unwrap_or_else(|| self.natural(fonts)).max(TARGET);
+        let width = width.unwrap_or_else(|| self.natural(fonts)).max(self.target);
         (
             width,
-            self.layout(width, fonts, true).0 + 2. * BLOCK_PADDING,
+            self.layout(width, fonts, true).0 + 2. * self.block_padding,
         )
     }
 
@@ -645,6 +683,10 @@ struct TrackLayout {
     minimum_slot: f32,
     rtl: bool,
     available: f32,
+    face_height: f32,
+    block_padding: f32,
+    target: f32,
+    hit_slack: f32,
 }
 impl TrackLayout {
     fn min_width(&self) -> f32 {
@@ -658,8 +700,8 @@ impl TrackLayout {
     fn face_height(&self, slot: f32, fonts: &mut dyn TextMeasurer) -> f32 {
         self.contents
             .iter()
-            .map(|layout| layout.layout(slot, fonts, true).0 + 2. * BLOCK_PADDING)
-            .fold(FACE_HEIGHT, f32::max)
+            .map(|layout| layout.layout(slot, fonts, true).0 + 2. * self.block_padding)
+            .fold(self.face_height, f32::max)
     }
 }
 impl MeasuredGroupLayout for TrackLayout {
@@ -677,14 +719,12 @@ impl MeasuredGroupLayout for TrackLayout {
             .contents
             .iter()
             .map(|item| item.natural(fonts))
-            .fold(TARGET, f32::max);
+            .fold(self.target, f32::max);
         let width = (intrinsic * self.contents.len() as f32 + 2. * FOCUS_OUTSET)
             .min(available.unwrap_or(self.available).min(self.available))
             .max(self.min_width());
-        (
-            width,
-            self.face_height(self.slot_width(width), fonts) + 2. * FOCUS_OUTSET,
-        )
+        let face = self.face_height(self.slot_width(width), fonts);
+        (width, (face + self.hit_slack).max(face + 2. * FOCUS_OUTSET))
     }
 
     fn place(
@@ -696,7 +736,7 @@ impl MeasuredGroupLayout for TrackLayout {
         let count = self.contents.len();
         let slot = self.slot_width(width);
         let face = self.face_height(slot, fonts);
-        let action = face + HIT_SLACK;
+        let action = face + self.hit_slack;
         let y = (height - action) / 2.;
         let actions = (0..count).map(|i| {
             let x = logical_index(count, i, self.rtl) as f32 * slot + FOCUS_OUTSET;
@@ -730,7 +770,10 @@ fn logical_index(count: usize, index: usize, rtl: bool) -> usize {
 }
 
 #[derive(Debug)]
-struct ActionLayout;
+struct ActionLayout {
+    target: f32,
+    hit_slack: f32,
+}
 impl MeasuredGroupLayout for ActionLayout {
     fn places_measured_groups(&self) -> bool {
         true
@@ -741,7 +784,7 @@ impl MeasuredGroupLayout for ActionLayout {
         _width: Option<f32>,
         _fonts: &mut dyn TextMeasurer,
     ) -> (f32, f32) {
-        (TARGET, TARGET)
+        (self.target, self.target)
     }
     fn place(
         &self,
@@ -749,7 +792,7 @@ impl MeasuredGroupLayout for ActionLayout {
         (width, height): (f32, f32),
         _fonts: &mut dyn TextMeasurer,
     ) -> Vec<Rect> {
-        let face = height - HIT_SLACK;
+        let face = (height - self.hit_slack).max(0.);
         let y = (height - face) / 2.;
         vec![
             Rect::new(0., y, width, face),
