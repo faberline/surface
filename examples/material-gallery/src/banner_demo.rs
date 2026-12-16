@@ -24,7 +24,7 @@ impl Default for BannerDemo {
         Self {
             severity: BannerSeverity::Info,
             density: Density::Standard,
-            dismissed: false,
+            dismissed: true,
             last_action: "none",
         }
     }
