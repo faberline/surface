@@ -7,6 +7,7 @@
 //! `provenance` checks docs/provenance.json.
 
 mod apps;
+mod coverage;
 mod dev;
 mod e2e;
 mod manifest;
@@ -77,6 +78,7 @@ fn run(args: Vec<String>) -> Result<()> {
             }
         },
         Some("provenance") if args.next().is_none() => provenance::run(&Workspace::locate()?),
+        Some("coverage") if args.next().is_none() => coverage::run(&Workspace::locate()?),
         Some("material-css") => material_css::run(&Workspace::locate()?, args.collect()),
         None | Some("help" | "--help" | "-h") => {
             print!("{USAGE}");
