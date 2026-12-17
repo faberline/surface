@@ -35,6 +35,37 @@ This specification covers the three remaining MD3 Input & Search families for
 | `on_input`, `on_change` | `None` | `Event::Input` / `Event::Change` attached to `<input type="range">` |
 | `data_attrs` | `[]` | Validated `data-*` on `.sm-slider` |
 
+### Size tokens (parity with the Canvas slider, issue #446)
+
+The CSS track heights match `StandardSliderSize` in
+`crates/surface-material/src/standard_slider.rs`. The handle heights and outer
+corner radii match too.
+
+| Size | Track | Handle | Outer radius |
+| --- | --- | --- | --- |
+| `ExtraSmall` | 16 | 44 | 8 |
+| `Small` (default) | 24 | 44 | 8 |
+| `Medium` | 40 | 52 | 12 |
+| `Large` | 56 | 68 | 16 |
+| `ExtraLarge` | 96 | 108 | 28 |
+
+The track and handle are drawn with `appearance: none` pseudo-elements. The
+active part ends 6 dp before the 4 dp handle. With JavaScript on, the element
+sets the CSS custom property `--sm-slider-fill` (a percentage) with
+`style.setProperty`. This is a CSSOM call, so a strict `style-src` CSP allows
+it. With JavaScript off the fill stays at 0% and the native thumb position
+still shows the value.
+
+### Out of scope: range, vertical and centered modes
+
+The HTML slider has only the standard single-value horizontal mode. Range,
+vertical and centered modes exist in Canvas (`RangeSliderOptions`,
+`VerticalStandardSliderPlacement`, `centered_slider`). They are not in the
+HTML slider. A native `<input type="range">` has one thumb, so a range slider
+needs a two-input composition and new keyboard and ARIA rules. A vertical and a
+centered slider need new layout and fill rules. Issue #446 tracks the
+size, wavy and time parity only. These three modes are a separate follow-up.
+
 ### HTML, classes, and behavior
 
 ```html
