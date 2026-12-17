@@ -1,7 +1,7 @@
 //! Project a rendered Surface node without adding browser-native actions.
 
 use super::image::ImageText;
-use surface::{GridRole, Node, Role};
+use surface::{ChoiceRole, GridRole, Node, Role};
 use surface_app::AccessibilityNode;
 use wasm_bindgen::JsValue;
 use web_sys::{Document, Element};
@@ -50,7 +50,9 @@ pub(super) fn element<'a>(
         element.set_attribute("aria-level", "2")?;
     }
 
-    let label = ImageText::label(image).unwrap_or(node.name());
+    let label = ImageText::label(image)
+        .or(node.combobox_label())
+        .unwrap_or(node.name());
     let reads_content = matches!(
         node.role(),
         Role::Text | Role::Heading | Role::Status | Role::Tooltip | Role::Label
@@ -70,7 +72,11 @@ pub(super) fn element<'a>(
     if let Some(expanded) = node.expanded_state() {
         set_bool(&element, "aria-expanded", expanded)?;
     }
-    if node.has_menu_popup() {
+    if role == Some("combobox") {
+        element.set_attribute("aria-haspopup", "listbox")?;
+        // The content of a select-only combobox is its value.
+        element.set_text_content(node.combobox_value());
+    } else if node.has_menu_popup() {
         element.set_attribute("aria-haspopup", "menu")?;
     }
     let current_page = node.is_current_page();
@@ -100,7 +106,7 @@ pub(super) fn element<'a>(
             set_bool(
                 &element,
                 "aria-selected",
-                node.is_checked().unwrap_or(false),
+                node.is_checked().or(node.is_selected()).unwrap_or(false),
             )?;
         }
         Some("button") => {
@@ -194,6 +200,13 @@ fn aria_role(node: &Node) -> Option<&'static str> {
     }
     if node.accessibility_adjustable().is_some() {
         return Some("spinbutton");
+    }
+    if let Some(role) = node.accessibility_choice_role() {
+        return Some(match role {
+            ChoiceRole::ComboBox => "combobox",
+            ChoiceRole::ListBox => "listbox",
+            ChoiceRole::Option => "option",
+        });
     }
     Some(match node.role() {
         Role::Group if node.uses_web_multiselect_listbox_semantics() => "listbox",

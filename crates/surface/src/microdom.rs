@@ -63,6 +63,25 @@ impl GridRole {
     }
 }
 
+/// An accessibility role for a select: the combobox, its listbox and each
+/// option. The node's base [`Role`] still determines input and focus behavior.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ChoiceRole {
+    ComboBox,
+    ListBox,
+    Option,
+}
+
+/// Boxed so that a plain node stays small.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct Choice {
+    role: ChoiceRole,
+    #[serde(default, skip_serializing_if = "std::option::Option::is_none")]
+    label: std::option::Option<String>,
+    #[serde(default, skip_serializing_if = "std::option::Option::is_none")]
+    value: std::option::Option<String>,
+}
+
 /// Boxed wrapper for inline styled spans so `Node` stays under the 1024-byte
 /// `Vec` initial-capacity threshold without triggering `clippy::box_collection`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -226,6 +245,8 @@ pub struct Node {
     current_page: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     grid_role: Option<GridRole>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    choice: Option<Box<Choice>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     toolbar_vertical: Option<bool>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -396,6 +417,7 @@ impl Node {
             image_description: None,
             current_page: None,
             grid_role: None,
+            choice: None,
             toolbar_vertical: None,
             web_listbox: false,
             web_multiselect_listbox: false,
@@ -1447,6 +1469,49 @@ impl Node {
     pub fn grid_role(mut self, role: GridRole) -> Self {
         self.grid_role = role.applies_to(self.role).then_some(role);
         self
+    }
+    /// Expose a Button as a combobox. `label` names the field and `value`
+    /// is the selected choice. Set `menu_expanded` to report whether the
+    /// list is open, and put the listbox next to this node.
+    pub fn combobox_semantics(mut self, label: impl Into<String>, value: Option<String>) -> Self {
+        self.choice = (self.role == Role::Button).then(|| {
+            Box::new(Choice {
+                role: ChoiceRole::ComboBox,
+                label: Some(label.into()),
+                value,
+            })
+        });
+        self
+    }
+    /// Expose a Menu as the listbox of a combobox.
+    pub fn listbox_semantics(self) -> Self {
+        self.choice_role(Role::Menu, ChoiceRole::ListBox)
+    }
+    /// Expose a MenuItem as an option of a listbox. `selected` reports the
+    /// selected state.
+    pub fn option_semantics(self) -> Self {
+        self.choice_role(Role::MenuItem, ChoiceRole::Option)
+    }
+    fn choice_role(mut self, base: Role, role: ChoiceRole) -> Self {
+        self.choice = (self.role == base).then(|| {
+            Box::new(Choice {
+                role,
+                label: None,
+                value: None,
+            })
+        });
+        self
+    }
+    pub fn accessibility_choice_role(&self) -> Option<ChoiceRole> {
+        self.choice.as_ref().map(|choice| choice.role)
+    }
+    /// The field name of a combobox.
+    pub fn combobox_label(&self) -> Option<&str> {
+        self.choice.as_ref()?.label.as_deref()
+    }
+    /// The selected choice of a combobox.
+    pub fn combobox_value(&self) -> Option<&str> {
+        self.choice.as_ref()?.value.as_deref()
     }
     pub fn accessibility_grid_role(&self) -> Option<GridRole> {
         self.grid_role.filter(|role| role.applies_to(self.role))

@@ -9,6 +9,7 @@ mod devtools;
 #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
 mod headless;
 mod host_config;
+mod host_preferences;
 #[cfg(any(target_arch = "wasm32", test))]
 mod host_style;
 #[cfg(not(target_arch = "wasm32"))]
@@ -41,7 +42,6 @@ mod wake;
 mod web_accessibility;
 #[cfg(any(target_arch = "wasm32", test))]
 mod web_contrast;
-mod host_preferences;
 #[cfg(target_arch = "wasm32")]
 mod web_dom;
 #[cfg(target_arch = "wasm32")]
@@ -376,6 +376,8 @@ struct Host<A: Application> {
     reduced_motion: Option<motion::ReducedMotionWatch>,
     #[cfg(target_arch = "wasm32")]
     web_display_contrast: Option<web_contrast::DisplayContrastWatch>,
+    #[cfg(target_arch = "wasm32")]
+    web_pointer_kind: Option<host_preferences::PointerWatch>,
     #[cfg(target_os = "macos")]
     _mac_display_options: motion::MacDisplayOptionsWatch,
     #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
@@ -458,6 +460,8 @@ impl<A: Application> Host<A> {
             reduced_motion: None,
             #[cfg(target_arch = "wasm32")]
             web_display_contrast: None,
+            #[cfg(target_arch = "wasm32")]
+            web_pointer_kind: None,
             #[cfg(target_os = "macos")]
             _mac_display_options: mac_display_options,
             #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
@@ -1776,7 +1780,10 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                 }
             }
             self.refresh_web_display_contrast();
+            self.web_pointer_kind =
+                host_preferences::PointerWatch::new(self.runtime.clone(), window.clone());
         }
+        host_preferences::refresh(&mut self.runtime.borrow_mut());
         #[cfg(not(target_arch = "wasm32"))]
         match pollster::block_on(Gpu::new(
             window,
@@ -1948,6 +1955,9 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
             WindowEvent::ThemeChanged(theme) => self.appearance_changed(event_loop, theme),
             WindowEvent::Resized(size) => {
+                // A browser has no event for its text size or language.
+                #[cfg(target_arch = "wasm32")]
+                host_preferences::refresh(&mut self.runtime.borrow_mut());
                 self.reset_pointer_route();
                 self.dispatch_input(event_loop, Runtime::pointer_geometry_changed);
                 if let Some(gpu) = &mut self.gpu {
@@ -2163,6 +2173,11 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             // another path, and nothing there restores the focus yet.
             #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::Focused(true) => {
+                if host_preferences::refresh(&mut self.runtime.borrow_mut()) {
+                    if let Some(window) = &self.window {
+                        window.request_redraw();
+                    }
+                }
                 // This also opens the text input area for the restored field.
                 self.dispatch_input(event_loop, Runtime::window_activated);
             }

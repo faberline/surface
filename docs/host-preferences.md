@@ -45,7 +45,7 @@ The body text style keeps 13 points there unless AppKit changes it, so
 ## When a change is seen
 
 - Web: the pointer kind follows its media query. Text size and direction are
-  read again when the window is resized or gets focus.
+  read again only when the window is resized.
 - macOS: all values are read at startup and when the window gets focus.
 
 ## Decisions

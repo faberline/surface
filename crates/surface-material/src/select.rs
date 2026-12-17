@@ -504,7 +504,8 @@ impl Theme {
                 surface_material_tokens::components::state::FOCUS_ALPHA,
                 surface_material_tokens::components::state::PRESSED_ALPHA,
             )
-            .styled(trigger_style);
+            .styled(trigger_style)
+            .combobox_semantics(options.label, selected_label.map(str::to_owned));
         if rtl {
             trigger_node = trigger_node.reverse_row();
         }
@@ -638,6 +639,7 @@ impl Theme {
                 .focus_color(self.colors.secondary)
                 .focus_outline_width(FOCUS_WIDTH)
                 .focus_outline_radius(12.)
+                .option_semantics()
                 .keyboard_focus_only()
                 .mouse_hover_only()
                 .state_layer_alphas(
@@ -741,6 +743,7 @@ impl Theme {
         let mut popup = View::new(
             Node::new(Role::Menu, options.label)
                 .id(popup_node_id(options.id))
+                .listbox_semantics()
                 .styled(panel_style)
                 .box_shadows(self.elevation(Elevation::Level2)),
         )

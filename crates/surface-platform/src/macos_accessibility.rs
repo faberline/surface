@@ -4,7 +4,7 @@ use accesskit::{
     Orientation, Rect, Role, ScrollUnit, Toggled, TreeId, TreeInfo, TreeUpdate,
 };
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use surface::{GridRole, NodeId as SurfaceId, Role as SurfaceRole};
+use surface::{ChoiceRole, GridRole, NodeId as SurfaceId, Role as SurfaceRole};
 use surface_app::{
     AccessibilityActivationResult, AccessibilityActivationTarget, AccessibilityAdjustment,
     AccessibilityAdjustmentResult, AccessibilityAdjustmentTarget, AccessibilityFocusResult,
@@ -99,11 +99,16 @@ impl Tree {
         let mut descriptions = Vec::new();
         let mut tab_panels = Vec::new();
         let mut tab_positions = BTreeMap::new();
+        let mut comboboxes = Vec::new();
         let mut stack = vec![(root, false)];
         while let Some((id, visited)) = stack.pop() {
             if !visited {
                 stack.push((id, true));
-                stack.extend(frame.children(id).map(|child| (child, false)));
+                // A combobox reports its value. Its painted text is not a
+                // separate control.
+                if !is_combobox(&frame, id) {
+                    stack.extend(frame.children(id).map(|child| (child, false)));
+                }
                 continue;
             }
             let Some(source) = frame.node(id) else {
@@ -288,6 +293,9 @@ impl Tree {
             if source.node.tab_controls_target().is_some() {
                 tab_positions.insert(id, nodes.len());
             }
+            if let Some(listbox) = frame.controlled_listbox(id) {
+                comboboxes.push((nodes.len(), listbox));
+            }
             nodes.push((native_id, node));
             ids.insert(id, native_id);
             targets.insert(
@@ -309,6 +317,11 @@ impl Tree {
                 nodes[index].1.set_labelled_by([tab_id]);
                 nodes[index].1.clear_label();
                 nodes[tab_index].1.set_controls([panel_id]);
+            }
+        }
+        for (index, listbox) in comboboxes {
+            if let Some(listbox) = ids.get(&listbox) {
+                nodes[index].1.set_controls([*listbox]);
             }
         }
         for (index, parts) in descriptions {
@@ -461,6 +474,12 @@ fn bounds(rect: surface::Rect, scale: f32) -> Option<Rect> {
     ))
 }
 
+fn is_combobox<M>(frame: &AccessibilityFrame<'_, M>, id: SurfaceId) -> bool {
+    frame
+        .node(id)
+        .is_some_and(|source| source.node.accessibility_choice_role() == Some(ChoiceRole::ComboBox))
+}
+
 fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>, leaf: bool) -> Node {
     let authored = source.node;
     // A snapshot keeps the description without the pixels. Only a group
@@ -517,6 +536,12 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>, l
             SurfaceRole::Main => Role::Main,
         },
     };
+    let role = match authored.accessibility_choice_role() {
+        Some(ChoiceRole::ComboBox) => Role::ComboBox,
+        Some(ChoiceRole::ListBox) => Role::ListBox,
+        Some(ChoiceRole::Option) => Role::ListBoxOption,
+        None => role,
+    };
     let mut node = Node::new(role);
     if role == Role::Toolbar {
         node.set_orientation(if authored.toolbar_is_vertical() == Some(true) {
@@ -535,7 +560,7 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>, l
         | SurfaceRole::Tooltip
         | SurfaceRole::Label => authored.text_value().unwrap_or(authored.name()),
         _ if role == Role::Image => image_description.unwrap_or(authored.name()),
-        _ => authored.name(),
+        _ => authored.combobox_label().unwrap_or(authored.name()),
     };
     if !label.is_empty() && (!authored.is_assertive_live_status() || !label.trim().is_empty()) {
         node.set_label(label);
@@ -572,7 +597,12 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>, l
     if let Some(expanded) = authored.expanded_state() {
         node.set_expanded(expanded);
     }
-    if authored.has_menu_popup() {
+    if role == Role::ComboBox {
+        node.set_has_popup(HasPopup::Listbox);
+        if let Some(value) = authored.combobox_value() {
+            node.set_value(value);
+        }
+    } else if authored.has_menu_popup() {
         node.set_has_popup(HasPopup::Menu);
     }
     if let Some(value) = authored.is_checked() {
