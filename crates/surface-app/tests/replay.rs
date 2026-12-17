@@ -298,3 +298,69 @@ fn redacted_recording_redacts_text_and_save_uses_create_new_0600() {
     }
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn malformed_recordings_report_the_header_or_trailer_before_dispatch() {
+    let (stream, _) = record_session(false, false);
+    let mut lines: Vec<_> = stream.lines().collect();
+    let end_line = lines.len();
+    for (line, expected) in [("", 1), ("not-json\n{}", 1)] {
+        assert!(
+            matches!(run(DemoApp::normal(),line,&mut FixedMetrics),Err(ReplayError::Parse{line,..}) if line==expected)
+        );
+    }
+    let mut header: serde_json::Value = serde_json::from_str(lines[0]).unwrap();
+    header["schema"] = "surface.unknown".into();
+    let wrong = stream.replacen(lines[0], &header.to_string(), 1);
+    assert!(
+        matches!(run(DemoApp::normal(),&wrong,&mut FixedMetrics),Err(ReplayError::Schema(s)) if s=="surface.unknown")
+    );
+
+    let mut end: serde_json::Value = serde_json::from_str(lines.pop().unwrap()).unwrap();
+    end["type"] = "frame".into();
+    let body = lines.join("\n");
+    for tail in ["{".to_owned(), end.to_string()] {
+        let recording = format!("{body}\n{tail}\n");
+        assert!(
+            matches!(run(DemoApp::normal(),&recording,&mut FixedMetrics),Err(ReplayError::Parse{line,..}) if line==end_line)
+        );
+    }
+}
+
+#[test]
+fn replay_distinguishes_extra_missing_and_truncated_dom_entries() {
+    let (stream, dom) = record_session(false, false);
+    let (body, trailer) = stream.trim_end().rsplit_once('\n').unwrap();
+    let mut end: serde_json::Value = serde_json::from_str(trailer).unwrap();
+    let original: serde_json::Value = serde_json::from_str(&dom).unwrap();
+    let mut changed = original.clone();
+    changed["extra"] = true.into();
+    let mut missing = original.clone();
+    missing.as_object_mut().unwrap().remove("version").unwrap();
+    let mut short = original.clone();
+    let nodes = short["dom"]["nodes"].as_array_mut().unwrap();
+    nodes.pop().unwrap();
+    let index = nodes.len();
+    for (expected, path) in [
+        (changed.to_string(), "$.extra".to_owned()),
+        (missing.to_string(), "$.version".to_owned()),
+        (short.to_string(), format!("$.dom.nodes[{index}]")),
+        ("{".to_owned(), "$".to_owned()),
+        (format!(" {dom}"), "$".to_owned()),
+    ] {
+        end["dom"] = expected.into();
+        let stream = format!("{body}\n{end}\n");
+        match run(DemoApp::normal(), &stream, &mut FixedMetrics) {
+            Err(ReplayError::Diverged {
+                first_diff_path,
+                expected_hash,
+                actual_hash,
+                ..
+            }) => {
+                assert_eq!(first_diff_path, path);
+                assert_ne!(expected_hash, actual_hash);
+            }
+            _ => panic!("expected divergence at {path}"),
+        }
+    }
+}

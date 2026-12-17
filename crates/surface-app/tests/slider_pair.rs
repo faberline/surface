@@ -817,3 +817,39 @@ fn only_distinguishable_discrete_stops_can_be_controlled_independently() {
     })
     .is_ok());
 }
+
+#[test]
+fn paired_drag_owns_focus_and_prevents_projected_keys_from_another_thumb() {
+    use surface_app::{AccessibilityFocusResult, Key, KeyPress, Modifiers};
+    let mut rt = open(Model::default());
+    rt.dispatch(Event::PointerDown { x: 40., y: 12. }).unwrap();
+    render(&mut rt);
+    assert!(rt.has_slider_pair_capture());
+    let frame = rt.accessibility_frame().unwrap();
+    let upper = frame.focus_target(id(&rt, UPPER)).unwrap();
+    assert_eq!(
+        rt.accessibility_focus(&upper).unwrap(),
+        AccessibilityFocusResult::BlockedByPointer
+    );
+    let arrow = KeyPress::new(Key::ArrowRight, Modifiers::default());
+    let fallback = Event::Edit {
+        key: EditKey::Right,
+        extend: false,
+        by_word: false,
+    };
+    assert!(!rt.accessibility_key(&upper, &arrow, fallback).unwrap());
+    assert_eq!(rt.app().changes, [(LOWER, 15.)]);
+    assert_eq!(rt.focused(), Some(LOWER));
+    rt.dispatch(Event::PointerUp { x: 40., y: 12. }).unwrap();
+    render(&mut rt);
+    let upper = rt
+        .accessibility_frame()
+        .unwrap()
+        .focus_target(id(&rt, UPPER))
+        .unwrap();
+    assert_eq!(
+        rt.accessibility_focus(&upper).unwrap(),
+        AccessibilityFocusResult::Moved
+    );
+    assert_eq!(rt.focused(), Some(UPPER));
+}

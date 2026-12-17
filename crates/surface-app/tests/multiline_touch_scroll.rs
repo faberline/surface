@@ -295,3 +295,63 @@ fn touch_never_changes_a_custom_vertical_owner_or_triggers_its_wheel_hook() {
     assert_eq!(offsets(&mut runtime), (96., 0.));
     assert_eq!(runtime.app().wheel_calls, 0);
 }
+
+#[test]
+fn caret_requests_reveal_the_requested_row_without_stealing_focus_or_editing() {
+    let mut rt = Runtime::new(Form::default()).unwrap();
+    render(&mut rt);
+    rt.queue().set_text_selection(FIELD, 0, 0);
+    assert_eq!(offsets(&mut rt), (0., 0.));
+    assert_eq!(rt.focused(), None);
+    rt.activate(FIELD).unwrap();
+    render(&mut rt);
+    rt.queue().move_caret_to_end(FIELD);
+    assert_eq!(offsets(&mut rt), (96., 0.));
+    assert_eq!(rt.editor(FIELD).unwrap().selection().cursor, VALUE.len());
+    let end = rt.input_snapshot().unwrap().caret.unwrap();
+    rt.queue().move_caret_to_end(FIELD);
+    assert_eq!(offsets(&mut rt), (96., 0.));
+    assert_eq!(rt.input_snapshot().unwrap().caret, Some(end));
+    rt.queue().set_text_selection(FIELD, 1, 0);
+    assert_eq!(offsets(&mut rt), (0., 0.));
+    assert_eq!(rt.selected_text().as_deref(), Some("a"));
+    assert_eq!(rt.app().edits, 0);
+}
+
+#[test]
+fn preedit_preserves_a_multiline_selection_through_visual_navigation() {
+    use surface_app::{EditKey, ImeEvent};
+    let mut rt = Runtime::new(Form::default()).unwrap();
+    rt.activate(FIELD).unwrap();
+    rt.dispatch(Event::Select {
+        anchor: 0,
+        cursor: 1,
+    })
+    .unwrap();
+    render(&mut rt);
+    rt.dispatch(Event::Ime(ImeEvent::Preedit {
+        text: "ㄅ".into(),
+        selection: None,
+    }))
+    .unwrap();
+    render(&mut rt);
+    let pending = rt.editor(FIELD).unwrap().selection().clone();
+    for key in [EditKey::Down, EditKey::PageUp, EditKey::Home, EditKey::End] {
+        rt.dispatch(Event::Edit {
+            key,
+            extend: false,
+            by_word: false,
+        })
+        .unwrap();
+    }
+    rt.dispatch(Event::Select {
+        anchor: 4,
+        cursor: 5,
+    })
+    .unwrap();
+    assert_eq!(rt.editor(FIELD).unwrap().selection(), &pending);
+    assert!(rt.input_snapshot().unwrap().composing);
+    assert_eq!(rt.app().edits, 0);
+    rt.dispatch(Event::Ime(ImeEvent::Cancel)).unwrap();
+    assert_eq!(rt.selected_text().as_deref(), Some("a"));
+}

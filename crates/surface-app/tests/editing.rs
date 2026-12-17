@@ -1472,3 +1472,159 @@ fn view_caret_at_end_on_value_change_moves_caret_for_app_updates_only() {
     assert_eq!(snap.value, completed);
     assert_eq!((snap.selection.anchor, snap.selection.cursor), (0, 0));
 }
+
+#[test]
+fn editor_geometry_trusts_only_a_passive_sibling_inside_the_content_box() {
+    #[derive(Clone, Copy, Debug)]
+    enum Reference {
+        Valid,
+        SelfId,
+        Missing,
+        WrongRole,
+        Nested,
+        Focusable,
+        Interactive,
+        ZeroWidth,
+        ZeroHeight,
+        Left,
+        Top,
+        Right,
+        Bottom,
+    }
+    struct Page(Reference);
+    impl Application for Page {
+        type Message = ();
+        fn update(&mut self, (): ()) {}
+        fn view(&self) -> View<()> {
+            use Reference::*;
+            let id = match self.0 {
+                SelfId => "editor",
+                Missing => "missing",
+                _ => "viewport",
+            };
+            let editor = View::new(
+                Node::new(Role::TextInput, "Notes")
+                    .id("editor")
+                    .text("中")
+                    .styled(
+                        Style::column()
+                            .width(Length::Px(200.))
+                            .height(Length::Px(96.))
+                            .padding(8.)
+                            .font_size(16.)
+                            .line_height(24.),
+                    ),
+            )
+            .text_options(TextOptions {
+                multiline: true,
+                ..Default::default()
+            })
+            .multiline_text_viewport_from(id, TextAlignment::Left)
+            .on_input(|_| ());
+            let (x, y, w, h) = match self.0 {
+                ZeroWidth => (32., 20., 0., 48.),
+                ZeroHeight => (32., 20., 80., 0.),
+                Left => (7., 20., 80., 48.),
+                Top => (32., 7., 80., 48.),
+                Right => (113., 20., 80., 48.),
+                Bottom => (32., 41., 80., 48.),
+                _ => (32., 20., 80., 48.),
+            };
+            let role = if matches!(self.0, WrongRole) {
+                Role::Text
+            } else {
+                Role::Group
+            };
+            let mut node = Node::new(role, "").id("viewport").styled(
+                Style::column()
+                    .width(Length::Px(w))
+                    .height(Length::Px(h))
+                    .absolute(surface::Insets {
+                        left: Length::Px(x),
+                        top: Length::Px(y),
+                        ..Default::default()
+                    }),
+            );
+            if matches!(self.0, Focusable) {
+                node = node.tab_index(0);
+            }
+            let view = View::new(node);
+            let area = match self.0 {
+                Nested => View::new(
+                    Node::new(Role::Group, "")
+                        .styled(Style::column().absolute(surface::Insets::all(0.))),
+                )
+                .children([view]),
+                Interactive => view.on_press(()),
+                Focusable => view,
+                _ => view.without_interaction(None),
+            };
+            View::new(Node::new(Role::Window, "").styled(Style::column())).children([editor, area])
+        }
+    }
+    use Reference::*;
+    for reference in [
+        Valid,
+        SelfId,
+        Missing,
+        WrongRole,
+        Nested,
+        Focusable,
+        Interactive,
+        ZeroWidth,
+        ZeroHeight,
+        Left,
+        Top,
+        Right,
+        Bottom,
+    ] {
+        let mut rt = Runtime::new(Page(reference)).unwrap();
+        rt.activate("editor").unwrap();
+        let paint = rt.render(240., 132., &mut Metrics).unwrap();
+        let origin = if matches!(reference, Valid) {
+            Rect::new(32., 20., 80., 48.)
+        } else {
+            Rect::new(8., 8., 184., 80.)
+        };
+        assert_eq!(
+            rt.input_snapshot().unwrap().caret,
+            Some(Rect::new(origin.x + 16., origin.y, 1., 24.)),
+            "{reference:?}"
+        );
+        assert!(
+            paint.ops.iter().any(
+                |op| matches!(op,PaintOp::StyledText{rect,clip,editable:true,..}
+            if *rect==origin && *clip==origin)
+            ),
+            "{reference:?}"
+        );
+    }
+}
+
+#[test]
+fn a_long_editor_scrolls_back_to_the_first_character_without_mutating_the_value() {
+    let value = "中文測試輸入法文字".to_owned();
+    let mut rt = Runtime::new(App {
+        text: value.clone(),
+        changes: 0,
+    })
+    .unwrap();
+    rt.activate("name").unwrap();
+    let scroll = |rt: &mut Runtime<App>| {
+        rt.render(88., 56., &mut Metrics)
+            .unwrap()
+            .ops
+            .into_iter()
+            .find_map(|op| match op {
+                PaintOp::EditableText { scroll, .. } => Some(scroll.0),
+                _ => None,
+            })
+            .unwrap()
+    };
+    assert!(scroll(&mut rt) > 0.);
+    rt.queue().set_text_selection("name", 0, 0);
+    assert_eq!(scroll(&mut rt), 0.);
+    assert_eq!(rt.input_snapshot().unwrap().caret.unwrap().x, 12.);
+    assert_eq!(rt.app().text, value);
+    assert_eq!(rt.app().changes, 0);
+}

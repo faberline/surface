@@ -123,6 +123,11 @@ fn click_yields_ordered_records_in_one_frame() {
     let second: Vec<_> = trace.records_after(Some(6)).collect();
     assert_eq!(second.len(), 7);
     assert_eq!(second[0].seq(), 7);
+    // PointerUp encloses the message, update and rebuild. Layout starts after it.
+    assert!(second.windows(2).all(|r| r[0].t_ms() < r[1].t_ms()));
+    let release_end = second[1].t_ms() + second[1].dur_ms();
+    assert!(second[4].t_ms() + second[4].dur_ms() <= release_end);
+    assert!(release_end <= second[5].t_ms());
     assert!(second.iter().all(|r| r.frame() == 1));
     // Exact times from the step clock: the update span is one tick.
     let update = second.iter().find(|r| r.kind() == Update).unwrap();

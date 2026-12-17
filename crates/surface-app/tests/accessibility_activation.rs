@@ -301,3 +301,156 @@ fn activation_preserves_ime_and_does_not_interrupt_a_pointer_press() {
     rt.dispatch(Event::PointerUp { x: 230., y: 330. }).unwrap();
     assert_eq!(rt.app().presses, 0);
 }
+
+#[test]
+fn drag_capture_or_outside_modal_press_cannot_activate_an_unrelated_control() {
+    use surface::{RangeValue, Rect};
+    use surface_app::{
+        AccessibilityAdjustment, AccessibilityAdjustmentResult, AccessibilityFocusResult,
+        HorizontalDragSession, Key, KeyPress, Modifiers,
+    };
+    #[derive(Clone, Copy)]
+    enum Action {
+        Click,
+        Drag,
+        Dismiss,
+    }
+    #[derive(Default)]
+    struct Controls {
+        modal: bool,
+        session: HorizontalDragSession,
+        clicks: usize,
+        drags: usize,
+    }
+    impl Application for Controls {
+        type Message = Action;
+        fn update(&mut self, action: Action) {
+            match action {
+                Action::Click => self.clicks += 1,
+                Action::Drag => self.drags += 1,
+                Action::Dismiss => self.modal = false,
+            }
+        }
+        fn view(&self) -> View<Action> {
+            let row = |id, role| {
+                Node::new(role, id)
+                    .id(id)
+                    .styled(Style::row().width(Length::Px(160.)).height(Length::Px(40.)))
+            };
+            let children = [
+                View::new(row("source", Role::Button)).on_press(Action::Click),
+                View::new(row("other", Role::Button))
+                    .on_press(Action::Click)
+                    .accessible_activation(),
+                View::new(row("strip", Role::Group))
+                    .on_horizontal_drag(self.session.clone(), |_| Action::Drag),
+                View::new(row("value", Role::Slider).range(RangeValue {
+                    min: 0.,
+                    max: 2.,
+                    value: 1.,
+                    step: 1.,
+                }))
+                .on_value(|_| Action::Click)
+                .accessible_slider_adjustment(),
+            ];
+            let role = if self.modal {
+                Role::Dialog
+            } else {
+                Role::Group
+            };
+            let group = View::new(
+                Node::new(role, "Choices").id("controls").styled(
+                    Style::column()
+                        .width(Length::Px(160.))
+                        .height(Length::Px(160.)),
+                ),
+            )
+            .children(children);
+            let group = if self.modal {
+                group.modal_overlay(Action::Dismiss)
+            } else {
+                group
+            };
+            View::new(Node::new(Role::Window, "Test")).children([group])
+        }
+    }
+    for modal in [false, true] {
+        let mut rt = Runtime::new(Controls {
+            modal,
+            ..Controls::default()
+        })
+        .unwrap();
+        let render = |rt: &mut Runtime<Controls>| {
+            rt.render(480., 360., &mut Metrics).unwrap();
+        };
+        render(&mut rt);
+        let focus = rt
+            .accessibility_frame()
+            .unwrap()
+            .focus_target(rt.dom().by_id("source").unwrap())
+            .unwrap();
+        rt.accessibility_focus(&focus).unwrap();
+        render(&mut rt);
+        if modal {
+            let panel =
+                rt.computed().unwrap().nodes[rt.dom().by_id("controls").unwrap().index()].bounds;
+            assert!(!panel.contains(470., 350.));
+            rt.dispatch(Event::PointerDown { x: 470., y: 350. })
+                .unwrap();
+        } else {
+            let Rect { x, y, .. } =
+                rt.computed().unwrap().nodes[rt.dom().by_id("strip").unwrap().index()].bounds;
+            rt.dispatch(Event::PointerDown {
+                x: x + 16.,
+                y: y + 16.,
+            })
+            .unwrap();
+            rt.dispatch(Event::PointerMove {
+                x: x + 86.,
+                y: y + 16.,
+            })
+            .unwrap();
+            assert!(rt.app().drags > 0);
+        }
+        render(&mut rt);
+        let id = rt.dom().by_id("other").unwrap();
+        let frame = rt.accessibility_frame().unwrap();
+        let button = frame.activation_target(id).unwrap();
+        let other = frame.focus_target(id).unwrap();
+        let slider = frame
+            .adjustment_target(rt.dom().by_id("value").unwrap())
+            .unwrap();
+        assert_eq!(
+            rt.accessibility_activate(&button).unwrap(),
+            Outcome::BlockedByPointer
+        );
+        assert_eq!(
+            rt.accessibility_focus(&other).unwrap(),
+            AccessibilityFocusResult::BlockedByPointer
+        );
+        assert_eq!(
+            rt.accessibility_adjust(&slider, AccessibilityAdjustment::Increment)
+                .unwrap(),
+            AccessibilityAdjustmentResult::BlockedByPointer
+        );
+        let press = KeyPress::new(Key::Enter, Modifiers::default());
+        assert!(!rt
+            .accessibility_key(&other, &press, Event::Activate)
+            .unwrap());
+        assert_eq!(rt.focused(), Some("source"));
+        assert_eq!(rt.app().clicks, 0);
+        rt.cancel_pointer().unwrap();
+        render(&mut rt);
+        assert_eq!(rt.app().modal, modal);
+        let button = rt
+            .accessibility_frame()
+            .unwrap()
+            .activation_target(rt.dom().by_id("other").unwrap())
+            .unwrap();
+        assert_eq!(
+            rt.accessibility_activate(&button).unwrap(),
+            Outcome::Activated
+        );
+        assert_eq!(rt.app().clicks, 1);
+    }
+}

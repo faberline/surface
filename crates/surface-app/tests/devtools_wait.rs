@@ -314,3 +314,38 @@ fn node_and_text_conditions_with_reasons() {
         ErrorCode::InvalidParams
     );
 }
+
+#[test]
+fn wait_requests_reject_the_wrong_types_and_respect_timeout_boundaries() {
+    for (method, params) in [
+        ("Wait.text", json!({"id":17,"contains":"ab"})),
+        ("Wait.text", json!({"equals":false})),
+        ("Wait.idle", json!({"timeout_ms":0})),
+        ("Wait.node", json!({"id":"field","state":"unknown"})),
+        (
+            "Wait.text",
+            json!({"contains":"中","timeout_ms":WAIT_MAX_TIMEOUT_MS+1}),
+        ),
+    ] {
+        let (code, reason) = parse_wait_request(method, &params).unwrap_err();
+        assert_eq!(code, ErrorCode::InvalidParams);
+        assert!(reason.starts_with(method), "{reason}");
+    }
+    for timeout_ms in [1, WAIT_MAX_TIMEOUT_MS] {
+        let req = parse_wait_request(
+            "Wait.text",
+            &json!({"contains":"中","timeout_ms":timeout_ms}),
+        )
+        .unwrap();
+        assert_eq!(req.timeout_ms, timeout_ms);
+        assert!(
+            matches!(req.condition, WaitCondition::Text{contains:Some(text),equals:None,id:None} if text=="中")
+        );
+    }
+    assert_eq!(
+        parse_wait_request("Wait.missing", &json!({}))
+            .unwrap_err()
+            .0,
+        ErrorCode::UnknownMethod
+    );
+}
