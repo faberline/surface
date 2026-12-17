@@ -75,7 +75,7 @@ impl<M> Queue<M> {
     /// removes or disables the focused control is not the user: the request
     /// stays and applies.
     pub fn focus(&self, id: &str) {
-        let mut requests = self.3.borrow_mut();
+        let mut requests = self.requests.borrow_mut();
         requests.made = requests.made.wrapping_add(1);
         requests.focus = Some((requests.made, id.to_owned()));
     }
@@ -113,7 +113,7 @@ impl<M> Queue<M> {
     }
 
     fn push_reveal(&self, id: &str, every_ancestor: bool) {
-        self.3.borrow_mut().reveals.push(Reveal {
+        self.requests.borrow_mut().reveals.push(Reveal {
             target: id.to_owned(),
             every_ancestor,
         });
@@ -127,7 +127,7 @@ impl<M> Queue<M> {
     /// first) or before the next input or `render`. Ignored if the editor is
     /// missing or currently in an active IME composition.
     pub fn set_text_selection(&self, id: impl Into<String>, anchor: usize, cursor: usize) {
-        self.3
+        self.requests
             .borrow_mut()
             .text_selections
             .push(TextSelectionRequest {
@@ -143,7 +143,7 @@ impl<M> Queue<M> {
     /// autocomplete sync first) or before the next input or `render`. Ignored
     /// if the editor is missing or currently in an active IME composition.
     pub fn move_caret_to_end(&self, id: impl Into<String>) {
-        self.3
+        self.requests
             .borrow_mut()
             .text_selections
             .push(TextSelectionRequest {
@@ -163,13 +163,13 @@ impl<A: Application> Runtime<A> {
     /// `commit_cannot_follow` there, so that a composition the user
     /// cancelled does not hold the request any longer.
     pub(crate) fn settle_focus_request(&mut self, commit_cannot_follow: bool) -> bool {
-        let Some((request, target)) = self.queue.3.borrow().focus.clone() else {
+        let Some((request, target)) = self.queue.requests.borrow().focus.clone() else {
             self.deferred_focus = None;
             return false;
         };
         if self.focused.as_deref() == Some(target.as_str()) {
             // Nothing moves, so a composition in the target can go on.
-            self.queue.3.borrow_mut().focus = None;
+            self.queue.requests.borrow_mut().focus = None;
             self.deferred_focus = None;
             self.focus_requests_accepted = self.focus_requests_accepted.wrapping_add(1);
             return false;
@@ -181,7 +181,7 @@ impl<A: Application> Runtime<A> {
             .map(|deferred| deferred.from != self.focused);
         if waited == Some(true) {
             // The user moved focus after the request. The user wins.
-            self.queue.3.borrow_mut().focus = None;
+            self.queue.requests.borrow_mut().focus = None;
             self.deferred_focus = None;
             return false;
         }
@@ -199,7 +199,7 @@ impl<A: Application> Runtime<A> {
             }
             self.cancel_composition();
         }
-        self.queue.3.borrow_mut().focus = None;
+        self.queue.requests.borrow_mut().focus = None;
         self.deferred_focus = None;
         let valid = self
             .dom
@@ -225,7 +225,7 @@ impl<A: Application> Runtime<A> {
 
     pub(crate) fn focus_request_mark(&self) -> FocusRequestMark {
         FocusRequestMark {
-            made: self.queue.3.borrow().made,
+            made: self.queue.requests.borrow().made,
             accepted: self.focus_requests_accepted,
         }
     }
@@ -233,22 +233,22 @@ impl<A: Application> Runtime<A> {
     /// Whether the app made a focus request after `mark` that the runtime
     /// applied or still holds. A dropped request does not count.
     pub(crate) fn focus_requested_since(&self, mark: FocusRequestMark) -> bool {
-        let requests = self.queue.3.borrow();
+        let requests = self.queue.requests.borrow();
         requests.made != mark.made
             && (self.focus_requests_accepted != mark.accepted || requests.focus.is_some())
     }
 
     pub(crate) fn take_reveal_requests(&mut self) -> Vec<Reveal> {
-        std::mem::take(&mut self.queue.3.borrow_mut().reveals)
+        std::mem::take(&mut self.queue.requests.borrow_mut().reveals)
     }
 
     pub(crate) fn take_text_selection_requests(&mut self) -> Vec<TextSelectionRequest> {
-        std::mem::take(&mut self.queue.3.borrow_mut().text_selections)
+        std::mem::take(&mut self.queue.requests.borrow_mut().text_selections)
     }
 
     /// A failed rebuild keeps the old view. The requests were for the new one.
     pub(crate) fn discard_app_requests(&mut self) {
-        let mut requests = self.queue.3.borrow_mut();
+        let mut requests = self.queue.requests.borrow_mut();
         requests.focus = None;
         requests.reveals.clear();
         requests.text_selections.clear();
@@ -258,7 +258,7 @@ impl<A: Application> Runtime<A> {
     /// The user moved focus by a path that does not settle the request
     /// first. The user wins over a request that still waits.
     pub(crate) fn drop_focus_request(&mut self) {
-        self.queue.3.borrow_mut().focus = None;
+        self.queue.requests.borrow_mut().focus = None;
         self.deferred_focus = None;
         // Nor does an inactive window give back an older focus.
         self.window_focus = None;

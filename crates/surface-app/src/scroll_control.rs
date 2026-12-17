@@ -238,7 +238,7 @@ impl<M> Queue<M> {
     /// Ask a scroll container to move at the next `render`. It never fails:
     /// an unknown id, a node without `clip` or a non-finite offset is dropped.
     pub fn scroll_to(&self, id: &str, target: ScrollTarget) {
-        self.2
+        self.scroll
             .borrow_mut()
             .positions
             .push((id.to_owned(), Request::Position(target)));
@@ -250,7 +250,7 @@ impl<M> Queue<M> {
     /// that do not move with the scroller and non-finite positions are ignored.
     pub fn scroll_to_child_top(&self, scroller: &str, child: &str, top: f32) {
         if top.is_finite() {
-            self.2.borrow_mut().positions.push((
+            self.scroll.borrow_mut().positions.push((
                 scroller.to_owned(),
                 Request::ChildTop {
                     child: child.to_owned(),
@@ -282,7 +282,7 @@ impl<M> Queue<M> {
         session: &KeyboardScrollSession,
         page: ScrollPage,
     ) {
-        self.2.borrow_mut().steps.push(ScrollStep {
+        self.scroll.borrow_mut().steps.push(ScrollStep {
             owner: owner.to_owned(),
             target: target.to_owned(),
             key: match page {
@@ -376,8 +376,8 @@ impl<A: Application> Runtime<A> {
             return Ok(());
         };
         for sample in burst.pending {
-            if self.queue.1.get()
-                || !self.queue.0.borrow().is_empty()
+            if self.queue.is_closing()
+                || !self.queue.is_empty()
                 || burst.scope != self.active_scope_root().and_then(|id| self.stable(id))
             {
                 break;
@@ -415,7 +415,7 @@ impl<A: Application> Runtime<A> {
             1.
         };
         let (_, _, mut computed) = self.layout_editing(width, height, scale, measurer)?;
-        let pending_scroll = !self.queue.2.borrow().is_empty();
+        let pending_scroll = !self.queue.scroll.borrow().is_empty();
         if pending_scroll && self.apply_scroll_control(&computed)? {
             (_, _, computed) = self.layout_editing(width, height, scale, measurer)?;
         }
@@ -890,7 +890,7 @@ impl<A: Application> Runtime<A> {
         self.scroll_state.presented_keyboard_scroll.is_some()
             || self
                 .queue
-                .2
+                .scroll
                 .borrow()
                 .steps
                 .iter()
@@ -900,7 +900,7 @@ impl<A: Application> Runtime<A> {
     /// Drop the scroll keys and the presented session of the old focus.
     pub(crate) fn clear_keyboard_scroll_context(&mut self) {
         self.queue
-            .2
+            .scroll
             .borrow_mut()
             .steps
             .retain(|step| !step.requires_focus);
@@ -924,7 +924,7 @@ impl<A: Application> Runtime<A> {
     /// Take the pending steps before a rebuild. Keep the ones whose scroller
     /// is in the old view.
     pub(crate) fn take_keyboard_scroll_rebuild(&mut self) -> KeyboardScrollRebuild {
-        let mut steps = std::mem::take(&mut self.queue.2.borrow_mut().steps);
+        let mut steps = std::mem::take(&mut self.queue.scroll.borrow_mut().steps);
         let modal = self.active_scope_root().is_some();
         // An input can move focus before the rebuild, and the app can move it
         // back inside the rebuild. Check the focus on both sides.
@@ -961,7 +961,7 @@ impl<A: Application> Runtime<A> {
         });
         // A request made while the view was built had no checked old view.
         // Keep only the steps that passed the check on both sides.
-        self.queue.2.borrow_mut().steps = old.steps;
+        self.queue.scroll.borrow_mut().steps = old.steps;
         let presented = old
             .presented
             .filter(|prior| !modal && self.focused_scroll_session(prior));
@@ -970,14 +970,14 @@ impl<A: Application> Runtime<A> {
 
     /// Drop every pending step after a failed rebuild.
     pub(crate) fn discard_keyboard_scroll_steps(&mut self) {
-        self.queue.2.borrow_mut().steps.clear();
+        self.queue.scroll.borrow_mut().steps.clear();
     }
 
     /// Record the session scroller that this frame shows to the user.
     pub(crate) fn keyboard_scroll_rendered(&mut self, success: bool) {
         if !success {
             self.queue
-                .2
+                .scroll
                 .borrow_mut()
                 .steps
                 .retain(|step| step.session.is_none());
@@ -1076,7 +1076,7 @@ impl<A: Application> Runtime<A> {
             return Ok(false);
         };
         // The step runs after the next layout, with the extent of that frame.
-        self.queue.2.borrow_mut().steps.push(ScrollStep {
+        self.queue.scroll.borrow_mut().steps.push(ScrollStep {
             owner,
             target,
             key,
@@ -1152,7 +1152,7 @@ impl<A: Application> Runtime<A> {
         let ScrollRequests {
             positions: requests,
             steps,
-        } = std::mem::take(&mut *self.queue.2.borrow_mut());
+        } = std::mem::take(&mut *self.queue.scroll.borrow_mut());
         let mut metrics = BTreeMap::new();
         let mut last_max = BTreeMap::new();
         let mut changed = false;
