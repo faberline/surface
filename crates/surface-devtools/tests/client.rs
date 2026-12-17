@@ -1286,3 +1286,50 @@ fn malformed_screenshots_never_publish_a_partial_file() {
         assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 0);
     }
 }
+
+#[test]
+fn dropped_capabilities_reply_is_a_tool_listing_error_and_stdio_stays_usable() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let folder = tempfile::tempdir().unwrap();
+    let endpoint = listener.local_addr().unwrap().to_string();
+    let path = write_session(folder.path(), &endpoint, std::process::id());
+    let server = std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        let mut request = String::new();
+        BufReader::new(stream).read_line(&mut request).unwrap();
+        serde_json::from_str::<Value>(&request).unwrap()
+    });
+    let mut input = Cursor::new(concat!(
+        "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/list\"}\n",
+        "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"ping\"}\n"
+    ));
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let code = surface_devtools::run(
+        strings(&["--session", path.to_str().unwrap(), "mcp"]),
+        &mut input,
+        &mut out,
+        &mut err,
+    );
+    assert_eq!(code, 0);
+    assert!(err.is_empty());
+    let request = server.join().unwrap();
+    assert_eq!(request["method"], "Devtools.capabilities");
+    assert_eq!(request["token"], "t".repeat(64));
+    let responses = String::from_utf8(out).unwrap();
+    assert!(!responses.contains(&"t".repeat(64)));
+    let rows: Vec<Value> = responses
+        .lines()
+        .map(|s| serde_json::from_str(s).unwrap())
+        .collect();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["id"], 5);
+    assert_eq!(rows[0]["error"]["code"], -32603);
+    assert!(rows[0]["error"]["message"]
+        .as_str()
+        .unwrap()
+        .contains("connection closed"));
+    assert_eq!(rows[1], json!({"jsonrpc":"2.0","id":6,"result":{}}));
+}

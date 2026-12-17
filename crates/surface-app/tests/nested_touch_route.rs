@@ -724,3 +724,269 @@ fn sheet_first_resize_clamp_reverses_immediately_and_releases() {
         Some(NestedSheetEvent::End { position: 90., .. })
     ));
 }
+
+// Rebuild the route while a contact is down. A different sheet must never
+// inherit the old release, even if the same session value is reused.
+mod rebuild {
+    use super::*;
+
+    #[derive(Default, Clone, Copy, Debug, PartialEq)]
+    enum Change {
+        #[default]
+        Original,
+        RemoveOwner,
+        UnbindOwner,
+        ReplaceOwner,
+        ReplaceChild,
+        DisableOwner,
+        DisableChild,
+        RemoveClip,
+        SheetFirst,
+        Retarget,
+        RemoveChild,
+        ReparentChild,
+        ReparentHit,
+        ClipAncestor,
+        UnclippedHook,
+        ScrollChild,
+        ScrollHit,
+    }
+
+    #[derive(Clone)]
+    enum Message {
+        Rebuild(Change),
+        Sheet(NestedSheetEvent),
+    }
+
+    #[derive(Default)]
+    struct Example {
+        session: NestedTouchSession,
+        events: Vec<NestedSheetEvent>,
+        change: Change,
+    }
+
+    impl Application for Example {
+        type Message = Message;
+
+        fn update(&mut self, message: Message) {
+            match message {
+                Message::Rebuild(change) => self.change = change,
+                Message::Sheet(event) => self.events.push(event),
+            }
+        }
+
+        fn view(&self) -> View<Message> {
+            use Change::*;
+            let change = self.change;
+            let make = |key: &str, role, height, clip, disabled| {
+                let style = Style::column()
+                    .width(Length::Px(100.))
+                    .height(Length::Px(height))
+                    .clip(clip);
+                View::new(
+                    Node::new(role, key)
+                        .id(key)
+                        .disabled(disabled)
+                        .styled(style),
+                )
+            };
+            let root = make("root", Role::Window, 100., false, false);
+            if change == RemoveOwner {
+                return root;
+            }
+            let role = |replace| {
+                if change == replace {
+                    Role::List
+                } else {
+                    Role::Group
+                }
+            };
+            let mut owner = make(
+                "sheet",
+                role(ReplaceOwner),
+                100.,
+                false,
+                change == DisableOwner,
+            );
+            if change != UnbindOwner {
+                let key = if change == Retarget {
+                    "other"
+                } else {
+                    "scroll"
+                };
+                let order = if change == SheetFirst {
+                    NestedTouchOrder::SheetFirst
+                } else {
+                    NestedTouchOrder::ContentFirstOnReveal
+                };
+                owner = owner.on_nested_vertical_touch_with_order(
+                    self.session.clone(),
+                    key,
+                    NestedSheetBounds {
+                        position: 50.,
+                        min: 0.,
+                        max: 100.,
+                    },
+                    order,
+                    Message::Sheet,
+                );
+            }
+            if change == RemoveChild {
+                return root.children([owner]);
+            }
+            let hook = |view: View<Message>, choice| {
+                if change == choice {
+                    view.on_vertical_scroll(|_| None)
+                } else {
+                    view
+                }
+            };
+            let hit = hook(
+                make("hit", Role::Group, 300., change == ScrollHit, false),
+                ScrollHit,
+            );
+            let child = hook(
+                make(
+                    "scroll",
+                    role(ReplaceChild),
+                    100.,
+                    change != RemoveClip,
+                    change == DisableChild,
+                ),
+                ScrollChild,
+            );
+            if change == ReparentHit {
+                return root.children([owner.children([child, hit])]);
+            }
+            let child = child.children([hit]);
+            if change == ReparentChild {
+                return root.children([owner, child]);
+            }
+            let wrap = hook(
+                make("wrap", Role::Group, 100., change == ClipAncestor, false),
+                UnclippedHook,
+            );
+            root.children([owner.children([wrap.children([child])])])
+        }
+    }
+
+    fn draw(rt: &mut Runtime<Example>) {
+        rt.render(100., 100., &mut Metrics).unwrap();
+    }
+
+    #[test]
+    fn incompatible_sheet_rebuilds_retire_contact_and_cancel_only_the_original_owner() {
+        use Change::*;
+        for change in [
+            RemoveOwner,
+            UnbindOwner,
+            ReplaceOwner,
+            ReplaceChild,
+            DisableOwner,
+            DisableChild,
+            RemoveClip,
+            SheetFirst,
+            Retarget,
+            RemoveChild,
+            ReparentChild,
+            ReparentHit,
+            ClipAncestor,
+            ScrollChild,
+            ScrollHit,
+        ] {
+            for claimed in [false, true] {
+                let mut rt = Runtime::new(Example::default()).unwrap();
+                draw(&mut rt);
+                rt.dispatch_touch(Event::PointerDown { x: 30., y: 80. })
+                    .unwrap();
+                if claimed {
+                    rt.dispatch_touch(Event::PointerMove { x: 30., y: 20. })
+                        .unwrap();
+                    draw(&mut rt);
+                    assert_eq!(rt.scroll_metrics("scroll").unwrap().offset.1, 10.);
+                    assert!(matches!(
+                        rt.app().events.as_slice(),
+                        [NestedSheetEvent::Preview { .. }]
+                    ));
+                }
+                rt.apply(Message::Rebuild(change)).unwrap();
+                draw(&mut rt);
+                rt.dispatch_touch(Event::PointerUp { x: 30., y: 15. })
+                    .unwrap();
+                let kept_owner = !matches!(
+                    change,
+                    RemoveOwner | ReplaceOwner | UnbindOwner | Retarget | SheetFirst
+                );
+                let events = &rt.app().events;
+                let expected = if !claimed {
+                    0
+                } else if kept_owner {
+                    2
+                } else {
+                    1
+                };
+                assert_eq!(
+                    events.len(),
+                    expected,
+                    "{change:?} claimed={claimed} {events:?}"
+                );
+                if claimed && kept_owner {
+                    assert_eq!(events[1], NestedSheetEvent::Cancel, "{change:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_disabled_sheet_or_an_intervening_scroll_owner_cannot_start_a_sheet_drag() {
+        use Change::*;
+        for change in [
+            DisableOwner,
+            DisableChild,
+            ScrollChild,
+            ClipAncestor,
+            ScrollHit,
+        ] {
+            let mut rt = Runtime::new(Example {
+                change,
+                ..Default::default()
+            })
+            .unwrap();
+            draw(&mut rt);
+            for event in [
+                Event::PointerDown { x: 30., y: 80. },
+                Event::PointerMove { x: 30., y: 20. },
+                Event::PointerUp { x: 30., y: 20. },
+            ] {
+                rt.dispatch_touch(event).unwrap();
+                draw(&mut rt);
+            }
+            assert!(
+                rt.app().events.is_empty(),
+                "{change:?}: {:?}",
+                rt.app().events
+            );
+        }
+    }
+
+    #[test]
+    fn a_scroll_hook_on_an_unclipped_group_does_not_own_the_contact() {
+        let mut rt = Runtime::new(Example::default()).unwrap();
+        draw(&mut rt);
+        rt.dispatch_touch(Event::PointerDown { x: 30., y: 80. })
+            .unwrap();
+        rt.dispatch_touch(Event::PointerMove { x: 30., y: 20. })
+            .unwrap();
+        rt.apply(Message::Rebuild(Change::UnclippedHook)).unwrap();
+        draw(&mut rt);
+        rt.dispatch_touch(Event::PointerUp { x: 30., y: 10. })
+            .unwrap();
+        assert!(matches!(
+            rt.app().events.as_slice(),
+            [
+                NestedSheetEvent::Preview { .. },
+                NestedSheetEvent::End { .. }
+            ]
+        ));
+    }
+}

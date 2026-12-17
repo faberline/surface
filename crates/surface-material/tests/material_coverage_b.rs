@@ -956,3 +956,169 @@ fn search_skips_travel_from_missing_clipped_or_unusable_anchors() {
         }
     }
 }
+
+fn drag_range(runtime: &mut Runtime<RangeApp>, start_ms: f64, dx: f32, dy: f32) {
+    let id = runtime.dom().by_id("drp-body").unwrap();
+    let area = runtime.computed().unwrap().nodes[id.index()].bounds;
+    let x = area.x + area.width / 2.;
+    let y = area.y + area.height / 2.;
+    let draw = |runtime: &mut Runtime<RangeApp>| {
+        let size = runtime.app().viewport;
+        runtime
+            .render(size.width, size.height, &mut FixedMetrics)
+            .unwrap();
+    };
+    for (time, event) in [
+        (0., Event::PointerDown { x, y }),
+        (
+            24.,
+            Event::PointerMove {
+                x: x + dx / 2.,
+                y: y + dy / 2.,
+            },
+        ),
+        (
+            48.,
+            Event::PointerMove {
+                x: x + dx,
+                y: y + dy,
+            },
+        ),
+        (
+            84.,
+            Event::PointerUp {
+                x: x + dx,
+                y: y + dy,
+            },
+        ),
+    ] {
+        runtime.set_time(start_ms + time);
+        runtime.dispatch_touch(event).unwrap();
+        draw(runtime);
+    }
+    for frame in 1..=40 {
+        if !runtime.needs_frame() {
+            return;
+        }
+        runtime.set_time(start_ms + 84. + f64::from(frame) * 16.);
+        draw(runtime);
+    }
+    panic!("range picker did not settle after releasing the drag");
+}
+
+#[test]
+fn range_calendar_routes_real_drags_without_selecting_days() {
+    use surface_material::DateRangeEndpoint::{End, Start};
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut rt = range_runtime(DateRangeMode::Calendar, direction, (232., 480.), false);
+        let before = rt.scroll_metrics("drp-body").unwrap();
+        let dx = if before.offset.0 >= 36. { 36. } else { -36. };
+        drag_range(&mut rt, 0., dx, 0.);
+        let horizontal = rt.scroll_metrics("drp-body").unwrap();
+        assert!(
+            (horizontal.offset.0 - (before.offset.0 - dx)).abs() <= 0.5,
+            "{before:?} -> {horizontal:?}"
+        );
+        assert_eq!(horizontal.offset.1, before.offset.1);
+        drag_range(&mut rt, 800., 0., -36.);
+        let vertical = rt.scroll_metrics("drp-body").unwrap();
+        assert_eq!(horizontal.offset.0, vertical.offset.0);
+        assert!(
+            (vertical.offset.1 - horizontal.offset.1 - 36.).abs() <= 0.5,
+            "{horizontal:?} -> {vertical:?}"
+        );
+        let state = rt.app().session.state();
+        assert_eq!(state.raw_input(Start), "");
+        assert_eq!(state.raw_input(End), "");
+    }
+}
+
+#[test]
+fn range_calendar_routes_a_wheel_at_the_edge_to_the_next_month() {
+    let mut rt = range_runtime(
+        DateRangeMode::Calendar,
+        LayoutDirection::LeftToRight,
+        (360., 560.),
+        false,
+    );
+    let id = rt.dom().by_id("drp-body").unwrap();
+    let bounds = rt.computed().unwrap().nodes[id.index()].bounds;
+    let first = *rt.app().session.mounted_months().last().unwrap();
+    for _ in 0..3 {
+        assert!(rt
+            .dispatch(Event::Scroll {
+                x: bounds.x + 80.,
+                y: bounds.y + 80.,
+                delta_x: 0.,
+                delta_y: 460.
+            })
+            .unwrap());
+        draw_range(&mut rt);
+    }
+    let months = rt.app().session.mounted_months();
+    assert!(months.last().unwrap() > &first);
+    assert!(months.contains(&rt.app().session.state().month()));
+}
+
+#[test]
+fn range_inputs_scroll_with_touch_without_changing_the_date() {
+    use surface_material::DateRangeEndpoint::Start;
+    let mut rt = range_runtime(
+        DateRangeMode::Input,
+        LayoutDirection::LeftToRight,
+        (265., 300.),
+        false,
+    );
+    rt.apply(RangeAppMsg::Input(DateRangePickerInput::Date(
+        DateRangeEvent::Edit(Start, "2024/06/".into()),
+    )))
+    .unwrap();
+    draw_range(&mut rt);
+    let before = rt.scroll_metrics("drp-body").unwrap();
+    assert!(before.content.1 > before.viewport.1);
+    drag_range(&mut rt, 0., 0., -32.);
+    let after = rt.scroll_metrics("drp-body").unwrap();
+    assert!(after.offset.1 > before.offset.1, "{before:?} -> {after:?}");
+    assert_eq!(rt.app().session.state().raw_input(Start), "2024/06/");
+}
+
+#[test]
+fn keyboard_navigation_at_the_range_limit_moves_focus_without_picking_dates() {
+    use surface_app::EditKey;
+    use surface_material::DateRangeEndpoint::{End, Start};
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut rt = range_runtime(DateRangeMode::Calendar, direction, (360., 560.), false);
+        let first = date(2020, 1, 1);
+        rt.apply(RangeAppMsg::Input(DateRangePickerInput::Date(
+            DateRangeEvent::BrowseTo(first.year_month()),
+        )))
+        .unwrap();
+        draw_range(&mut rt);
+        rt.queue().focus("drp-day-2020-01-01");
+        draw_range(&mut rt);
+        assert_eq!(rt.focused(), Some("drp-day-2020-01-01"));
+        let next = if direction == LayoutDirection::RightToLeft {
+            EditKey::Left
+        } else {
+            EditKey::Right
+        };
+        for (key, extend, expected) in [
+            (EditKey::PageUp, true, "drp-day-2020-01-01"),
+            (next, false, "drp-day-2020-01-02"),
+            (EditKey::PageDown, true, "drp-day-2021-01-02"),
+        ] {
+            assert!(rt
+                .dispatch(Event::Edit {
+                    key,
+                    extend,
+                    by_word: false
+                })
+                .unwrap());
+            draw_range(&mut rt);
+            assert_eq!(rt.focused(), Some(expected));
+            let state = rt.app().session.state();
+            assert_eq!(state.raw_input(Start), "");
+            assert_eq!(state.raw_input(End), "");
+        }
+    }
+}

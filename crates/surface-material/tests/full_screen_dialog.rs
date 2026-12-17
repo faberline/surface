@@ -617,3 +617,25 @@ fn invalid_origins_fall_back_to_a_stationary_dialog_without_a_retiring_layer() {
             .is_none());
     }
 }
+
+#[test]
+fn disabled_header_actions_prefer_the_system_color_and_keep_cancel_available() {
+    let pair = SystemColorPair {
+        background: Color::rgb(10, 20, 30),
+        foreground: Color::rgb(240, 235, 230),
+    };
+    for disabled in [None, Some(Color::rgb(161, 157, 150))] {
+        let mut palette = SystemContrastColors::new(pair, pair, pair);
+        palette.disabled_text = disabled;
+        let mut fixture = Fixture::new(LayoutDirection::RightToLeft, 1.);
+        fixture.action_disabled = true;
+        fixture.contrast = DisplayContrast::Forced(palette);
+        let rt = open(fixture, (320., 400.));
+        let id = |name| rt.dom().by_id(name).unwrap();
+        let ink = rt.dom().get(id(CAPTION)).unwrap().style().foreground;
+        assert_eq!(ink, disabled.unwrap_or(Color(240, 235, 230, 97)));
+        let frame = rt.accessibility_frame().unwrap();
+        assert!(frame.activation_target(id(ACTION)).is_none());
+        assert!(frame.activation_target(id(CLOSE)).is_some());
+    }
+}

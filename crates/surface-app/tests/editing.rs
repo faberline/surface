@@ -1628,3 +1628,32 @@ fn a_long_editor_scrolls_back_to_the_first_character_without_mutating_the_value(
     assert_eq!(rt.app().text, value);
     assert_eq!(rt.app().changes, 0);
 }
+
+#[test]
+fn line_edges_keep_multibyte_selections_and_crlf_intact() {
+    let options = TextOptions {
+        multiline: true,
+        ..Default::default()
+    };
+    let prefix = "標題\n";
+    let body = "👨‍👩‍👦e\u{301} 台灣";
+    let cursor = prefix.len() + "👨‍👩‍👦".len();
+    let end = prefix.len() + body.len();
+    for separator in ["\n", "\r\n"] {
+        let text = format!("{prefix}{body}{separator}尾");
+        let mut editor = TextEditor::new(&text);
+        editor.select(cursor, cursor);
+        assert!(!editor.key(EditKey::End, true, false, &options));
+        assert_eq!(editor.selection().range(), cursor..end);
+        assert_eq!(editor.selected_text(), "e\u{301} 台灣");
+        assert!(!editor.key(EditKey::Home, true, false, &options));
+        assert_eq!(editor.selection().anchor, cursor);
+        assert_eq!(editor.selected_text(), "👨‍👩‍👦");
+        assert!(!editor.key(EditKey::End, false, false, &options));
+        assert!(editor.selection().is_collapsed());
+        assert_eq!(editor.selection().cursor, end);
+        assert!(!editor.key(EditKey::Right, false, false, &options));
+        assert_eq!(editor.selection().cursor, end + separator.len());
+        assert_eq!(editor.value(), text);
+    }
+}

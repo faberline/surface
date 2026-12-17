@@ -381,3 +381,127 @@ fn one_authored_row_can_reflow_into_different_measured_rows() {
     press(&mut runtime, EditKey::Up, "a");
     press(&mut runtime, EditKey::Right, "a");
 }
+
+#[test]
+fn geometry_ties_use_the_first_authored_action_for_navigation_and_recovery() {
+    struct Even {
+        rtl: bool,
+        removed: bool,
+    }
+    impl Application for Even {
+        type Message = Message;
+        fn update(&mut self, message: Message) {
+            assert!(matches!(message, Message::Remove));
+            self.removed = true;
+        }
+        fn view(&self) -> View<Message> {
+            let above = (!self.removed).then(|| cell("source-cell", action("source", 100., false)));
+            View::new(
+                Node::new(Role::Group, "Grid")
+                    .id("tie")
+                    .grid_role(GridRole::Grid)
+                    .styled(Style::column().width(Length::Px(300.))),
+            )
+            .roving_grid()
+            .children([
+                row("top", self.rtl, above),
+                row(
+                    "bottom",
+                    self.rtl,
+                    [
+                        cell("first-cell", action("first", 48., false)),
+                        cell("last-cell", action("last", 48., false)),
+                    ],
+                ),
+            ])
+        }
+    }
+    for rtl in [false, true] {
+        let mut app = Runtime::new(Even {
+            rtl,
+            removed: false,
+        })
+        .unwrap();
+        app.render(320., 180., &mut Metrics).unwrap();
+        app.dispatch(Event::FocusNext { reverse: false }).unwrap();
+        assert_eq!(app.focused(), Some("source"));
+        let center = |id: &str| {
+            let b = app.computed().unwrap().nodes[app.dom().by_id(id).unwrap().index()].bounds;
+            b.x + b.width / 2.
+        };
+        assert_eq!(2. * center("source"), center("first") + center("last"));
+        for (key, id) in [(EditKey::Down, "first"), (EditKey::Up, "source")] {
+            assert!(app
+                .dispatch(Event::Edit {
+                    key,
+                    extend: false,
+                    by_word: false
+                })
+                .unwrap());
+            assert_eq!(app.focused(), Some(id));
+        }
+        app.apply(Message::Remove).unwrap();
+        app.render(320., 180., &mut Metrics).unwrap();
+        assert_eq!(app.focused(), Some("first"));
+    }
+}
+
+#[test]
+fn an_empty_modal_grid_falls_back_to_a_measured_visible_action() {
+    struct Dialog {
+        target_group: bool,
+        empty: bool,
+    }
+    impl Application for Dialog {
+        type Message = Message;
+        fn update(&mut self, message: Message) {
+            assert!(matches!(message, Message::Remove));
+            self.empty = true;
+        }
+        fn view(&self) -> View<Message> {
+            let choices = View::new(
+                Node::new(Role::Group, "Options")
+                    .id("choices")
+                    .grid_role(GridRole::Grid),
+            )
+            .roving_grid()
+            .children([row(
+                "options-row",
+                false,
+                (!self.empty).then(|| cell("option", action("option-button", 48., false))),
+            )]);
+            let actions = View::new(Node::new(Role::Group, "Actions").id("actions"))
+                .children([action("zero", 0., false), action("accept", 80., false)]);
+            let dialog = View::new(
+                Node::new(Role::Dialog, "Settings")
+                    .id("dialog")
+                    .styled(Style::column()),
+            )
+            .children([choices, action("close", 72., false), actions])
+            .modal(Message::Modal(false));
+            let dialog = if self.target_group {
+                dialog.modal_initial_focus_in("actions")
+            } else {
+                dialog
+            };
+            View::new(Node::new(Role::Window, "")).children([action("outside", 60., false), dialog])
+        }
+    }
+    for target_group in [false, true] {
+        let mut rt = Runtime::new(Dialog {
+            target_group,
+            empty: false,
+        })
+        .unwrap();
+        rt.render(320., 400., &mut Metrics).unwrap();
+        rt.queue().focus("option-button");
+        rt.render(320., 400., &mut Metrics).unwrap();
+        assert_eq!(rt.focused(), Some("option-button"));
+        rt.apply(Message::Remove).unwrap();
+        rt.render(320., 400., &mut Metrics).unwrap();
+        assert_eq!(
+            rt.focused(),
+            Some(if target_group { "accept" } else { "close" })
+        );
+    }
+}

@@ -1120,3 +1120,38 @@ fn forced_disabled_dial_stays_readable_and_never_changes_the_draft() {
     assert_eq!(rt.app().commits, 0);
     assert_eq!(rt.focused(), Some("open"));
 }
+
+#[test]
+fn returning_to_the_dial_does_not_convert_an_empty_minute_to_zero() {
+    use surface_material::TimeInputEvent;
+    let mut rt = open(App::new(
+        600.,
+        720.,
+        ClockFormat::TwentyFourHour,
+        LayoutDirection::LeftToRight,
+    ));
+    for event in [
+        DialEvent::Show(DialMode::Input),
+        DialEvent::Input(TimeInputEvent::Edit(TimeField::Minute, String::new())),
+        DialEvent::Show(DialMode::Dial),
+    ] {
+        rt.apply(Message::Dial(event)).unwrap();
+        render(&mut rt);
+    }
+    assert_eq!(state(&rt).input().raw(TimeField::Minute), "");
+    assert_eq!(node(&rt, "time-minute-dial-value").text_value(), Some("–"));
+    assert_eq!(state(&rt).input().validation().candidate(), None);
+    assert_eq!(rt.app().saved, TimeOfDay::new(9, 7).unwrap());
+    assert_eq!(rt.app().commits, 0);
+    assert!(rt.activate(MINUTE).unwrap());
+    render(&mut rt);
+    assert_eq!(node(&rt, "time-dial-minute-0").is_checked(), Some(false));
+    assert!(rt.activate("time-dial-minute-0").unwrap());
+    render(&mut rt);
+    assert_eq!(node(&rt, "time-minute-dial-value").text_value(), Some("00"));
+    assert_eq!(
+        state(&rt).input().validation().candidate(),
+        TimeOfDay::new(9, 0)
+    );
+    assert_eq!(rt.app().commits, 0);
+}

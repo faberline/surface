@@ -858,3 +858,48 @@ fn a_declined_shift_arrow_must_not_adjust_the_wheel_in_the_opposite_direction() 
     projected_key(&mut rt, HOUR, Key::ArrowDown, edit(EditKey::Down));
     assert_eq!(hour(&rt), initial);
 }
+
+#[test]
+fn an_invalid_typed_minute_stays_unset_and_announces_the_error_until_corrected() {
+    use surface_material::TimeInputEvent;
+    let mut app = App::new(
+        TimeInputPresentation::Inline,
+        ClockFormat::TwentyFourHour,
+        1.,
+    );
+    app.forced = true;
+    let mut rt = start(app);
+    for event in [
+        TimeScrollEvent::Show(TimeScrollMode::Input),
+        TimeScrollEvent::Input(TimeInputEvent::Edit(TimeField::Minute, "67".into())),
+        TimeScrollEvent::Input(TimeInputEvent::Confirm),
+        TimeScrollEvent::Show(TimeScrollMode::Scroll),
+    ] {
+        rt.apply(Message::Picker(event)).unwrap();
+        draw(&mut rt);
+    }
+    let minute = node(&rt, MINUTE).accessibility_adjustable().unwrap();
+    assert_eq!(minute.value, None);
+    assert_eq!(minute.value_text.as_deref(), Some("無效的時間"));
+    assert_eq!(state(&rt).input().raw(TimeField::Minute), "67");
+    assert_eq!(rt.app().saved, time(9, 7));
+    assert_eq!(rt.app().commits, 0);
+
+    rt.apply(Message::Picker(TimeScrollEvent::Pick {
+        field: TimeField::Minute,
+        value: 59,
+    }))
+    .unwrap();
+    draw(&mut rt);
+    let corrected = node(&rt, MINUTE).accessibility_adjustable().unwrap();
+    assert_eq!(corrected.value, Some(59.));
+    assert_eq!(corrected.value_text.as_deref(), Some("59"));
+    assert_eq!(state(&rt).input().displayed_error(TimeField::Minute), None);
+    assert_eq!(rt.app().commits, 0);
+    rt.apply(Message::Picker(TimeScrollEvent::Input(
+        TimeInputEvent::Confirm,
+    )))
+    .unwrap();
+    assert_eq!(rt.app().saved, time(9, 59));
+    assert_eq!(rt.app().commits, 1);
+}

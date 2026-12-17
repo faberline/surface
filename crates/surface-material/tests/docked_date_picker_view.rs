@@ -840,3 +840,33 @@ fn months_outside_partial_year_bounds_are_disabled_in_both_palettes() {
         assert_eq!(rt.app().commits, 0);
     }
 }
+
+#[test]
+fn a_month_without_available_dates_focuses_the_month_control_at_calendar_limits() {
+    for (day, arrow) in [
+        (date(1, 1, 1), "docked-prev-year"),
+        (date(9999, 12, 31), "docked-next-year"),
+    ] {
+        let limits = DatePickerConstraints {
+            bounds: DateBounds::new(day, day).unwrap(),
+            allowed_date: Some(&|_| false),
+        };
+        let mut rt = Runtime::new(Demo {
+            picker: DockedDatePickerState::new(None, day, limits, &locale()),
+            limits,
+            ..Demo::default()
+        })
+        .unwrap();
+        render(&mut rt);
+        render(&mut rt);
+        assert!(rt.activate(TRIGGER).unwrap());
+        render(&mut rt);
+        assert_eq!(rt.focused(), Some("docked-month"));
+        let node = rt.dom().get(rt.dom().by_id(arrow).unwrap()).unwrap();
+        assert!(node.is_disabled());
+        assert_eq!(node.name(), LABELS.choose_year);
+        assert_eq!(rt.app().picker.calendar().active(), None);
+        assert_eq!(rt.app().picker.committed(), None);
+        assert_eq!(rt.app().commits, 0);
+    }
+}

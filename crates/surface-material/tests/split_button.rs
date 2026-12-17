@@ -1002,3 +1002,51 @@ fn each_half_has_real_accepted_ripple_cancel_and_reduced_motion() {
         }
     }
 }
+
+#[test]
+fn split_menu_accepts_plain_down_on_the_trailing_face_only() {
+    use surface_app::{Key, KeyOutcome, KeyPress, KeyStroke, Modifiers};
+
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut app = Runtime::new(Example {
+            direction,
+            ..Default::default()
+        })
+        .unwrap();
+        paint(&mut app, 0.);
+        paint(&mut app, 16.);
+        let down = |app: &mut Runtime<Example>, shift: bool, repeat| {
+            let mods = Modifiers {
+                shift,
+                ..Default::default()
+            };
+            let stroke = KeyStroke::from(KeyPress::new(Key::ArrowDown, mods).with_repeat(repeat));
+            let outcome = app.key_stroke(&stroke, || None).unwrap();
+            if let KeyOutcome::Dispatch(e) = &outcome {
+                app.dispatch(e.clone()).unwrap();
+            }
+            app.key_released(&Key::ArrowDown);
+            outcome
+        };
+        tab(&mut app, false);
+        tab(&mut app, false);
+        assert_eq!(app.focused(), Some("split-leading"));
+        down(&mut app, false, false);
+        assert!(!app.app().open);
+        tab(&mut app, false);
+        assert_eq!(app.focused(), Some("split-trailing"));
+        down(&mut app, true, false);
+        assert!(!app.app().open);
+        down(&mut app, false, true);
+        assert!(!app.app().open);
+        assert!(matches!(down(&mut app, false, false), KeyOutcome::Consumed));
+        assert!(app.app().open);
+        assert_eq!(app.focused(), Some("pdf"));
+        app.dispatch(Event::Cancel).unwrap();
+        assert!(!app.app().open);
+        assert_eq!(app.focused(), Some("split-trailing"));
+        assert_eq!(app.app().primary_hits, 0);
+        assert!(app.app().choices.is_empty());
+        assert_eq!(app.app().dismissals, 1);
+    }
+}
