@@ -51,7 +51,7 @@ pub trait Application: 'static {
     /// when it is hidden or minimized, the host limits the runs to about 60
     /// per second: the first wake after a quiet time runs at once, and later
     /// ones share the next run, so the last wake always runs. A browser may
-    /// delay that run in a hidden tab. Direct calls to [`Runtime::wake`] are
+    /// delay that run in a hidden tab. Direct calls to [`crate::Runtime::wake`] are
     /// not held. The default is false.
     fn wake_on_redraw(&self) -> bool {
         false
@@ -102,7 +102,7 @@ pub trait Application: 'static {
     }
     /// Report a keyboard focus transition from `previous` to `current`.
     ///
-    /// Called whenever [`Runtime::focused`] changes, including when a primary
+    /// Called whenever [`crate::Runtime::focused`] changes, including when a primary
     /// pointer press on a button moves focus before its `on_press` activation
     /// runs on release. The default does nothing.
     fn focus_changed(&mut self, _previous: Option<&str>, _current: Option<&str>) {}

@@ -40,6 +40,7 @@ impl<M> Queue<M> {
         self.messages.borrow_mut().pop_front()
     }
 
+    #[cfg(feature = "devtools")]
     pub(crate) fn len(&self) -> usize {
         self.messages.borrow().len()
     }

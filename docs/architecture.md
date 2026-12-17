@@ -1,12 +1,54 @@
 # Architecture
 
-## State owns the UI
+## From state to a frame
 
-The contract is `UI = f(state)`. An application implements `Application`.
-Its immutable `view` produces values, not platform handles. An input event
-resolves to a stable control ID, produces a typed message, and calls
-`update`. The runtime rebuilds the view after the update. Components are
-ordinary Rust functions that compose views.
+`UI = f(state)` describes the declarative view. A frame also depends on
+focus, scrolling, editing, viewport, fonts and time. The app can receive
+several messages before one rebuild. A resize or wake can request a rebuild
+with no messages. Keep the app's view safe to run again.
+
+The native window and WebGPU canvas follow the same path. Arrows show
+data flow. The host supplies the viewport and clock, then presents the frame.
+
+```mermaid
+flowchart LR
+    E[Input or wake] --> Q[Queue and Application]
+    Q --> V[View]
+    V --> B[Candidate DOM and bindings]
+    B -->|validated| R[Runtime]
+    R --> L[Layout and interaction]
+    L --> D[ExtendedDisplayList]
+    D --> G[surface-wgpu]
+    G --> N[Native window]
+    G --> W[WebGPU canvas]
+    L -. geometry changed .-> Q
+```
+
+Module ownership in [surface-app](../crates/surface-app/src):
+
+- `application.rs` defines host events and callbacks. `queue.rs` keeps
+  messages, close requests, scrolling and focus requests in named channels.
+- `view.rs` and its child modules describe nodes, gestures, text input,
+  keyboard navigation and modal layers. `view/binding.rs` prepares a fresh
+  MicroDom and bindings. A rejected candidate leaves the installed tree alive.
+- `View::lifetime` returns a non-owning observer. The marker passes to the
+  installed binding. Hosts can release old reactive scopes after the last
+  binding goes away without taking over a paint callback.
+- `runtime.rs` drains messages and installs prepared views.
+  `runtime/dispatch.rs` handles input. `runtime/render.rs` settles geometry
+  and builds the display list. A geometry hook can request another frame.
+
+The optional `ui-runtime` owns component hooks. `surface-element` converts
+its snapshots to views. Applications can also implement `Application`
+directly. HTML consumers use `surface-material-html` and the shared tokens.
+The browser lays out the resulting native HTML controls.
+
+For command menus with a separate trigger, keep the original `MenuAnchor`
+through rendering. `Theme::command_menu_layout` and
+`Theme::command_menu_overlay_with_typeahead_state` share the same
+density-aware measurement and placement. A pointer context menu still
+uses a point. Converting a trigger rectangle to a point changes the room
+available for horizontal placement.
 
 ## Out-of-band updates and wake
 
