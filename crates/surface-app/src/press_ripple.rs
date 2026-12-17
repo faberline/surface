@@ -26,6 +26,8 @@ pub(crate) struct KeyboardPress {
 const GROW_MS: f64 = 225.;
 const FADE_IN_MS: f64 = 75.;
 const FADE_OUT_MS: f64 = 150.;
+/// A scroll can claim a touch in this time without showing a ripple.
+const TOUCH_DELAY_MS: f64 = 150.;
 const GROW: Easing = Easing::CubicBezier(0.4, 0., 0.2, 1.);
 
 #[derive(Default)]
@@ -52,6 +54,7 @@ pub(crate) struct PressRippleContact {
     offset: (f32, f32),
     follows_face_width: bool,
     keyboard: bool,
+    pub(crate) touch: bool,
 }
 
 fn paint_bounds(computed: &ComputedDom, id: NodeId) -> Option<Rect> {
@@ -103,12 +106,18 @@ impl PressRipple {
                     (press.position.1 - bounds.y).clamp(0., bounds.height),
                 ),
                 // The host clock at pointer down can be from an idle frame.
-                started_at: now,
+                started_at: if contact.touch {
+                    now + TOUCH_DELAY_MS
+                } else {
+                    now
+                },
                 released_at: None,
             });
         }
         if press.phase == FramePressPhase::Released {
             if let Some(wave) = &mut self.wave {
+                // A tap inside the touch delay starts its ripple now.
+                wave.started_at = wave.started_at.min(now);
                 wave.released_at.get_or_insert(now);
             }
         }
@@ -170,6 +179,7 @@ impl<A: Application> Runtime<A> {
             offset: (bounds.x - owner_bounds.x, bounds.y - owner_bounds.y),
             follows_face_width: node.ripple_follows_face_width(),
             keyboard: false,
+            touch: false,
         })
     }
 
