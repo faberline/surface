@@ -65,6 +65,9 @@ fn locale() -> DatePickerLocale<'static> {
 
 struct Demo {
     picker: DockedDatePickerState,
+    limits: DatePickerConstraints<'static>,
+    year_labels: Option<[&'static str; 2]>,
+    restore: Option<&'static str>,
     direction: LayoutDirection,
     width: f32,
     scale: f32,
@@ -90,6 +93,9 @@ impl Demo {
 impl Default for Demo {
     fn default() -> Self {
         Self {
+            limits: constraints(),
+            year_labels: None,
+            restore: Some("previous"),
             picker: DockedDatePickerState::new(
                 Some(date(2024, 2, 28)),
                 date(2024, 2, 29),
@@ -114,7 +120,7 @@ impl Application for Demo {
         let locale = self.locale();
         let effect = self
             .picker
-            .apply(message, date(2024, 2, 29), constraints(), &locale);
+            .apply(message, date(2024, 2, 29), self.limits, &locale);
         self.record(effect);
     }
 
@@ -139,7 +145,7 @@ impl Application for Demo {
         let locale = self.locale();
         let (edited, effect) =
             self.picker
-                .observe_input_focus(input.focused == Some(INPUT), constraints(), &locale);
+                .observe_input_focus(input.focused == Some(INPUT), self.limits, &locale);
         self.record(effect);
         InputAnimationUpdate {
             animation: AnimationUpdate {
@@ -166,15 +172,23 @@ impl Application for Demo {
             today: date(2024, 2, 29),
             viewport: Rect::new(0., 0., self.width, HEIGHT),
             anchor: self.anchor,
-            constraints: constraints(),
+            constraints: self.limits,
             locale: &self.locale(),
             labels: &DockedDatePickerLabels {
                 month_name: self.month_name,
                 ..LABELS
             },
-            restore_focus_to: Some("previous"),
+            restore_focus_to: self.restore,
         };
-        let docked = if self.forced {
+        let docked = if let Some(names) = self.year_labels {
+            Theme::dark().docked_date_picker_with_year_labels(
+                options,
+                &self.picker,
+                |event| event,
+                names,
+                self.forced.then(system_colors),
+            )
+        } else if self.forced {
             Theme::dark().docked_date_picker_with_system_colors(
                 options,
                 &self.picker,
@@ -727,4 +741,102 @@ fn forced_docked_keeps_field_popup_and_year_control() {
         .unwrap();
     assert!(year.has_press_ripple());
     assert_eq!(runtime.focused(), Some("docked-year-2024"));
+}
+
+#[test]
+fn year_pages_round_trip_without_committing_and_arrow_labels_survive_rebuilds() {
+    let limits = DatePickerConstraints {
+        bounds: DateBounds::new(date(1900, 1, 1), date(2120, 12, 31)).unwrap(),
+        allowed_date: None,
+    };
+    let selected = date(2024, 2, 29);
+    let mut rt = Runtime::new(Demo {
+        picker: DockedDatePickerState::new(Some(selected), selected, limits, &locale()),
+        limits,
+        year_labels: Some(["上一年", "下一年"]),
+        restore: None,
+        ..Demo::default()
+    })
+    .unwrap();
+    render(&mut rt);
+    render(&mut rt);
+    for (action, expected) in [
+        (TRIGGER, 2024),
+        ("docked-year", 2024),
+        ("docked-year-next", 2044),
+        ("docked-year-prev", 1972),
+        ("docked-year-2024", 2024),
+    ] {
+        assert!(rt.activate(action).unwrap(), "{action}");
+        render(&mut rt);
+        let picker = &rt.app().picker;
+        assert_eq!(picker.calendar().month().year(), expected, "{action}");
+        assert_eq!(picker.committed(), Some(selected));
+        assert_eq!(rt.app().commits, 0);
+        if picker.mode() == Some(DockedDatePickerMode::Calendar) {
+            for (id, name) in [
+                ("docked-prev-year", "上一年"),
+                ("docked-next-year", "下一年"),
+            ] {
+                assert_eq!(
+                    rt.dom().get(rt.dom().by_id(id).unwrap()).unwrap().name(),
+                    name
+                );
+            }
+        } else {
+            let key = format!("docked-year-{expected:04}");
+            let selected = rt.dom().get(rt.dom().by_id(&key).unwrap()).unwrap();
+            assert_eq!(selected.is_selected(), Some(true));
+            let focus = if action == "docked-year" {
+                key.as_str()
+            } else {
+                action
+            };
+            assert_eq!(rt.focused(), Some(focus));
+        }
+    }
+}
+
+#[test]
+fn months_outside_partial_year_bounds_are_disabled_in_both_palettes() {
+    let limits = DatePickerConstraints {
+        bounds: DateBounds::new(date(2024, 2, 1), date(2024, 5, 15)).unwrap(),
+        allowed_date: None,
+    };
+    for forced in [false, true] {
+        let mut rt = Runtime::new(Demo {
+            picker: DockedDatePickerState::new(
+                Some(date(2024, 2, 28)),
+                date(2024, 2, 29),
+                limits,
+                &locale(),
+            ),
+            limits,
+            forced,
+            ..Demo::default()
+        })
+        .unwrap();
+        render(&mut rt);
+        render(&mut rt);
+        for action in [TRIGGER, "docked-month"] {
+            assert!(rt.activate(action).unwrap());
+            render(&mut rt);
+        }
+        for month in 1..=12 {
+            let key = format!("docked-month-{month:02}");
+            let id = rt.dom().by_id(&key).unwrap();
+            let enabled = (2..=5).contains(&month);
+            assert_eq!(rt.dom().get(id).unwrap().is_disabled(), !enabled);
+            if !enabled {
+                assert!(rt.accessibility_frame().unwrap().focus_target(id).is_none());
+                assert!(
+                    matches!(rt.activate(&key), Err(surface_app::AppError::MissingControl(id)) if id == key)
+                );
+            }
+        }
+        assert!(rt.activate("docked-month-05").unwrap());
+        render(&mut rt);
+        assert_eq!(rt.app().picker.calendar().month().month(), 5);
+        assert_eq!(rt.app().commits, 0);
+    }
 }

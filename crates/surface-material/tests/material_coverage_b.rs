@@ -94,6 +94,8 @@ struct RangeApp {
     direction: LayoutDirection,
     session: DateRangePickerSession,
     queue: Option<Queue<RangeAppMsg>>,
+    viewport: Rect,
+    system_colors: bool,
 }
 
 impl Application for RangeApp {
@@ -157,9 +159,17 @@ impl Application for RangeApp {
             constraints: dp_constraints(),
             locale: &loc,
             labels: &labels,
-            viewport: Rect::new(0., 0., 360., 560.),
+            viewport: self.viewport,
             restore_focus_to: None,
         };
+        if self.system_colors {
+            return self.theme.date_range_picker_with_system_colors(
+                opts,
+                &self.session,
+                RangeAppMsg::Input,
+                forced_colors(),
+            );
+        }
         self.theme
             .date_range_picker(opts, &self.session, RangeAppMsg::Input)
     }
@@ -181,6 +191,8 @@ fn date_range_picker_scroll_prefetch_drag_browse_rtl_and_input_mode() {
             direction,
             session,
             queue: None,
+            viewport: Rect::new(0., 0., 360., 560.),
+            system_colors: false,
         })
         .unwrap();
         let q = rt.queue();
@@ -650,4 +662,212 @@ fn carousel_pagination_controls_and_navigation_normal_and_forced() {
             |_: CarouselInput| (),
         )
         .is_none());
+}
+
+fn range_runtime(
+    mode: DateRangeMode,
+    direction: LayoutDirection,
+    size: (f32, f32),
+    system_colors: bool,
+) -> Runtime<RangeApp> {
+    let session = DateRangePickerSession::new(
+        None,
+        date(2024, 6, 15),
+        dp_constraints(),
+        &dp_locale(direction),
+        mode,
+    );
+    let mut runtime = Runtime::new(RangeApp {
+        theme: Theme::light(),
+        session,
+        queue: None,
+        direction,
+        viewport: Rect::new(0., 0., size.0, size.1),
+        system_colors,
+    })
+    .unwrap();
+    runtime
+        .apply(RangeAppMsg::SetQueue(runtime.queue()))
+        .unwrap();
+    draw_range(&mut runtime);
+    runtime
+}
+
+fn draw_range(runtime: &mut Runtime<RangeApp>) {
+    let size = runtime.app().viewport;
+    // observe_frame sees the preceding layout. A roll can request another
+    // layout and a measured correction before the new viewport is stable.
+    for pass in 0..8 {
+        runtime
+            .render(size.width, size.height, &mut FixedMetrics)
+            .unwrap();
+        if pass > 0 && !runtime.needs_frame() {
+            return;
+        }
+    }
+    panic!("the range picker kept requesting frames");
+}
+
+#[test]
+fn scrolling_the_calendar_rolls_the_month_window_and_preserves_the_draft() {
+    use surface_app::ScrollTarget;
+    use surface_material::DateRangeEndpoint::Start;
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut runtime = range_runtime(DateRangeMode::Calendar, direction, (360., 560.), false);
+        runtime
+            .apply(RangeAppMsg::Input(DateRangePickerInput::Date(
+                DateRangeEvent::SelectDay(date(2024, 6, 12)),
+            )))
+            .unwrap();
+        draw_range(&mut runtime);
+        let draft = runtime.app().session.state().raw_input(Start).to_owned();
+        assert!(!draft.is_empty());
+        for target in [ScrollTarget::Bottom, ScrollTarget::Top] {
+            for _ in 0..4 {
+                let before = runtime.app().session.mounted_months().to_vec();
+                assert!(runtime.scroll_to("drp-body", target));
+                draw_range(&mut runtime);
+                let after = runtime.app().session.mounted_months();
+                assert_eq!(after.len(), (before.len() + 1).min(5));
+                if matches!(target, ScrollTarget::Bottom) {
+                    assert!(after.last() > before.last());
+                } else {
+                    assert!(after.first() < before.first());
+                }
+                assert!(after
+                    .windows(2)
+                    .all(|pair| pair[0].step(1) == Some(pair[1])));
+                assert!(after.contains(&runtime.app().session.state().month()));
+                assert_eq!(runtime.app().session.state().raw_input(Start), draft);
+            }
+        }
+    }
+}
+
+#[test]
+fn calendar_drags_use_the_original_position_and_stop_at_the_visible_edges() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut runtime = range_runtime(DateRangeMode::Calendar, direction, (232., 400.), false);
+        let metrics = |rt: &Runtime<RangeApp>| rt.scroll_metrics("drp-body").unwrap();
+        let start = metrics(&runtime);
+        assert!(start.content.0 > start.viewport.0);
+        // Initial focus reveals the active day, which need not be at the logical start.
+        let dx = if start.offset.0 >= 30. { 30. } else { -30. };
+        for input in [
+            HorizontalDrag::Move { delta_x: dx / 2. },
+            HorizontalDrag::End {
+                delta_x: dx,
+                velocity_x: 0.,
+            },
+        ] {
+            runtime
+                .apply(RangeAppMsg::Input(DateRangePickerInput::HorizontalDrag(
+                    input,
+                )))
+                .unwrap();
+            draw_range(&mut runtime);
+        }
+        let after = metrics(&runtime);
+        assert!(
+            (after.offset.0 - (start.offset.0 - dx)).abs() <= 0.5,
+            "{start:?} -> {after:?}"
+        );
+        for input in [
+            VerticalDrag::Move { delta_y: -24. },
+            VerticalDrag::End {
+                delta_y: -36.,
+                velocity_y: 0.,
+            },
+        ] {
+            runtime
+                .apply(RangeAppMsg::Input(DateRangePickerInput::VerticalDrag(
+                    input,
+                )))
+                .unwrap();
+            draw_range(&mut runtime);
+        }
+        let end = metrics(&runtime);
+        assert!((end.offset.1 - after.offset.1 - 36.).abs() <= 0.5);
+        assert_eq!(end.offset.0, after.offset.0);
+        for (delta_x, expected) in [(2000., 0.), (-2000., start.content.0 - start.viewport.0)] {
+            runtime
+                .apply(RangeAppMsg::Input(DateRangePickerInput::HorizontalDrag(
+                    HorizontalDrag::End {
+                        delta_x,
+                        velocity_x: 0.,
+                    },
+                )))
+                .unwrap();
+            draw_range(&mut runtime);
+            assert_eq!(metrics(&runtime).offset.0, expected);
+        }
+    }
+}
+
+#[test]
+fn keyboard_navigation_mounts_distant_dates_and_browsing_keeps_adjacent_months() {
+    use surface_material::{DatePickerStep, StepDirection};
+    let locale = dp_locale(LayoutDirection::LeftToRight);
+    let mut session = DateRangePickerSession::new(
+        None,
+        date(2024, 6, 15),
+        dp_constraints(),
+        &locale,
+        DateRangeMode::Calendar,
+    );
+    let initial = session.mounted_months().to_vec();
+    let july = date(2024, 7, 1);
+    session.apply(
+        DateRangePickerInput::Date(DateRangeEvent::BrowseTo(july.year_month())),
+        dp_constraints(),
+        &locale,
+    );
+    assert_eq!(session.mounted_months(), initial);
+    for (from, step, target) in [
+        (
+            july,
+            DatePickerStep::Day(StepDirection::Forward),
+            date(2024, 7, 2),
+        ),
+        (
+            date(2024, 7, 2),
+            DatePickerStep::Year(StepDirection::Forward),
+            date(2025, 7, 2),
+        ),
+    ] {
+        session.apply(
+            DateRangePickerInput::Date(DateRangeEvent::NavigateFrom(from, step)),
+            dp_constraints(),
+            &locale,
+        );
+        assert_eq!(session.state().active(), Some(target));
+        assert!(session.mounted_months().contains(&target.year_month()));
+    }
+}
+
+#[test]
+fn range_input_rebuilds_from_the_typed_draft_in_compact_and_wide_layouts() {
+    use surface_material::DateRangeEndpoint::Start;
+    for (width, height, forced) in [(360., 260., false), (800., 700., true), (800., 700., false)] {
+        let mut runtime = range_runtime(
+            DateRangeMode::Input,
+            LayoutDirection::LeftToRight,
+            (width, height),
+            forced,
+        );
+        assert_eq!(runtime.focused(), Some("drp-start-input"));
+        runtime.dispatch(Event::Text("2024/06/10".into())).unwrap();
+        draw_range(&mut runtime);
+        assert_eq!(runtime.app().session.state().raw_input(Start), "2024/06/10");
+        let panel = runtime.dom().by_id("drp").unwrap();
+        let bounds = runtime.computed().unwrap().nodes[panel.index()].bounds;
+        assert_eq!(bounds.width, if width >= 600. { 328. } else { width });
+        runtime
+            .apply(RangeAppMsg::Input(DateRangePickerInput::VerticalDrag(
+                VerticalDrag::Move { delta_y: -20. },
+            )))
+            .unwrap();
+        draw_range(&mut runtime);
+        assert_eq!(runtime.app().session.state().raw_input(Start), "2024/06/10");
+    }
 }

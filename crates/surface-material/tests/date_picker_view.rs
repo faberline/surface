@@ -81,6 +81,9 @@ enum Message {
 #[derive(Default)]
 struct Demo {
     session: Option<DatePickerSession>,
+    layout: DatePickerLayout,
+    viewport: Option<Rect>,
+    committed: Option<CivilDate>,
     forced: bool,
     no_gray: bool,
 }
@@ -101,8 +104,13 @@ impl Application for Demo {
             }
             Message::Picker(event) => {
                 if let Some(session) = &mut self.session {
-                    if session.apply(event, constraints(), &locale()) != DatePickerEffect::None {
-                        self.session = None;
+                    match session.apply(event, constraints(), &locale()) {
+                        DatePickerEffect::Commit(value) => {
+                            self.committed = Some(value);
+                            self.session = None;
+                        }
+                        DatePickerEffect::Dismiss => self.session = None,
+                        DatePickerEffect::None => {}
                     }
                 }
             }
@@ -127,9 +135,9 @@ impl Application for Demo {
                 constraints: constraints(),
                 locale: &locale(),
                 labels: &LABELS,
-                layout: DatePickerLayout::Adaptive,
-                viewport: VIEWPORT,
-                restore_focus_to: Some("open"),
+                layout: self.layout,
+                viewport: self.viewport.unwrap_or(VIEWPORT),
+                restore_focus_to: (self.layout == DatePickerLayout::Adaptive).then_some("open"),
             };
             if self.forced {
                 let mut colors = system_colors();
@@ -641,4 +649,83 @@ fn forced_fallback_paints_disabled_dashes_and_passive_error_mark() {
         .unwrap()
         .focus_target(indicator)
         .is_none());
+}
+
+#[test]
+fn explicit_dialog_and_fullscreen_editors_commit_only_a_valid_plain_enter() {
+    use surface_app::{Key, KeyOutcome, KeyPress, KeyStroke, Modifiers};
+
+    let enter = |rt: &mut Runtime<Demo>, modifiers| {
+        let stroke = KeyStroke::from(KeyPress::new(Key::Enter, modifiers));
+        let outcome = rt.key_stroke(&stroke, || None).unwrap();
+        rt.key_released(&Key::Enter);
+        outcome
+    };
+    let replace = |rt: &mut Runtime<Demo>, input: &str| {
+        rt.dispatch(Event::Edit {
+            key: EditKey::SelectAll,
+            by_word: false,
+            extend: false,
+        })
+        .unwrap();
+        rt.dispatch(Event::Text(input.to_owned())).unwrap();
+    };
+    for (layout, width, height, forced) in [
+        (DatePickerLayout::Dialog, 840., 760., true),
+        (DatePickerLayout::Dialog, 312., 340., false),
+        (DatePickerLayout::FullScreen, 268., 600., false),
+    ] {
+        let mut rt = Runtime::new(Demo {
+            layout,
+            viewport: Some(Rect::new(0., 0., width, height)),
+            forced,
+            ..Demo::default()
+        })
+        .unwrap();
+        let draw = |rt: &mut Runtime<Demo>| {
+            rt.render(width, height, &mut Metrics).unwrap();
+        };
+        draw(&mut rt);
+        assert!(rt.activate("open").unwrap());
+        draw(&mut rt);
+        let action = if layout == DatePickerLayout::Dialog {
+            LABELS.confirm
+        } else {
+            LABELS.save
+        };
+        assert_eq!(node(&rt, "picker-confirm").name(), action);
+        assert!(rt.activate("picker-mode").unwrap());
+        draw(&mut rt);
+        rt.activate("picker-input").unwrap();
+        assert_eq!(rt.focused(), Some("picker-input"));
+        replace(&mut rt, "2024/02/30");
+        draw(&mut rt);
+        assert!(matches!(
+            enter(&mut rt, Modifiers::default()),
+            KeyOutcome::Consumed
+        ));
+        draw(&mut rt);
+        assert!(rt.app().session.as_ref().unwrap().error().is_some());
+        assert!(node(&rt, "picker-confirm").is_disabled());
+        assert_eq!(rt.app().committed, None);
+
+        replace(&mut rt, "2024/02/29");
+        draw(&mut rt);
+        enter(
+            &mut rt,
+            Modifiers {
+                shift: true,
+                ..Default::default()
+            },
+        );
+        assert_eq!(rt.app().committed, None);
+        assert_eq!(rt.app().session.as_ref().unwrap().raw_input(), "2024/02/29");
+        assert!(matches!(
+            enter(&mut rt, Modifiers::default()),
+            KeyOutcome::Consumed
+        ));
+        draw(&mut rt);
+        assert_eq!(rt.app().committed, Some(date(2024, 2, 29)));
+        assert!(rt.dom().by_id(PICKER).is_none());
+    }
 }

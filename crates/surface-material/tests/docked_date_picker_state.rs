@@ -527,3 +527,41 @@ fn placement_requires_room_for_the_header_and_a_complete_date_target() {
         None
     );
 }
+
+#[test]
+fn placement_rejects_nonfinite_or_overflowed_edges_on_either_rectangle() {
+    let anchor = Rect::new(20., 20., 220., 48.);
+    let viewport = Rect::new(0., 0., 480., 800.);
+    for invalid in [
+        Rect::new(f32::NAN, 0., 80., 80.),
+        Rect::new(0., 0., f32::INFINITY, 80.),
+        Rect::new(0., 0., 80., f32::NEG_INFINITY),
+        Rect::new(f32::MAX, 0., f32::MAX, 80.),
+        Rect::new(0., f32::MAX, 80., f32::MAX),
+    ] {
+        for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+            assert_eq!(place_docked_date_picker(invalid, viewport, direction), None);
+            assert_eq!(place_docked_date_picker(anchor, invalid, direction), None);
+        }
+    }
+}
+
+#[test]
+fn duplicate_input_and_an_out_of_bounds_year_cannot_close_or_commit_the_picker() {
+    let policy = constraints(date(2025, 1, 1), date(2027, 12, 31));
+    let mut state = State::new(Some(today()), today(), policy, &locale());
+    let raw = state.raw_input().to_owned();
+    assert_eq!(
+        apply(&mut state, Event::Edit(raw), policy),
+        DatePickerEffect::None
+    );
+    apply(&mut state, Event::ToggleCalendar, policy);
+    apply(&mut state, Event::SetMode(Mode::Year), policy);
+    for year in [2024, 2028] {
+        let choose = Event::Calendar(DatePickerEvent::ChooseYear(year));
+        assert_eq!(apply(&mut state, choose, policy), DatePickerEffect::None);
+        assert_eq!(state.mode(), Some(Mode::Year));
+        assert_eq!(state.calendar().month().year(), 2026);
+        assert_eq!(state.committed(), Some(today()));
+    }
+}
