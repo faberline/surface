@@ -9,7 +9,8 @@ pub(crate) fn caret_css(left: f64, top: f64, height: f32) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::caret_css;
+    use super::{caret_css, field_attributes};
+    use surface::{EnterKeyHint, InputMode, PasswordMode, TextInputHints};
 
     /// The value of one CSS property in a declaration list.
     fn prop(css: &str, name: &str) -> String {
@@ -51,5 +52,41 @@ mod tests {
         assert_eq!(prop(&css, "pointer-events"), "none");
         assert_eq!(prop(&css, "position"), "fixed");
         assert_eq!(prop(&css, "white-space"), "pre");
+    }
+
+    #[test]
+    fn a_plain_field_keeps_the_textarea_with_no_suggestions() {
+        let plain = field_attributes(None);
+        assert_eq!(plain.input_type, None);
+        assert_eq!(plain.input_mode, "text");
+        assert_eq!(plain.enter_key_hint, None);
+        assert_eq!(plain.autocomplete, "off");
+        assert!(!plain.spellcheck);
+    }
+
+    #[test]
+    fn a_password_field_uses_an_input_element() {
+        for (mode, input_type) in [
+            (PasswordMode::Hidden, "password"),
+            (PasswordMode::Shown, "text"),
+        ] {
+            let hints = TextInputHints::new().password(mode);
+            assert_eq!(field_attributes(Some(&hints)).input_type, Some(input_type));
+        }
+    }
+
+    #[test]
+    fn hints_become_web_attributes() {
+        let hints = TextInputHints::new()
+            .input_mode(InputMode::Telephone)
+            .enter_key_hint(EnterKeyHint::Send)
+            .autocomplete("tel")
+            .spellcheck(true);
+        let attributes = field_attributes(Some(&hints));
+        assert_eq!(attributes.input_type, None);
+        assert_eq!(attributes.input_mode, "tel");
+        assert_eq!(attributes.enter_key_hint, Some("send"));
+        assert_eq!(attributes.autocomplete, "tel");
+        assert!(attributes.spellcheck);
     }
 }
