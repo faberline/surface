@@ -16,7 +16,7 @@
   .sm-time-picker__native {
     box-sizing: border-box;
     min-block-size: max(
-      calc(var(--sm-time-input-height, 56px) + var(--sm-density-step, 0px)),
+      calc(var(--sm-time-field-height, 72px) + var(--sm-density-step, 0px)),
       var(--sm-time-input-min-height, 40px)
     );
     padding-inline: 12px;
@@ -24,8 +24,9 @@
     border-radius: var(--md-sys-shape-corner-small, 8px);
     background-color: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-body-large-font);
-    font-size: var(--md-sys-typescale-body-large-size);
+    font-family: var(--md-sys-typescale-display-medium-font);
+    font-size: var(--md-sys-typescale-display-medium-size);
+    line-height: var(--md-sys-typescale-display-medium-line-height);
   }
 
   .sm-time-picker--error .sm-time-picker__native,
@@ -48,17 +49,18 @@
 
   .sm-time-picker__segment {
     box-sizing: border-box;
-    inline-size: 80px;
+    inline-size: 96px;
     min-block-size: max(
-      calc(var(--sm-time-input-height, 56px) + var(--sm-density-step, 0px)),
+      calc(var(--sm-time-field-height, 72px) + var(--sm-density-step, 0px)),
       var(--sm-time-input-min-height, 40px)
     );
     border: 1px solid var(--md-sys-color-outline-variant);
     border-radius: var(--md-sys-shape-corner-small, 8px);
     background-color: var(--md-sys-color-surface-container-highest);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-headline-medium-font);
-    font-size: var(--md-sys-typescale-headline-medium-size);
+    font-family: var(--md-sys-typescale-display-medium-font);
+    font-size: var(--md-sys-typescale-display-medium-size);
+    line-height: var(--md-sys-typescale-display-medium-line-height);
     text-align: center;
   }
 
@@ -73,8 +75,8 @@
   .sm-time-picker__colon {
     align-self: center;
     margin-block-end: 18px;
-    font-family: var(--md-sys-typescale-headline-medium-font);
-    font-size: var(--md-sys-typescale-headline-medium-size);
+    font-family: var(--md-sys-typescale-display-medium-font);
+    font-size: var(--md-sys-typescale-display-medium-size);
     color: var(--md-sys-color-on-surface);
   }
 

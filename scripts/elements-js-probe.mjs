@@ -23,6 +23,7 @@ const chrome = spawn(
   process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   [
     "--headless=new",
+    ...(process.env.CHROME_NO_SANDBOX ? ["--no-sandbox"] : []),
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${userDataDir}`,
     "--no-first-run",
@@ -335,15 +336,19 @@ for (const scheme of ["light", "dark"]) {
   const primary = await evaluate(resolveColor("--md-sys-color-primary"));
   const secondaryContainer = await evaluate(resolveColor("--md-sys-color-secondary-container"));
   for (const [size, track, handle, radius] of SLIDER_SIZES) {
+    // Chrome does not resolve computed style for the slider's UA pseudo-elements,
+    // so check the resolved tokens the pseudo rules read, plus the input box.
     const got = await evaluate(`(() => { const i = document.querySelector("#s-${size}");
-      const t = getComputedStyle(i, "::-webkit-slider-runnable-track"); const h = getComputedStyle(i, "::-webkit-slider-thumb");
-      return { track: t.height, radius: t.borderTopLeftRadius, handle: h.height, thumbBg: h.backgroundColor }; })()`);
+      const r = getComputedStyle(document.querySelector("#p446-${size}"));
+      const c = getComputedStyle(i);
+      return { track: r.getPropertyValue("--sm-slider-track-h").trim(), handle: r.getPropertyValue("--sm-slider-handle-px").trim(),
+        radius: r.getPropertyValue("--sm-slider-radius").trim(), box: c.height, appearance: c.appearance, accent: c.accentColor }; })()`);
     check(
       `P446 ${scheme} slider ${size} track/handle/radius match Canvas`,
-      got.track === `${track}px` && got.handle === `${handle}px` && got.radius === `${radius}px`,
+      got.track === `${track}px` && got.handle === `${handle}px` && got.radius === `${radius}px` && got.box === `${handle}px` && got.appearance === "none",
       JSON.stringify(got)
     );
-    check(`P446 ${scheme} slider ${size} handle uses primary`, got.thumbBg === primary, `${got.thumbBg} vs ${primary}`);
+    check(`P446 ${scheme} slider ${size} uses primary`, got.accent === primary, `${got.accent} vs ${primary}`);
   }
   const wl = await evaluate(`(() => { const s = getComputedStyle(document.querySelector("#wl")); return { h: s.height, mask: s.maskImage || s.webkitMaskImage, bg: s.backgroundColor }; })()`);
   check(`P446 ${scheme} wavy linear is 10px with a wave mask`, wl.h === "10px" && /radial-gradient/.test(wl.mask), JSON.stringify(wl));

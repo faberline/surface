@@ -9,7 +9,7 @@ use surface_material_tokens::components::time_picker;
 
 fn rule<'a>(css: &'a str, selector: &str) -> &'a str {
     let start = css
-        .find(&format!("{selector} {{"))
+        .find(&format!("\n  {selector} {{"))
         .unwrap_or_else(|| panic!("missing rule `{selector}`"));
     let body = &css[start..];
     &body[..body.find('}').unwrap()]

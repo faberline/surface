@@ -79,6 +79,11 @@ jobs:
         id: chrome
         with:
           chrome-version: stable
+      - name: Run surface-elements.js probe (issue 446)
+        env:
+          CHROME: ${{ steps.chrome.outputs.chrome-path }}
+          CHROME_NO_SANDBOX: "1"
+        run: node scripts/elements-js-probe.mjs
       - name: Run surface-e2e
         env:
           SURFACE_CHROME: ${{ steps.chrome.outputs.chrome-path }}
