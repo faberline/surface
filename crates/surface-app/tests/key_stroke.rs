@@ -21,6 +21,7 @@ struct App {
     text: String,
     /// The focused node's handler takes this key.
     takes: Option<Key>,
+    translate_command_keys: bool,
     seen: Rc<RefCell<Vec<KeyPress>>>,
     log: Vec<Msg>,
     read_only: bool,
@@ -82,6 +83,11 @@ impl Application for App {
             seen.borrow_mut().push(press.clone());
             (takes.as_ref() == Some(&press.key)).then_some(Msg::Handled)
         });
+        let field = if self.translate_command_keys {
+            field.translate_command_keys()
+        } else {
+            field
+        };
         let root = View::new(Node::new(Role::Window, "Keys"));
         if !self.modal {
             return root.children([field]);
@@ -291,6 +297,90 @@ fn a_command_chord_of_a_non_latin_source_matches_the_logical_key_first() {
     // The handler keeps the logical key for Command.
     let keys: Vec<Key> = seen(&runtime).into_iter().map(|p| p.key).collect();
     assert_eq!(keys, [character("ㄋ"), character("ㄜ")]);
+}
+
+#[test]
+fn command_translation_is_opt_in_and_reaches_the_focused_handler_once() {
+    for (symbol, latin, default) in [("ㄏ", "c", "Copy"), ("ㄒ", "v", "Paste")] {
+        for logical in [Some(character(symbol)), None] {
+            let stroke = KeyStroke::new(logical, CMD).with_repeat(true);
+            let mut runtime = focused(App {
+                takes: Some(character(latin)),
+                translate_command_keys: true,
+                ..App::default()
+            });
+            assert_eq!(press_with(&mut runtime, &stroke, Some(latin)), "Consumed");
+            assert_eq!(
+                seen(&runtime),
+                [KeyPress::new(character(latin), CMD).with_repeat(true)]
+            );
+            assert_eq!(runtime.app().log, [Msg::Handled]);
+
+            // Passing the translated key on still gives the field its default.
+            let mut runtime = focused(App {
+                translate_command_keys: true,
+                ..App::default()
+            });
+            assert_eq!(press_with(&mut runtime, &stroke, Some(latin)), default);
+            assert_eq!(seen(&runtime).len(), 1);
+        }
+    }
+}
+
+#[test]
+fn command_translation_keeps_shortcut_order_and_ime_ownership() {
+    let mut runtime = focused(App {
+        translate_command_keys: true,
+        ..App::default()
+    });
+    assert_eq!(
+        press_with(&mut runtime, &chord("ㄋ", CMD), Some("k")),
+        "Consumed"
+    );
+    assert_eq!(runtime.app().log, [Msg::Zhuyin]);
+    assert_eq!(seen(&runtime), [KeyPress::new(character("k"), CMD)]);
+    for invalid in [None, Some("é"), Some("cv"), Some(" ")] {
+        press_with(&mut runtime, &chord("ㄏ", CMD), invalid);
+        assert_eq!(seen(&runtime), [KeyPress::new(character("ㄏ"), CMD)]);
+    }
+    runtime
+        .dispatch(Event::Ime(ImeEvent::Preedit {
+            text: "ㄋ".into(),
+            selection: None,
+        }))
+        .unwrap();
+    let outcome = runtime
+        .key_stroke(&chord("ㄏ", CMD), || panic!("IME owns the key"))
+        .unwrap();
+    assert!(matches!(outcome, KeyOutcome::Composing));
+    assert!(seen(&runtime).is_empty());
+}
+
+#[test]
+fn opted_in_command_translation_leaves_text_and_mixed_modifiers_alone() {
+    let mut runtime = focused(App {
+        translate_command_keys: true,
+        ..App::default()
+    });
+    for stroke in [
+        typed("ㄏ"),
+        chord("c", CMD),
+        chord("ㄏ", Modifiers { alt: true, ..CMD }),
+    ] {
+        runtime
+            .key_stroke(&stroke, || panic!("no lookup for {stroke:?}"))
+            .unwrap();
+        assert_eq!(
+            seen(&runtime),
+            [KeyPress::new(stroke.key.unwrap(), stroke.modifiers)]
+        );
+    }
+    let mods = Modifiers {
+        control: true,
+        ..CMD
+    };
+    press_with(&mut runtime, &chord("ㄏ", mods), Some("c"));
+    assert_eq!(seen(&runtime), [KeyPress::new(character("ㄏ"), mods)]);
 }
 
 #[test]

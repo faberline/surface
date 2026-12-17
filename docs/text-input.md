@@ -67,6 +67,14 @@ In `Runtime::key_stroke` (`crates/surface-app/src/key_stroke.rs`):
   clipboard and edit chords (`⌘C`, `⌘V`, `⌘X`, `⌘A`, `⌘Z`, `⇧⌘Z`, `⌘Y`) work
   under Zhuyin and other non-Latin IMEs.
 
+A focused text field reserves clipboard chords before application shortcuts
+run. When a view owns its selection, use `View::translate_command_keys()`
+with `on_key` to handle Command-C and Command-V on its own content. Surface
+passes a single printable ASCII layout key to that handler when available.
+A handler that returns `None` leaves field editing and application shortcuts
+in their usual order. Other views keep the logical key. The IME still owns
+every press during composition.
+
 An app that wants to copy a string it owns, such as a chat reply, uses
 `surface_platform::Clipboard`. Create it once with `Clipboard::system()`,
 keep it in the app state, and call `set_text` from `update`. `get_text`

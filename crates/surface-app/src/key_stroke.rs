@@ -99,9 +99,11 @@ impl<A: Application> Runtime<A> {
     /// layout, or `None`. It is called at most once, and only when a Control,
     /// Command or Option-as-Meta chord has a logical key that is not ASCII or
     /// has no name. The key handler gets it in place of the logical key for
-    /// Control and Option-as-Meta chords, if it is one printable ASCII
-    /// character. A shortcut that does not match the logical key is matched
-    /// with it. The default action always uses the logical key.
+    /// Control and Option-as-Meta chords and, on nodes that opt in via
+    /// [`View::translate_command_keys`](crate::View::translate_command_keys),
+    /// Command chords. Only one printable ASCII character replaces the key.
+    /// A shortcut that does not match the logical key is matched with the
+    /// translation. Native Command editing defaults also use that translation.
     ///
     /// Call [`Runtime::key_released`] when a key goes up.
     pub fn key_stroke(
@@ -126,8 +128,21 @@ impl<A: Application> Runtime<A> {
         let meta_chord = stroke.option_as_meta && mods.alt && !mods.control && !mods.meta;
         // Control with Alt is AltGr on some platforms, so it types.
         let control_chord = mods.control && !mods.alt && !mods.meta;
+        // A field owns editing chords such as Command-C. A custom handler
+        // needs the layout key before the field falls back to its editor.
+        let command_chord =
+            !cfg!(target_arch = "wasm32") && mods.meta && !mods.control && !mods.alt;
+        let translate_for_handler = if needs_translation && command_chord {
+            // Resolve queued focus just as Runtime::key does before dispatch.
+            self.settle_focus_request(true);
+            self.focused_node()
+                .and_then(|id| self.bindings.get(&id))
+                .is_some_and(|binding| binding.translate_command_keys)
+        } else {
+            needs_translation && (control_chord || meta_chord)
+        };
         let mut lookup = Some(ascii);
-        let translated = if needs_translation && (control_chord || meta_chord) {
+        let translated = if translate_for_handler {
             lookup.take().and_then(|lookup| lookup())
         } else {
             None
@@ -165,7 +180,7 @@ impl<A: Application> Runtime<A> {
                         self.cancel_keyboard_press();
                         return Ok(KeyOutcome::Consumed);
                     }
-                    if mods.meta && !mods.control && !mods.alt {
+                    if command_chord {
                         cmd_translated = Some(key);
                     }
                 }
