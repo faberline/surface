@@ -298,3 +298,80 @@ fn paint_op_accessors_return_rect_and_clip() {
         }
     }
 }
+
+#[test]
+fn invalid_groups_leave_the_whole_frame_ungrouped_with_or_without_scrollbars() {
+    let (dom, _, _) = fixture();
+    let layout = LayoutEngine::default()
+        .compute(&dom, 300., 200., &mut Metrics)
+        .unwrap();
+    let compile = |groups: &[(std::ops::Range<usize>, PaintGroupEffect)], with_bars| {
+        let decorations = std::collections::BTreeMap::new();
+        let interaction = InteractionState::default();
+        if with_bars {
+            ExtendedDisplayList::compile_with_paint_groups_and_scrollbars(
+                &dom,
+                &layout,
+                None,
+                &decorations,
+                interaction,
+                None,
+                groups,
+                &ScrollbarPaint::default(),
+            )
+        } else {
+            ExtendedDisplayList::compile_with_paint_groups(
+                &dom,
+                &layout,
+                None,
+                &decorations,
+                interaction,
+                None,
+                groups,
+            )
+        }
+    };
+    let effect = PaintGroupEffect::Opacity(0.6);
+    for with_bars in [true, false] {
+        let plain = compile(&[], with_bars);
+        let first = (0..2, effect);
+        assert_ne!(compile(std::slice::from_ref(&first), with_bars), plain);
+        for next in [
+            (1..3, effect),
+            (2..2, effect),
+            (2..4, effect),
+            (2..3, PaintGroupEffect::Opacity(f32::NAN)),
+        ] {
+            assert_eq!(compile(&[first.clone(), next], with_bars), plain);
+        }
+    }
+}
+
+#[test]
+fn legacy_append_preserves_paint_order_and_damage_ignores_fully_clipped_changes() {
+    let (dom, _, _) = fixture();
+    let frame = compile(&dom);
+    let mut list = ExtendedDisplayList::new(frame.viewport, Vec::new());
+    let split = frame.ops.len() / 2;
+    list.extend_legacy(frame.ops[..split].iter().cloned());
+    list.extend_legacy(frame.ops[split..].iter().cloned());
+    let expected: Vec<_> = frame
+        .ops
+        .iter()
+        .cloned()
+        .map(ExtendedPaintOp::Legacy)
+        .collect();
+    assert_eq!(list.ops(), expected);
+    let mut changed = frame.clone();
+    for (x, y) in [(-10., 5.), (4., 250.), (-3., -2.)] {
+        changed.ops.push(PaintOp::Quad {
+            rect: Rect::new(x, y, 8., 8.),
+            clip: frame.viewport,
+            radius: 0.,
+            color: Color::rgb(1, 2, 3),
+        });
+    }
+    let visible = [Rect::new(0., 0., 5., 6.)];
+    assert_eq!(changed.damage(&frame), visible);
+    assert_eq!(frame.damage(&changed), visible);
+}

@@ -1256,3 +1256,33 @@ fn parses_o17_trace_follow_cli_command() {
         assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
     }
 }
+
+#[test]
+fn malformed_screenshots_never_publish_a_partial_file() {
+    let folder = tempfile::tempdir().unwrap();
+    let target = folder.path().join("preview.png");
+    let bytes = STANDARD.decode(TEST_PNG).unwrap();
+    let truncated = STANDARD.encode(&bytes[..bytes.len() - 1]);
+    for (field, value, error) in [
+        ("format", json!("jpeg"), "metadata"),
+        ("height", json!(0), "metadata"),
+        ("scale", json!(-1.), "metadata"),
+        ("height", json!(2), "does not match"),
+        ("data_base64", json!("!"), "base64"),
+        ("data_base64", json!("YWJj"), "does not match"),
+        ("data_base64", json!(truncated), "incomplete"),
+        ("data_base64", json!(null), "invalid screenshot result"),
+    ] {
+        let mut payload = screenshot_result();
+        payload[field] = value;
+        let (code, out, err, requests) = run_fake(
+            &["page", "screenshot", "--out", target.to_str().unwrap()],
+            vec![Reply::ok(0, payload)],
+        );
+        assert_eq!(code, EXIT_CLIENT);
+        assert!(out.is_empty());
+        assert!(err.contains(error), "{field} {err}");
+        assert_eq!(requests.len(), 1);
+        assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 0);
+    }
+}

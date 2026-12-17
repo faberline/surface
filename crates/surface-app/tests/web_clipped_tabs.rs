@@ -139,3 +139,108 @@ fn opted_in_clipped_tab_focus_and_press_reveal_and_reject_stale_tokens() {
     );
     assert_eq!(rt.app().requests, 1);
 }
+
+#[test]
+fn a_tab_clipped_on_the_left_can_be_revealed_but_cannot_forward_keys() {
+    use surface_app::{Event, Key, KeyPress, Modifiers, ScrollTarget};
+    let mut rt = start();
+    assert!(rt.scroll_to("viewport", ScrollTarget::Offset { x: 160., y: 0. }));
+    render(&mut rt);
+    let frame = rt.accessibility_frame().unwrap();
+    let first = rt.dom().by_id("one").unwrap();
+    assert!(!visible(&rt, "one"));
+    assert!(visible(&rt, "three"));
+    assert!(!frame.web_clipped_tab(rt.dom().by_id("three").unwrap()));
+    let focus = frame.web_clipped_tab_focus_target(first).unwrap();
+    let press = KeyPress::new(Key::Enter, Modifiers::default());
+    assert!(!rt
+        .accessibility_key(&focus, &press, Event::Activate)
+        .unwrap());
+    assert_eq!(
+        rt.accessibility_focus(&focus).unwrap(),
+        AccessibilityFocusResult::Moved
+    );
+    render(&mut rt);
+    assert!(visible(&rt, "one"));
+    assert_eq!(rt.focused(), Some("one"));
+    assert_eq!(rt.scroll_metrics("viewport").unwrap().offset, (0., 0.));
+    assert_eq!(rt.app().requests, 0);
+}
+
+#[test]
+fn horizontal_reveal_requires_a_real_tab_list_and_an_opted_in_viewport() {
+    #[derive(Clone, Copy)]
+    struct Strip {
+        list: bool,
+        pages: bool,
+        tab_height: f32,
+    }
+    impl Application for Strip {
+        type Message = ();
+        fn update(&mut self, (): ()) {}
+        fn view(&self) -> View<()> {
+            let style = |width, height| {
+                Style::column()
+                    .width(Length::Px(width))
+                    .height(Length::Px(height))
+            };
+            let tab = View::new(
+                Node::new(Role::Tab, "Tab")
+                    .id("t")
+                    .styled(style(40., self.tab_height)),
+            )
+            .on_press(())
+            .accessible_activation()
+            .accessibility_scroll_into_view();
+            let strip = View::new(
+                Node::new(Role::Group, "Strip")
+                    .styled(Style::row().width(Length::Px(160.)).height(Length::Px(40.))),
+            )
+            .children([
+                View::new(Node::new(Role::Group, "").styled(style(120., 40.))),
+                tab,
+            ]);
+            let viewport = View::new(
+                Node::new(Role::Group, "Viewport")
+                    .id("v")
+                    .styled(style(80., 40.).clip(true)),
+            )
+            .children([strip]);
+            let viewport = if self.pages {
+                viewport.accessibility_scroll_pages()
+            } else {
+                viewport
+            };
+            let role = if self.list {
+                Role::TabList
+            } else {
+                Role::Group
+            };
+            View::new(Node::new(Role::Window, "Window")).children([View::new(
+                Node::new(role, "Items").id("items").styled(style(80., 40.)),
+            )
+            .children([viewport])])
+        }
+    }
+    for (list, pages, tab_height, exposed) in [
+        (true, true, 40., true),
+        (false, true, 40., false),
+        (true, false, 40., false),
+        (true, true, 0., false),
+    ] {
+        let mut rt = Runtime::new(Strip {
+            list,
+            pages,
+            tab_height,
+        })
+        .unwrap();
+        rt.render(200., 90., &mut Metrics).unwrap();
+        let tab = rt.dom().by_id("t").unwrap();
+        let frame = rt.accessibility_frame().unwrap();
+        assert_eq!(frame.web_clipped_tab(tab), exposed);
+        assert_eq!(
+            frame.web_clipped_tab_activation_target(tab).is_some(),
+            exposed
+        );
+    }
+}

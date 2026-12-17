@@ -27,6 +27,10 @@ enum Case {
     ModalCrossing,
     ClippedTab,
     ConflictingPanelRole,
+    AdjustablePanel,
+    ListboxPanel,
+    ControlsSelf,
+    ControlsList,
 }
 
 struct App(Case);
@@ -70,10 +74,11 @@ impl Application for App {
             Node::new(Role::Tab, "Activity")
                 .id(LAZY)
                 .selected(false)
-                .tab_controls(if matches!(case, Case::DuplicateClaim) {
-                    PANEL
-                } else {
-                    LAZY_PANEL
+                .tab_controls(match case {
+                    Case::DuplicateClaim => PANEL,
+                    Case::ControlsSelf => LAZY,
+                    Case::ControlsList => LIST,
+                    _ => LAZY_PANEL,
                 })
                 .styled(row()),
         );
@@ -126,11 +131,23 @@ impl Application for App {
                 },
                 ACTIVE,
             );
-            let panel = View::new(if matches!(case, Case::ConflictingPanelRole) {
-                node.grid_role(GridRole::Grid)
-            } else {
-                node
+            let panel = View::new(match case {
+                Case::ConflictingPanelRole => node.grid_role(GridRole::Grid),
+                Case::AdjustablePanel => node.adjustable(surface::AdjustableValue {
+                    min: 0.,
+                    max: 5.,
+                    step: 1.,
+                    value: Some(1.),
+                    value_text: None,
+                }),
+                Case::ListboxPanel => node.web_multiselect_listbox_semantics(),
+                _ => node,
             });
+            let panel = if matches!(case, Case::AdjustablePanel) {
+                panel.on_value(|_| ())
+            } else {
+                panel
+            };
             if matches!(case, Case::WrongParent) {
                 View::new(Node::new(Role::Group, "Other content")).children([panel])
             } else {
@@ -204,6 +221,8 @@ fn a_mounted_role_conflict_or_unscoped_link_is_rejected() {
         Case::InactiveMounted,
         Case::ModalCrossing,
         Case::ConflictingPanelRole,
+        Case::AdjustablePanel,
+        Case::ListboxPanel,
     ] {
         let runtime = render(case);
         let frame = runtime.accessibility_frame().unwrap();
@@ -218,6 +237,8 @@ fn a_mounted_role_conflict_or_unscoped_link_is_rejected() {
 fn a_lazy_id_must_be_unique_and_cannot_shadow_any_mounted_node() {
     for case in [
         Case::DuplicateLazyClaim,
+        Case::ControlsSelf,
+        Case::ControlsList,
         Case::LazyIdTaken,
         Case::UnnamedList,
     ] {

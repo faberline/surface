@@ -15,6 +15,8 @@ struct App {
     zoom: Vec<MagnifyInput>,
     wheel: Vec<ScrollInput>,
     remove_viewer_on_zoom: bool,
+    modal: bool,
+    replace_on_zoom: bool,
     unclipped: bool,
     short_viewer: bool,
     clipped_viewer: bool,
@@ -39,7 +41,16 @@ impl Application for App {
         let viewer_height = if self.short_viewer { 25. } else { 200. };
         let viewer = (!self.remove_viewer_on_zoom || self.zoom.is_empty()).then(|| {
             View::new(
-                Node::new(Role::Group, "viewer").id("viewer").styled(
+                Node::new(
+                    if self.replace_on_zoom && !self.zoom.is_empty() {
+                        Role::Main
+                    } else {
+                        Role::Group
+                    },
+                    "viewer",
+                )
+                .id("viewer")
+                .styled(
                     Style::column()
                         .height(Length::Px(viewer_height))
                         .clip(self.clipped_viewer),
@@ -72,8 +83,17 @@ impl Application for App {
         } else {
             scroll
         };
-        View::new(Node::new(Role::Window, "Test").styled(Style::column().padding(10.)))
-            .children([spacer, scroll])
+        let content = View::new(
+            Node::new(Role::Window, "Test")
+                .id("root")
+                .styled(Style::column().padding(10.)),
+        )
+        .children([spacer, scroll]);
+        if self.modal {
+            content.modal(Message::ParentWheel(0.))
+        } else {
+            content
+        }
     }
 }
 
@@ -273,4 +293,81 @@ fn queued_plain_wheel_keeps_scrolling_after_declining_viewer_leaves_the_pointer(
         (0., 60.)
     );
     assert!(runtime.app().wheel.is_empty());
+}
+
+#[test]
+fn a_modal_keeps_only_the_bounded_burst_and_rechecks_geometry_before_replay() {
+    let mut rt = runtime(App {
+        modal: true,
+        ..App::default()
+    });
+    let sample = MagnifyInput {
+        phase: GesturePhase::Moved,
+        position: (30., 45.),
+        delta: 0.1,
+    };
+    for position in [(f32::NAN, 45.), (30., f32::INFINITY)] {
+        assert!(!rt
+            .dispatch_magnify(MagnifyInput { position, ..sample })
+            .unwrap());
+    }
+    assert!(rt
+        .dispatch_magnify(MagnifyInput {
+            phase: GesturePhase::Started,
+            ..sample
+        })
+        .unwrap());
+    for n in 1..=32 {
+        assert!(rt
+            .dispatch_magnify(MagnifyInput {
+                delta: f64::from(n) / 100.,
+                ..sample
+            })
+            .unwrap());
+    }
+    assert!(!rt.dispatch_magnify(sample).unwrap());
+    render(&mut rt);
+    let samples = &rt.app().zoom;
+    assert_eq!(samples.len(), 33);
+    for (index, zoom) in samples.iter().enumerate().skip(1) {
+        assert_eq!(zoom.delta, index as f64 / 100.);
+        assert_eq!(zoom.position, (20., 15.));
+    }
+    // The first missed hit stops the rest of this burst.
+    assert!(rt.dispatch_magnify(sample).unwrap());
+    assert!(rt
+        .dispatch_magnify(MagnifyInput {
+            position: (240., 200.),
+            ..sample
+        })
+        .unwrap());
+    assert!(rt.dispatch_magnify(sample).unwrap());
+    render(&mut rt);
+    assert_eq!(rt.app().zoom.len(), 34);
+}
+
+#[test]
+fn a_changed_role_with_the_same_id_cannot_take_over_a_pinch() {
+    let mut rt = runtime(App {
+        replace_on_zoom: true,
+        ..App::default()
+    });
+    let sample = MagnifyInput {
+        phase: GesturePhase::Moved,
+        position: (30., 45.),
+        delta: 0.2,
+    };
+    assert!(rt.dispatch_magnify(sample).unwrap());
+    assert!(rt.dispatch_magnify(sample).unwrap());
+    render(&mut rt);
+    assert_eq!(rt.app().zoom.len(), 1);
+    assert_eq!(
+        rt.dom()
+            .get(rt.dom().by_id("viewer").unwrap())
+            .unwrap()
+            .role(),
+        Role::Main
+    );
+    assert!(rt.dispatch_magnify(sample).unwrap());
+    assert_eq!(rt.app().zoom.len(), 2);
 }

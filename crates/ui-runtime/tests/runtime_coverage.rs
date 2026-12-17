@@ -418,3 +418,29 @@ fn debug_snapshots_summarize_all_hook_kinds_and_primitive_types() {
     assert_eq!(hooks[13].type_name, Some("bool"));
     assert_eq!(hooks[13].value_json, Some(serde_json::json!(true)));
 }
+
+#[cfg(feature = "debug")]
+#[test]
+fn debug_rerender_coalesces_requests_and_preserves_hook_state_and_other_roots() {
+    let runs = Rc::new(Cell::new(0));
+    let rendered = runs.clone();
+    let setter = Rc::new(RefCell::new(None));
+    let captured = setter.clone();
+    let root = mount(comp("Counter", move || {
+        rendered.set(rendered.get() + 1);
+        let (count, set) = use_state(4);
+        *captured.borrow_mut() = Some(set);
+        Element::text(count.to_string())
+    }));
+    let other = mount(comp("Other", || Element::text("other")));
+    setter.borrow().as_ref().unwrap().set(9);
+    assert!(root.flush());
+    assert_eq!(root.snapshot().text_content(), "9");
+    root.mark_root_dirty();
+    root.mark_root_dirty();
+    assert!(!other.flush());
+    assert!(root.flush());
+    assert!(!root.flush());
+    assert_eq!(runs.get(), 3);
+    assert_eq!(root.snapshot().text_content(), "9");
+}

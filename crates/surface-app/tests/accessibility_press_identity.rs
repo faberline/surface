@@ -288,3 +288,19 @@ fn an_ordinary_accessible_press_has_no_press_identity() {
     );
     assert_eq!(runtime.app().cancelled, [1]);
 }
+
+#[test]
+fn host_cache_reuses_the_same_lease_but_separates_jobs_and_windows() {
+    let mut rt = make();
+    let mut cache = std::collections::HashSet::new();
+    let identity = |rt: &Runtime<App>| target(rt).press_identity().unwrap().clone();
+    assert!(cache.insert(identity(&rt)));
+    rt.wake().unwrap();
+    render(&mut rt);
+    assert!(!cache.insert(identity(&rt)));
+    assert!(cache.insert(identity(&make())));
+    rt.apply(Message::Replace).unwrap();
+    render(&mut rt);
+    assert!(cache.insert(identity(&rt)));
+    assert_eq!(cache.len(), 3);
+}

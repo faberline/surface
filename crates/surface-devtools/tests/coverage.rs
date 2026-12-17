@@ -627,3 +627,65 @@ fn mcp_error_branches_and_invalid_screenshot_metadata() {
         .unwrap()
         .contains("invalid screenshot metadata"));
 }
+
+#[test]
+fn cli_rejects_unbounded_traces_and_incomplete_or_oversized_drags() {
+    for args in [
+        vec!["trace", "follow", "--after-seq", "overflow"],
+        vec!["input", "drag", "--to", "0,0"],
+        vec![
+            "input", "drag", "--from", "1,2", "--to", "9,8", "--steps", "0",
+        ],
+        vec![
+            "input", "drag", "--from", "1,2", "--to", "9,8", "--steps", "255",
+        ],
+    ] {
+        assert!(parse_args(&strings(&args)).is_err(), "{args:?}");
+    }
+    let invalid = json!({"protocol":"surface-devtools","version":1,"pid":4294967296_u64});
+    let error =
+        Session::parse(std::path::Path::new("session.json"), &invalid.to_string()).unwrap_err();
+    assert!(matches!(error, SessionError::Invalid(_, ref reason) if reason == "no pid"));
+}
+
+#[test]
+fn native_wait_distinguishes_bad_encoding_bad_json_and_a_host_error_without_an_id() {
+    let host_error = Reply::error(0, ErrorCode::InvalidParams, "unknown request");
+    for (bytes, expected) in [
+        (vec![0xff], "read reply"),
+        (b"{bad}".to_vec(), "reply line"),
+        (serde_json::to_vec(&host_error).unwrap(), ""),
+    ] {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let dir = write_session_file(&listener.local_addr().unwrap().to_string(), "test");
+        let session = Session::load(&dir.path().join("session.json")).unwrap();
+        let mut client = NativeTcp::connect(&session).unwrap();
+        let (mut host, _) = listener.accept().unwrap();
+        host.write_all(&bytes).unwrap();
+        host.write_all(b"\n").unwrap();
+        let result = client.call(&Request {
+            v: VERSION,
+            id: 41,
+            method: "Wait.idle".into(),
+            params: json!({"timeout_ms": 0}),
+        });
+        if expected.is_empty() {
+            let reply = result.unwrap();
+            assert_eq!(reply.id, 0);
+            assert!(!reply.ok);
+        } else {
+            assert!(result.unwrap_err().to_string().contains(expected));
+        }
+        host.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
+        let mut request = String::new();
+        BufReader::new(host).read_line(&mut request).unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&request).unwrap()["id"],
+            41
+        );
+        assert!(matches!(
+            client.read_event_line(Duration::ZERO),
+            Err(ClientError::Io(_))
+        ));
+    }
+}

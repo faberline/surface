@@ -96,6 +96,13 @@ fn easing_bisection_fallback_and_transform_and_raster_accessors() {
     assert_eq!(tree.text_content(), "42Go");
     let snap = tree.surface_snapshot();
     assert!(!snap.nodes.is_empty());
+    assert!(snap.get("root/fragment/1").is_none());
+    assert!(snap.get("go").is_none());
+    assert_eq!(snap.get("root/fragment/2"), snap.find_by_semantic_id("go"));
+    assert_eq!(
+        snap.get("root/fragment/2/0").unwrap().text.as_deref(),
+        Some("Go")
+    );
 }
 
 #[test]

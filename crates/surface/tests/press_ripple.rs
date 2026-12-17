@@ -401,3 +401,38 @@ fn invalid_checkpoints_keep_feedback_at_the_owner() {
         assert!(is_focus(&paint.ops()[wave_index + 1], STYLE_CORNERS));
     }
 }
+
+#[test]
+fn ripple_modifiers_cannot_create_a_wave_or_redirect_it_to_an_interactive_child() {
+    let button = Node::new(Role::Button, "Open")
+        .press_ripple_follows_face_width()
+        .press_ripple_without_activation();
+    assert!(!button.has_press_ripple());
+    assert!(!button.ripple_follows_face_width());
+    assert!(!button.allows_unbound_press_ripple());
+    let mut dom = MicroDom::new(button.clone());
+    dom.set_presented_press_ripple(dom.root(), (3., 2.), 0.4, 0.6)
+        .unwrap();
+    assert_eq!(dom.press_ripple_paint_target(dom.root()), None);
+    for child in [
+        Node::new(Role::Text, "Text"),
+        Node::new(Role::Group, "Focusable").tab_index(0),
+        Node::new(Role::Group, "Disabled").disabled(true),
+    ] {
+        let mut dom = MicroDom::new(button.clone().press_ripple_to_first_child());
+        dom.append(dom.root(), child).unwrap();
+        assert_eq!(dom.press_ripple_paint_target(dom.root()), None);
+    }
+}
+
+#[test]
+fn an_invalid_spring_does_not_replace_the_last_valid_corner_animation() {
+    let original =
+        Node::new(Role::Button, "Open").animate_interaction_corners_with_spring(420., 0.8);
+    for (stiffness, damping) in [(f32::INFINITY, 0.9), (0., 0.8), (300., 0.), (310., 1.1)] {
+        let node = original
+            .clone()
+            .animate_interaction_corners_with_spring(stiffness, damping);
+        assert_eq!(node.interaction_corner_spring(), Some([420., 0.8]));
+    }
+}

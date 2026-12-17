@@ -459,3 +459,48 @@ fn clipping_and_render_failure_retire_a_target_without_a_view_rebuild() {
     runtime.render(240., 240., &mut Metrics).unwrap();
     assert_ne!(current, target(&runtime, "button"));
 }
+
+#[test]
+fn closing_with_live_targets_retires_the_tree_before_the_next_frame() {
+    let mut rt = runtime();
+    let button = target(&rt, "button");
+    assert_eq!(rt.accessibility_focus(&button).unwrap(), Result::Moved);
+    rt.queue().close();
+    assert!(rt.accessibility_frame().is_none());
+    assert_eq!(rt.accessibility_focus(&button).unwrap(), Result::Rejected);
+    let enter = KeyPress::new(Key::Enter, Modifiers::default());
+    assert!(!rt
+        .accessibility_key(&button, &enter, Event::Activate)
+        .unwrap());
+    assert_eq!(rt.app().presses, 0);
+}
+
+#[test]
+fn a_paint_only_window_projects_one_empty_root_without_actions() {
+    struct Preview;
+    impl Application for Preview {
+        type Message = ();
+        fn update(&mut self, (): ()) {}
+        fn view(&self) -> View<()> {
+            View::new(Node::new(Role::Window, "Private preview").id("preview"))
+                .children([View::new(Node::new(Role::Button, "Send").id("send")).on_press(())])
+                .without_interaction(None)
+        }
+    }
+    let mut rt = Runtime::new(Preview).unwrap();
+    rt.render(200., 100., &mut Metrics).unwrap();
+    let frame = rt.accessibility_frame().unwrap();
+    let root = frame.root();
+    assert_eq!(root, rt.dom().root());
+    let empty = frame.node(root).unwrap().node;
+    assert_eq!(empty.role(), Role::Group);
+    assert_eq!(empty.name(), "");
+    assert!(empty.stable_id().is_none());
+    assert_eq!(frame.children(root).count(), 0);
+    let send = rt.dom().by_id("send").unwrap();
+    assert!(frame.node(send).is_none());
+    assert!(!frame.is_named_roving_group(send));
+    assert!(!frame.web_clipped_tab(send));
+    assert!(frame.activation_target(send).is_none());
+    assert!(frame.focus_target(send).is_none());
+}

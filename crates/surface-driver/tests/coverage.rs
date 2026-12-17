@@ -368,3 +368,62 @@ fn write_evidence_creates_bundle_and_refuses_overwrite() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn empty_clipboard_and_empty_selections_do_not_destroy_editor_contents_or_clipboard() {
+    let mut driver = Driver::new(CoverageApp::new(), (400., 400.)).unwrap();
+    driver.click(&Selector::by_id("editor")).unwrap();
+    let command = |key: &str| {
+        KeyPress::new(
+            Key::Character(key.to_owned()),
+            Modifiers {
+                control: true,
+                ..Default::default()
+            },
+        )
+    };
+    driver.press_key(command("a")).unwrap();
+    assert!(matches!(
+        driver.press_key(command("v")).unwrap(),
+        KeyOutcome::Paste
+    ));
+    assert_eq!(driver.app().text, "hello");
+    assert!(matches!(
+        driver.press_key(command("x")).unwrap(),
+        KeyOutcome::Cut
+    ));
+    assert_eq!(driver.app().text, "");
+    driver.press_key(command("c")).unwrap();
+    driver.press_key(command("x")).unwrap();
+    driver.press_key(command("v")).unwrap();
+    assert_eq!(driver.app().text, "hello");
+}
+
+#[test]
+fn anonymous_nodes_are_queryable_and_never_match_absent_focus() {
+    struct Preview;
+    impl Application for Preview {
+        type Message = ();
+        fn update(&mut self, (): ()) {}
+        fn view(&self) -> View<()> {
+            View::new(Node::new(Role::Window, "Preview"))
+                .children([View::new(Node::new(Role::Text, "Title").text("Overview"))])
+        }
+    }
+    let mut driver = Driver::new(Preview, (180., 80.)).unwrap();
+    let text = Selector::by_name("Title");
+    let title = driver.query(&text).unwrap();
+    assert!(title.bounds.width > 0.);
+    assert_eq!(
+        title.id,
+        format!(
+            "{:?}",
+            driver.runtime().dom().by_role_name(Role::Text, "Title")[0]
+        )
+    );
+    assert!(driver
+        .query_all(&text.with_state(SelectorState::Focused))
+        .is_empty());
+    driver.runtime_mut().wake().unwrap();
+    assert!(driver.query_all(&Selector::by_name("Title")).is_empty());
+}

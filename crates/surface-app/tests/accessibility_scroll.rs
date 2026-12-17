@@ -192,3 +192,40 @@ fn reveal_respects_pointer_and_pending_composition() {
     render(&mut rt);
     assert!(!shown(&rt, "reply"));
 }
+
+#[test]
+fn reveal_rechecks_native_input_and_explicit_positions_at_render_time() {
+    for event in [
+        Event::Ime(ImeEvent::Begin),
+        Event::PointerDown { x: 12., y: 12. },
+    ] {
+        let mut rt = start();
+        let reply = ticket(&rt, "reply").unwrap();
+        assert_eq!(
+            rt.accessibility_scroll_into_view(&reply).unwrap(),
+            Outcome::Scheduled
+        );
+        rt.dispatch(event).unwrap();
+        render(&mut rt);
+        assert!(!shown(&rt, "reply"));
+        assert_eq!(rt.scroll_metrics("outer").unwrap().offset, (0., 0.));
+        assert!(rt.scroll_metrics("inner").unwrap().stuck);
+        assert_eq!(rt.focused(), Some("draft"));
+    }
+
+    let mut rt = start();
+    let reply = ticket(&rt, "reply").unwrap();
+    assert_eq!(
+        rt.accessibility_scroll_into_view(&reply).unwrap(),
+        Outcome::Scheduled
+    );
+    assert!(rt.scroll_to("outer", surface_app::ScrollTarget::Offset { x: 0., y: 17. }));
+    assert_eq!(
+        rt.accessibility_scroll_into_view(&reply).unwrap(),
+        Outcome::Rejected
+    );
+    render(&mut rt);
+    assert_eq!(rt.scroll_metrics("outer").unwrap().offset, (0., 17.));
+    assert!(!shown(&rt, "reply"));
+    assert!(rt.scroll_metrics("inner").unwrap().stuck);
+}
