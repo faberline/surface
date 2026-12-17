@@ -417,6 +417,31 @@ impl Theme {
             .dismiss_modal_on_tab()
     }
 
+    fn command_menu_height<M>(&self, entries: &[CommandMenuEntry<'_, M>]) -> f32 {
+        let item_height = self.menu_item_height();
+        2. * self.menu_outer_padding()
+            + entries
+                .iter()
+                .map(|entry| entry_height_for(entry, item_height))
+                .sum::<f32>()
+    }
+
+    /// Predict the bounds of a standalone command menu using the full trigger
+    /// rectangle. Use the same theme (including any density override) as the panel.
+    pub fn command_menu_layout<M>(
+        &self,
+        anchor: MenuAnchor,
+        preferred_width: f32,
+        entries: &[CommandMenuEntry<'_, M>],
+        direction: LayoutDirection,
+    ) -> Option<crate::MenuLayout> {
+        place_menu(
+            anchor,
+            (preferred_width, self.command_menu_height(entries).max(1.)),
+            direction,
+        )
+    }
+
     /// Build a point-anchored context menu from [`CommandMenuEntry`] items with
     /// automatic viewport edge flipping (`Below ↔ Above`, `Trailing ↔ Leading`),
     /// density scaling, `Home`/`End`, and focus restoration on dismissal.
@@ -431,14 +456,7 @@ impl Theme {
     {
         let themed = self.with_density_override(options.density);
         let entries: Vec<_> = entries.into_iter().collect();
-        let item_height = themed.menu_item_height();
-        let outer_padding = themed.menu_outer_padding();
-        let desired_height = 2. * outer_padding
-            + entries
-                .iter()
-                .map(|entry| entry_height_for(entry, item_height))
-                .sum::<f32>();
-        let bounds = resolve_menu_at_bounds(&options, desired_height);
+        let bounds = resolve_menu_at_bounds(&options, themed.command_menu_height(&entries));
         let first = entries
             .iter()
             .find_map(enabled_entry_id)
@@ -515,7 +533,14 @@ impl Theme {
         on_typeahead_focus: impl Fn(&str) -> M + 'static,
         dismiss: M,
     ) -> View<M> {
-        self.command_menu_at_typeahead_impl(options, entries, None, on_typeahead_focus, dismiss)
+        self.command_menu_at_typeahead_impl(
+            options,
+            None,
+            entries,
+            None,
+            on_typeahead_focus,
+            dismiss,
+        )
     }
 
     /// [`Self::command_menu_at_with_typeahead`] with a caller-owned buffer.
@@ -527,8 +552,31 @@ impl Theme {
         on_typeahead_focus: impl Fn(&str) -> M + 'static,
         dismiss: M,
     ) -> View<M> {
+        self.command_menu_overlay_with_typeahead_state(
+            options,
+            None,
+            entries,
+            state,
+            on_typeahead_focus,
+            dismiss,
+        )
+    }
+
+    /// Build a standalone panel for a trigger rendered elsewhere. A measured
+    /// anchor supplies both the trigger rectangle and the viewport. Until it
+    /// is available, use the point and viewport from `options`.
+    pub fn command_menu_overlay_with_typeahead_state<'a, M: Clone + 'static>(
+        &self,
+        options: MenuAtOptions<'_>,
+        anchor: Option<MenuAnchor>,
+        entries: impl IntoIterator<Item = CommandMenuEntry<'a, M>>,
+        state: &SharedMenuTypeahead,
+        on_typeahead_focus: impl Fn(&str) -> M + 'static,
+        dismiss: M,
+    ) -> View<M> {
         self.command_menu_at_typeahead_impl(
             options,
+            anchor,
             entries,
             Some(state),
             on_typeahead_focus,
@@ -539,6 +587,7 @@ impl Theme {
     fn command_menu_at_typeahead_impl<'a, M: Clone + 'static>(
         &self,
         options: MenuAtOptions<'_>,
+        anchor: Option<MenuAnchor>,
         entries: impl IntoIterator<Item = CommandMenuEntry<'a, M>>,
         state: Option<&SharedMenuTypeahead>,
         on_typeahead_focus: impl Fn(&str) -> M + 'static,
@@ -546,14 +595,19 @@ impl Theme {
     ) -> View<M> {
         let themed = self.with_density_override(options.density);
         let entries: Vec<_> = entries.into_iter().collect();
-        let item_height = themed.menu_item_height();
-        let outer_padding = themed.menu_outer_padding();
-        let desired_height = 2. * outer_padding
-            + entries
-                .iter()
-                .map(|entry| entry_height_for(entry, item_height))
-                .sum::<f32>();
-        let bounds = resolve_menu_at_bounds(&options, desired_height);
+        let bounds = anchor
+            .and_then(|anchor| {
+                themed.command_menu_layout(
+                    anchor,
+                    options.preferred_width,
+                    &entries,
+                    options.direction,
+                )
+            })
+            .map(|layout| layout.bounds)
+            .unwrap_or_else(|| {
+                resolve_menu_at_bounds(&options, themed.command_menu_height(&entries))
+            });
         let owned_items: Rc<Vec<typeahead::OwnedTypeaheadItem>> = Rc::new(
             entries
                 .iter()

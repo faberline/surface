@@ -44,6 +44,8 @@ enum Kind {
     CommandAtFocusOnly,
     /// `command_menu_at_with_typeahead_state`, caller-owned buffer.
     CommandAtState,
+    /// Full trigger rectangle supplied by a separate view.
+    TriggerOverlay,
     /// `menu_at` with caller-built item views.
     MenuAt,
     /// `select_with_typeahead`.
@@ -119,6 +121,19 @@ impl Application for App {
                 Kind::CommandAtFocusOnly => t.command_menu_at(options, entries(), Msg::Dismiss),
                 Kind::CommandAtState => t.command_menu_at_with_typeahead_state(
                     options,
+                    entries(),
+                    &self.state,
+                    focus,
+                    Msg::Dismiss,
+                ),
+                Kind::TriggerOverlay => t.command_menu_overlay_with_typeahead_state(
+                    options
+                        .with_preferred_width(220.)
+                        .with_density(Density::Standard),
+                    surface_material::MenuAnchor::from_rect(
+                        Rect::new(10., 5., 90., 30.),
+                        Rect::new(0., 0., 320., 240.),
+                    ),
                     entries(),
                     &self.state,
                     focus,
@@ -200,6 +215,29 @@ fn command_menu_at_multi_char_typeahead_survives_rerender() {
         "500 ms buffer lost across rebuild"
     );
     assert_eq!(rt.app().focus_messages, 2);
+}
+
+#[test]
+fn a_tall_overlay_uses_the_full_trigger_and_keeps_keyboard_state() {
+    let mut rt = open(Kind::TriggerOverlay);
+    // A point instead of the trigger would leave enough space to open to
+    // its right. Keep the menu below the button and scroll its contents.
+    let expected = Rect::new(10., 39., 220., 193.);
+    assert_eq!(bounds(&rt, "menu"), expected);
+    key(&mut rt, "d");
+    key(&mut rt, "e");
+    assert_eq!(rt.focused(), Some("delete"));
+    assert_eq!(bounds(&rt, "menu"), expected);
+    let escape = surface_app::KeyStroke::new(Some(Key::Escape), Modifiers::default());
+    let outcome = rt.key_stroke(&escape, || None).unwrap();
+    assert!(matches!(
+        outcome,
+        surface_app::KeyOutcome::Dispatch(Event::Cancel)
+    ));
+    rt.dispatch(Event::Cancel).unwrap();
+    rt.render(800., 600., &mut Metrics).unwrap();
+    assert_eq!(rt.focused(), Some("trigger"));
+    assert!(rt.dom().by_id("menu").is_none());
 }
 
 #[test]
