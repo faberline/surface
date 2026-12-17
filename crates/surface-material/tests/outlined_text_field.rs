@@ -2420,3 +2420,37 @@ fn read_only_selects_without_edits_and_disabled_leaves_the_tab_order() {
     tab(&mut runtime);
     assert_eq!(runtime.focused(), Some(AFTER));
 }
+
+/// #451: a theme passes input hints to the editor and masks a disabled value.
+#[test]
+fn input_hints_reach_the_editor_and_mask_a_disabled_password() {
+    use surface::{PasswordMode, TextInputHints};
+    let hints = TextInputHints::new().password(PasswordMode::Hidden);
+    for editability in [TextFieldEditability::Editable, TextFieldEditability::Disabled] {
+        let mut options = OutlinedTextFieldOptions::new("secret", "Password", "s3cret");
+        options.editability = editability;
+        struct App<F>(F);
+        impl<F: Fn() -> View<()>> surface_app::Application for App<F> {
+            type Message = ();
+            fn update(&mut self, _: ()) {}
+            fn view(&self) -> View<()> {
+                (self.0)()
+            }
+        }
+        let (theme, owned) = (Theme::light(), hints.clone());
+        let runtime = Runtime::new(App(move || {
+            View::new(Node::new(Role::Window, "")).children([theme
+                .text_fields()
+                .with_input_hints(&owned)
+                .outlined_with_submit(options, |_| (), || None)
+                .unwrap()])
+        }))
+        .unwrap();
+        let dom = runtime.dom();
+        let id = dom.by_id("secret").unwrap();
+        assert_eq!(dom.get(id).unwrap().input_hints(), Some(&hints));
+        for (_, node) in dom.iter() {
+            assert!(!format!("{node:?}").contains("s3cret"), "{node:?}");
+        }
+    }
+}
