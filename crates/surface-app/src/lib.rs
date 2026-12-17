@@ -46,6 +46,7 @@ mod slider;
 mod slider_pair;
 mod snapshot;
 mod split_pane;
+mod touch_fling;
 mod touch_scroll;
 #[cfg(feature = "devtools")]
 pub mod trace;
@@ -2142,6 +2143,8 @@ pub struct Runtime<A: Application> {
     press_ripple: press_ripple::PressRipple,
     touch: Option<frame_input::ActiveTouch>,
     nested_abort: Option<nested_touch_route::Route>,
+    touch_fling: Option<touch_fling::Fling>,
+    overscroll: Option<touch_fling::Overscroll>,
     touch_cancelled: bool,
     scroll: BTreeMap<String, (f32, f32)>,
     scroll_state: scroll_control::State,
@@ -2221,6 +2224,8 @@ impl<A: Application> Runtime<A> {
             press_ripple: press_ripple::PressRipple::default(),
             touch: None,
             nested_abort: None,
+            touch_fling: None,
+            overscroll: None,
             touch_cancelled: false,
             scroll: BTreeMap::new(),
             scroll_state: scroll_control::State::default(),
@@ -3021,6 +3026,7 @@ impl<A: Application> Runtime<A> {
             self.replay_wheel_burst(width, height, measurer)?;
             self.replay_magnify_burst(width, height, measurer)?;
             self.animate_application()?;
+            self.advance_touch_motion()?;
         }
         // A frame ends the wait for a commit after an empty preedit.
         let scroll_focus = self.keyboard_scroll_focus();
@@ -3207,6 +3213,9 @@ impl<A: Application> Runtime<A> {
         }
         for (id, paint) in editor_paint {
             paint.apply(&mut display_dom, id)?;
+        }
+        if P::PAINT_GROUPS {
+            self.extend_overscroll_group(&computed, &mut paint_groups);
         }
         let scrollbars = self.scrollbar_paint(&display_dom, &computed);
         let list = P::compile(

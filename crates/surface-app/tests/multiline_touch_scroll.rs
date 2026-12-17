@@ -311,21 +311,22 @@ fn fling_goes_to_the_editor_first_then_the_ancestor() {
     assert_eq!(offsets(&mut runtime), (0., 0.));
     runtime.set_time(0.);
     down(&mut runtime, 56.);
-    // 8 px per 10 ms upward is 800 px/s.
+    // 3 px per 10 ms upward is 300 px/s: 105 px of fling after an 18 px pan.
     for step in 1..=6 {
         runtime.set_time(10. * step as f64);
-        moved(&mut runtime, 56. - 8. * step as f32);
+        moved(&mut runtime, 56. - 3. * step as f32);
     }
-    up(&mut runtime, 56. - 48.);
+    up(&mut runtime, 56. - 18.);
     let (inner0, outer0) = offsets(&mut runtime);
-    assert_eq!(inner0, 48.);
+    assert_eq!(inner0, 18.);
     assert_eq!(outer0, 0.);
     assert!(runtime.needs_frame());
     runtime.set_time(60. + 10_000.);
     let (inner, outer) = offsets(&mut runtime);
     // The editor holds at most 96. The rest of the fling moves the form.
     assert_eq!(inner, 96.);
-    assert!(outer > 0. && outer <= 100., "{outer}");
+    // 18 + 105 = 123 px in total: 96 in the editor, 27 in the form.
+    assert!((outer - 27.).abs() < 1.5, "{outer}");
     runtime.set_time(60. + 10_100.);
     offsets(&mut runtime);
     assert!(!runtime.needs_frame());

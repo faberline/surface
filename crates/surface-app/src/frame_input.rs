@@ -271,6 +271,7 @@ impl<A: Application> Runtime<A> {
             Event::PointerDown { .. } => {
                 // A new physical contact must not inherit deferred compensation.
                 self.nested_abort = None;
+                self.stop_touch_motion();
                 if self.touch.is_some() {
                     self.cancel_pointer()?;
                 }
@@ -402,6 +403,7 @@ impl<A: Application> Runtime<A> {
                     if let Some(changed) =
                         self.advance_touch_scroll(scroll, (x - origin.0, y - origin.1))?
                     {
+                        self.release_touch_scroll(scroll);
                         return Ok(changed || self.app.observes_frame_input());
                     }
                 }

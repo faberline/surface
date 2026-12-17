@@ -20,11 +20,13 @@ impl Application for List {
         let rows = View::new(Node::new(Role::Group, "").styled(Style::column())).children(
             (0..8).map(|index| {
                 View::new(
-                    Node::new(Role::Group, "Row").id(format!("row-{index}")).styled(
-                        Style::column()
-                            .width(Length::Px(200.))
-                            .height(Length::Px(48.)),
-                    ),
+                    Node::new(Role::Group, "Row")
+                        .id(format!("row-{index}"))
+                        .styled(
+                            Style::column()
+                                .width(Length::Px(200.))
+                                .height(Length::Px(48.)),
+                        ),
                 )
             }),
         );
@@ -66,7 +68,8 @@ fn offset(rt: &Runtime<List>) -> f32 {
 /// time of the last move plus `hold` ms. Returns the release time.
 fn swipe(rt: &mut Runtime<List>, step: f32, count: usize, hold: f64) -> f64 {
     rt.set_time(0.);
-    rt.dispatch_touch(Event::PointerDown { x: X, y: Y }).unwrap();
+    rt.dispatch_touch(Event::PointerDown { x: X, y: Y })
+        .unwrap();
     let mut y = Y;
     let mut now = 0.;
     for _ in 0..count {
@@ -129,7 +132,8 @@ fn slow_release_and_missing_clock_do_not_fling() {
 
     let mut rt = Runtime::new(List).unwrap();
     rt.render(320., 300., &mut Metrics).unwrap();
-    rt.dispatch_touch(Event::PointerDown { x: X, y: Y }).unwrap();
+    rt.dispatch_touch(Event::PointerDown { x: X, y: Y })
+        .unwrap();
     let mut y = Y;
     for _ in 0..8 {
         y -= 5.;
@@ -149,7 +153,8 @@ fn a_new_touch_stops_the_fling() {
     let stopped = offset(&rt);
     assert!(stopped > 40.);
     rt.set_time(release + 100.);
-    rt.dispatch_touch(Event::PointerDown { x: X, y: Y }).unwrap();
+    rt.dispatch_touch(Event::PointerDown { x: X, y: Y })
+        .unwrap();
     assert!(!rt.needs_frame());
     draw(&mut rt, release + 1_000.);
     assert_eq!(offset(&rt), stopped);
@@ -207,10 +212,12 @@ fn list_bounds(rt: &Runtime<List>) -> Rect {
 fn pulling_past_the_end_stretches_and_release_settles() {
     let mut rt = runtime();
     rt.set_time(0.);
-    rt.dispatch_touch(Event::PointerDown { x: X, y: Y }).unwrap();
+    rt.dispatch_touch(Event::PointerDown { x: X, y: Y })
+        .unwrap();
     // 280 px is 16 px past the limit of 264: stretch = 0.5 * 16 / 120.
     rt.set_time(10.);
-    rt.dispatch_touch(Event::PointerMove { x: X, y: Y - 280. }).unwrap();
+    rt.dispatch_touch(Event::PointerMove { x: X, y: Y - 280. })
+        .unwrap();
     let held = stretch(&mut rt, 20.).expect("held stretch");
     let bounds = list_bounds(&rt);
     let fraction = 0.5 * 16. / 120.;
@@ -224,7 +231,8 @@ fn pulling_past_the_end_stretches_and_release_settles() {
     assert!(stretch(&mut rt, 5_000.).is_some());
 
     rt.set_time(5_000.);
-    rt.dispatch_touch(Event::PointerUp { x: X, y: Y - 280. }).unwrap();
+    rt.dispatch_touch(Event::PointerUp { x: X, y: Y - 280. })
+        .unwrap();
     assert!(rt.needs_frame());
     let half = stretch(&mut rt, 5_150.).expect("settling");
     assert!(half.destination.height < held.destination.height);
@@ -237,10 +245,12 @@ fn pulling_past_the_end_stretches_and_release_settles() {
 fn top_end_anchors_the_stretch_at_the_bottom_and_reduced_motion_turns_it_off() {
     let mut rt = runtime();
     rt.set_time(0.);
-    rt.dispatch_touch(Event::PointerDown { x: X, y: Y }).unwrap();
+    rt.dispatch_touch(Event::PointerDown { x: X, y: Y })
+        .unwrap();
     rt.set_time(10.);
     // Pull down at offset 0.
-    rt.dispatch_touch(Event::PointerMove { x: X, y: Y + 40. }).unwrap();
+    rt.dispatch_touch(Event::PointerMove { x: X, y: Y + 40. })
+        .unwrap();
     let t = stretch(&mut rt, 20.).expect("top stretch");
     let b = list_bounds(&rt);
     assert!(t.destination.height > b.height);
