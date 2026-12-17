@@ -32,7 +32,8 @@ with `Node::text_input_hints`, or on a Material field with
 - While hidden, the runtime keeps the value out of the MicroDOM. The node
   holds dots, so accessibility, devtools and paint never see the value.
   `Application::update` still receives it, and `Runtime::editor` still
-  holds it. Replay events typed into a password field are redacted.
+  holds it. A replay redacts the text and keys typed into a password field.
+  It leaves a composition out and marks the recording incomplete.
 - macOS accessibility publishes a password input role. The web host edits
   in an `<input type="password">` (`type="text"` while shown).
 - `input_mode`, `enter_key_hint`, `autocomplete` and `spellcheck` set the
@@ -65,7 +66,8 @@ selects one character. A dictionary segmenter would add a large dependency.
 
 The count comes from `PointerInput::click_count`. A host that sends
 `Event::PointerDown` without raw pointer input calls
-`Runtime::set_click_count` first.
+`Runtime::set_click_count` first. A replay does not record the count, so it
+replays a double click as two single clicks. Touch has no double tap.
 
 ## Hosts
 
