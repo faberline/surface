@@ -945,6 +945,7 @@ fn value_style(row_distance: f64, neighbor: Color, center: Color) -> (TextStyle,
         font_size: mix(NEIGHBOR.font_size, CENTER.font_size),
         line_height: Some(mix(NEIGHBOR.line_height_px(), CENTER.line_height_px())),
         weight: mix(f32::from(NEIGHBOR.weight), f32::from(CENTER.weight)).round() as u16,
+        letter_spacing: mix(NEIGHBOR.letter_spacing, CENTER.letter_spacing),
         ..NEIGHBOR
     };
     let ink = Color(
