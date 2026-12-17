@@ -12,6 +12,17 @@ pub enum LayoutDirection {
     RightToLeft,
 }
 
+impl LayoutDirection {
+    /// The app's own direction, or else the direction of the host's locale.
+    /// Without either, left to right.
+    pub fn resolve(app: Option<Self>, preferences: surface_app::HostPreferences) -> Self {
+        app.unwrap_or(match preferences.direction {
+            Some(surface_app::TextDirection::RightToLeft) => Self::RightToLeft,
+            _ => Self::LeftToRight,
+        })
+    }
+}
+
 pub const fn start(radius: f32, direction: LayoutDirection) -> Corners {
     match direction {
         LayoutDirection::LeftToRight => Corners::start(radius),

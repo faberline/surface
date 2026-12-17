@@ -457,6 +457,13 @@ impl Theme {
         self
     }
 
+    /// Return a copy of this theme that follows the host's report. A setting
+    /// the host did not report stays as it is.
+    pub fn with_host_preferences(mut self, preferences: surface_app::HostPreferences) -> Self {
+        self.coarse_pointer = preferences.coarse_pointer.or(self.coarse_pointer);
+        self
+    }
+
     /// Return a copy of this theme configured with `scheme`.
     pub fn with_motion_scheme(mut self, scheme: motion::MotionScheme) -> Self {
         self.motion_scheme = scheme;

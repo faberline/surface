@@ -27,6 +27,7 @@ mod frame_input;
 mod frame_paint;
 mod gesture_input;
 mod grid_navigation;
+mod host_preferences;
 mod key_stroke;
 mod keys;
 mod layout_report;
@@ -80,6 +81,7 @@ pub use frame_input::{
     FrameInput, FramePress, FramePressPhase, InputAnimationUpdate, TouchContact,
 };
 pub use gesture_input::{GesturePhase, MagnifyInput, ScrollInput};
+pub use host_preferences::{HostPreferences, TextDirection};
 pub use key_stroke::{KeyOutcome, KeyStroke};
 pub use keys::{Key, KeyPress, Modifiers, Shortcut, TextAction};
 pub use layout_report::{LayoutReport, NodeGeometry};
@@ -1829,6 +1831,13 @@ pub trait Application: 'static {
     fn appearance_changed(&mut self, _appearance: Appearance) -> bool {
         false
     }
+    /// Receive the user's text size, pointer kind and reading direction. The
+    /// host reports them once when it first knows them and again on each
+    /// change. Return true only when the current view must be rebuilt. To
+    /// follow the text size, also return it from [`Self::text_scale`].
+    fn host_preferences_changed(&mut self, _preferences: HostPreferences) -> bool {
+        false
+    }
     /// Advance frame-driven application motion.
     fn animation_frame(&mut self, _frame: AnimationFrame<'_>) -> AnimationUpdate {
         AnimationUpdate::default()
@@ -2177,6 +2186,8 @@ pub struct Runtime<A: Application> {
     view_reads_viewport: std::cell::Cell<bool>,
     appearance: Option<Appearance>,
     appearance_rebuild_pending: bool,
+    host_preferences: HostPreferences,
+    host_preferences_rebuild_pending: bool,
     display_contrast: DisplayContrast,
     animation_rebuild_pending: bool,
     animation_request_next: bool,
@@ -2254,6 +2265,8 @@ impl<A: Application> Runtime<A> {
             view_reads_viewport: std::cell::Cell::new(false),
             appearance: None,
             appearance_rebuild_pending: false,
+            host_preferences: HostPreferences::default(),
+            host_preferences_rebuild_pending: false,
             display_contrast: DisplayContrast::Normal,
             animation_rebuild_pending: false,
             animation_request_next: false,
@@ -2367,6 +2380,32 @@ impl<A: Application> Runtime<A> {
         self.rebuild()?;
         self.appearance_rebuild_pending = false;
         Ok(true)
+    }
+
+    /// Report the host's preferences. Return true when the view was rebuilt
+    /// and a new frame is needed. Repeating the reported value does no work.
+    ///
+    /// If the new view fails validation, the previous view stays and the
+    /// rebuild is tried again on the next call.
+    pub fn host_preferences_changed(
+        &mut self,
+        preferences: HostPreferences,
+    ) -> Result<bool, AppError> {
+        if self.host_preferences != preferences {
+            self.host_preferences = preferences;
+            self.host_preferences_rebuild_pending |= self.app.host_preferences_changed(preferences);
+        }
+        if !self.host_preferences_rebuild_pending {
+            return Ok(false);
+        }
+        self.rebuild()?;
+        self.host_preferences_rebuild_pending = false;
+        Ok(true)
+    }
+
+    /// The last report of the host. Empty until a host reports.
+    pub fn host_preferences(&self) -> HostPreferences {
+        self.host_preferences
     }
 
     /// The most recently accepted host preference, even for an app that
