@@ -35,6 +35,7 @@ mod scrollbar;
 mod shadow;
 mod shape;
 mod style;
+mod text_input;
 mod text_layout;
 mod typography;
 pub use adjustable::AdjustableValue;
@@ -70,6 +71,7 @@ pub use shape::Corners;
 pub use style::{
     Align, Color, Direction, Display, Edges, Insets, Length, Position, Style, Transform2D,
 };
+pub use text_input::{EnterKeyHint, InputMode, PasswordMode, TextInputHints};
 pub use text_layout::{TextCluster, TextLayout};
 pub use typography::{FontFamily, TextScaling, TextSpan, TextStyle};
 

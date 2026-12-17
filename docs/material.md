@@ -1804,7 +1804,7 @@ In Material Gallery, choose 動作 and 填色文字欄位.
 
 ### Password and input hints
 
-`theme.text_fields().with_input_hints(&hints)` applies a
+`theme.text_fields_for(contrast).with_input_hints(&hints)` applies a
 `surface::TextInputHints` to any text field builder. A hidden password also
 masks the value of a disabled field. Put a show or hide button in the
 trailing action and switch `PasswordMode` in application state. See

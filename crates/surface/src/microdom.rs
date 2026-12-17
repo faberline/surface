@@ -310,6 +310,8 @@ pub struct Node {
     pub(crate) text: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     text_input_caret_color: Option<Color>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    input_hints: Option<Box<crate::TextInputHints>>,
     #[serde(skip)]
     presented_text_input_placeholder: Option<PresentedPlaceholder>,
     #[serde(skip)]
@@ -439,6 +441,7 @@ impl Node {
             name: name.into(),
             text: None,
             text_input_caret_color: None,
+            input_hints: None,
             presented_text_input_placeholder: None,
             presented_text_paint_bounds: None,
             presented_text_input_horizontal_inset: 0.,
@@ -845,6 +848,20 @@ impl Node {
                     hint.use_horizontal_offset,
                 )
             })
+    }
+
+    /// Say what a text input is for: a password, or the soft keyboard of a
+    /// web host. Other roles ignore it.
+    pub fn text_input_hints(mut self, hints: crate::TextInputHints) -> Self {
+        if self.role == Role::TextInput {
+            self.input_hints = (hints != crate::TextInputHints::default()).then(|| Box::new(hints));
+        }
+        self
+    }
+
+    /// The hints of a text input, if it has any.
+    pub fn input_hints(&self) -> Option<&crate::TextInputHints> {
+        self.input_hints.as_deref()
     }
 
     /// Set the editable caret's color independently of text and IME ink.
