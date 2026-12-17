@@ -74,7 +74,10 @@ impl Bridge {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(self.stderr()?);
-        let output = tokio::time::timeout(Duration::from_secs(40), command.output())
+        // Command::output replaces the configured stderr file with a pipe.
+        // Keep CLI diagnostics alongside the app and MCP server logs.
+        let child = command.spawn()?;
+        let output = tokio::time::timeout(Duration::from_secs(40), child.wait_with_output())
             .await
             .map_err(|_| anyhow!("jet-bridge {args:?} timed out after 40s"))??;
         if !output.status.success() {
@@ -806,6 +809,24 @@ async fn web_in(env: &Env, options: &WebOptions<'_>, folder: &Path) -> Result<()
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn cli_failures_reach_the_diagnostic_log() {
+        // Use this test binary as a CLI that rejects an unknown flag.
+        let cwd = temp_folder("cli-diagnostic").unwrap();
+        let bridge = Bridge {
+            bin: std::env::current_exe().unwrap(),
+            prefix: Vec::new(),
+            diagnostic: cwd.join("stderr.log"),
+            cwd,
+            chrome_path: None,
+        };
+        let result = bridge.cli(&["--surface-invalid-option"]).await;
+        let diagnostic = std::fs::read_to_string(&bridge.diagnostic).unwrap();
+        std::fs::remove_dir_all(&bridge.cwd).unwrap();
+        assert!(result.is_err());
+        assert!(diagnostic.contains("surface-invalid-option"));
+    }
 
     fn snapshot(bounds: (f64, f64, f64, f64), clip: (f64, f64, f64, f64)) -> Value {
         json!({

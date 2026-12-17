@@ -467,11 +467,20 @@ One command builds every input and runs every suite:
 cap cargo xtask web e2e
 ```
 
-Suites: `smoke`, `ime`, `material`, `bridge-native`,
-`bridge-native-compact`, `bridge-web` and `devtools-native`. Name some to
-run only those. `devtools-native` opens the native gallery window and
-speaks the devtools protocol over raw TCP; see
+The suites are `smoke`, `ime`, `material`, `bridge-native`,
+`bridge-native-compact`, `bridge-web`, `devtools-native` and
+`devtools-headless`. Name some to run only those. `devtools-headless`
+checks PNG output without a window. `devtools-native` opens the native
+gallery window and speaks the devtools protocol over raw TCP. See
 [devtools-protocol.md](devtools-protocol.md#native-transport).
+
+For a failed bridge CLI command, read the suite's `*-stderr.log` under
+the artifacts directory. The native bridge test
+`large_snapshot_reaches_a_slow_reader_as_one_complete_line` checks that
+a 3 MiB response reaches a slow client with its final newline intact.
+On macOS an accepted socket can inherit the listener's nonblocking mode.
+The bridge uses blocking I/O with timeouts for each connected client.
+
 `--no-build` reuses the last build. `SURFACE_CHROME` selects Chrome and
 `SURFACE_CHROME_ARGS` adds browser flags. Each browser suite starts its own
 local HTTP server on a free port; `--url` tests an already running server
