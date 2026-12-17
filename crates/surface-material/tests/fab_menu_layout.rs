@@ -69,6 +69,50 @@ fn a_short_native_list_hugs_content_and_invalid_geometry_leaves_no_list() {
 }
 
 #[test]
+fn nonfinite_or_empty_rectangles_cannot_position_a_trigger_or_list() {
+    let viewport = Rect::new(0., 0., 360., 640.);
+    let anchor = Rect::new(288., 568., 56., 56.);
+    let size = (160., 116.);
+    for invalid in [
+        Rect::new(f32::NAN, 100., 56., 56.),
+        Rect::new(100., f32::INFINITY, 56., 56.),
+        Rect::new(100., 100., 0., 56.),
+        Rect::new(100., 100., 56., -1.),
+        Rect::new(f32::MAX, 100., f32::MAX, 56.),
+        Rect::new(100., f32::MAX, 56., f32::MAX),
+    ] {
+        assert_eq!(place_fab_menu_trigger(invalid, 56., LeftToRight), None);
+        assert_eq!(
+            place_fab_menu_floating(invalid, viewport, size, LeftToRight),
+            None
+        );
+        assert_eq!(
+            place_fab_menu_floating(anchor, invalid, size, RightToLeft),
+            None
+        );
+    }
+    assert_eq!(
+        place_fab_menu_floating(anchor, viewport, (160., 0.), LeftToRight),
+        None
+    );
+}
+
+#[test]
+fn a_clipped_anchor_needs_visible_space_beyond_the_focus_inset() {
+    let viewport = Rect::new(0., 0., 360., 640.);
+    let menu = |x| {
+        let anchor = Rect::new(x, 300., 56., 56.);
+        place_fab_menu_floating(anchor, viewport, (160., 116.), RightToLeft)
+    };
+    // At the right edge the two focus insets would occupy the entire width.
+    assert_eq!(menu(360.), None);
+    assert_eq!(menu(360. - FAB_MENU_LIST_INSET), None);
+    let visible = menu(360. - FAB_MENU_LIST_INSET - 1.).unwrap();
+    assert_eq!(visible.width, 2. * FAB_MENU_LIST_INSET + 1.);
+    assert_eq!(visible.x + visible.width, 360.);
+}
+
+#[test]
 fn web_menu_keeps_four_dp_below_or_flips_and_preserves_safe_bounds() {
     let viewport = Rect::new(10., 20., 300., 360.);
     let top = Rect::new(234., 32., 56., 56.);

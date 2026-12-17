@@ -331,6 +331,59 @@ fn execute_follow_handles_events_stop_timeout_protocol_error_and_client_error() 
 }
 
 #[test]
+fn trace_follow_unsubscribes_when_a_poll_ends_at_the_deadline() {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    struct LastPoll {
+        calls: Rc<RefCell<Vec<String>>>,
+        blank_line: bool,
+        polled: bool,
+    }
+
+    impl Connection for LastPoll {
+        fn call(&mut self, request: &Request) -> Result<Reply, ClientError> {
+            self.calls.borrow_mut().push(request.method.clone());
+            Ok(Reply::ok(request.id, json!({})))
+        }
+
+        fn read_event_line(&mut self, timeout: Duration) -> Result<Option<String>, ClientError> {
+            assert!(!self.polled, "polled again after the deadline");
+            self.polled = true;
+            // Consume the whole remaining poll budget. A blank line takes the
+            // loop back to its deadline check. An idle poll checks it in place.
+            std::thread::sleep(timeout + Duration::from_millis(1));
+            Ok(self.blank_line.then(String::new))
+        }
+    }
+
+    let dir = write_session_file("127.0.0.1:1", "tok");
+    let path = dir.path().join("session.json").display().to_string();
+    for blank_line in [false, true] {
+        let calls = Rc::new(RefCell::new(Vec::new()));
+        let mut out = Vec::new();
+        let mut err = Vec::new();
+        let code = run_with(
+            &strings(&["trace", "follow", "--timeout-ms", "10"]),
+            Some(path.clone()),
+            &mut std::io::empty(),
+            &mut out,
+            &mut err,
+            &mut |_| {
+                Ok(Box::new(LastPoll {
+                    calls: Rc::clone(&calls),
+                    blank_line,
+                    polled: false,
+                }))
+            },
+        );
+        assert_eq!(code, 0);
+        assert!(out.is_empty() && err.is_empty());
+        assert_eq!(*calls.borrow(), ["Trace.subscribe", "Trace.unsubscribe"]);
+    }
+}
+
+#[test]
 fn native_tcp_covers_read_event_line_id_mismatch_and_truncated_reply() {
     // 1. Live loopback TCP server pushing an event line, then EOF, plus timeout.
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
