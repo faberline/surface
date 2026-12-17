@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
 export CARGO_BUILD_JOBS=2
 cap cargo xtask provenance
+cap cargo xtask coverage
 cap cargo fmt --all --check
 cap cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cap cargo test --locked --workspace --all-features

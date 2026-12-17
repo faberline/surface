@@ -204,10 +204,7 @@ mod tests {
         })
     }
 
-    const FILES: &[&str] = &[
-        "docs/stitch-md3/buttons.md",
-        "crates/a/tests/t.rs",
-    ];
+    const FILES: &[&str] = &["docs/stitch-md3/buttons.md", "crates/a/tests/t.rs"];
 
     fn check(v: &Value) -> Vec<String> {
         problems(&tree(FILES), &v.to_string())
@@ -230,7 +227,10 @@ mod tests {
     #[test]
     fn missing_stitch_audit_link_fails() {
         let mut v = good();
-        v["families"][0].as_object_mut().unwrap().remove("stitch_audit");
+        v["families"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("stitch_audit");
         assert!(has(&check(&v), "stitch_audit"));
     }
 
@@ -302,7 +302,10 @@ mod tests {
     #[test]
     fn missing_track_fails() {
         let mut v = good();
-        v["families"][0]["tracks"].as_object_mut().unwrap().remove("html");
+        v["families"][0]["tracks"]
+            .as_object_mut()
+            .unwrap()
+            .remove("html");
         assert!(has(&check(&v), "html"));
     }
 
