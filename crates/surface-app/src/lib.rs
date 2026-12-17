@@ -115,6 +115,7 @@ pub use virtual_list::{
 
 type ContourPainter = Box<dyn Fn() -> FillContour>;
 type PaintTransformPainter = Box<dyn Fn() -> Option<PaintTransform>>;
+type SubtreeTransformPainter = Box<dyn Fn(Rect) -> Option<PaintTransform>>;
 
 #[derive(Clone, Copy)]
 enum SingleLineVerticalPlacement {
@@ -214,7 +215,7 @@ pub struct View<M> {
     modal_descendants_only: bool,
     modal_panel_opacity: Option<Box<dyn Fn() -> f32>>,
     modal_panel_transform: Option<PaintTransformPainter>,
-    subtree_transform: Option<PaintTransformPainter>,
+    subtree_transform: Option<SubtreeTransformPainter>,
     rare: Option<Box<Rare<M>>>,
 }
 /// The fields that few views set. A view allocates them on first use, so
@@ -1642,6 +1643,16 @@ impl<M> View<M> {
     pub fn paint_subtree_transform(
         mut self,
         transform: impl Fn() -> Option<PaintTransform> + 'static,
+    ) -> Self {
+        self.subtree_transform = Some(Box::new(move |_| transform()));
+        self
+    }
+
+    /// Like [`Self::paint_subtree_transform`]. The painter receives this
+    /// view's measured bounds in the current frame.
+    pub fn paint_subtree_transform_with_bounds(
+        mut self,
+        transform: impl Fn(Rect) -> Option<PaintTransform> + 'static,
     ) -> Self {
         self.subtree_transform = Some(Box::new(transform));
         self

@@ -87,6 +87,13 @@ impl PressObservation {
         self.discard_if_unused();
     }
 
+    /// The accepted press came from a touch contact.
+    fn mark_ripple_touch(&mut self) {
+        if let Some(ripple) = self.current.as_mut().and_then(|p| p.ripple.as_mut()) {
+            ripple.touch = true;
+        }
+    }
+
     pub(crate) fn clear_ripple(&mut self) {
         if let Some(press) = &mut self.current {
             press.ripple = None;
@@ -288,6 +295,7 @@ impl<A: Application> Runtime<A> {
                     PointerPolicy::Normal
                 };
                 let changed = self.dispatch_event(event, policy)?;
+                self.press_observation.mark_ripple_touch();
                 self.touch = Some(ActiveTouch {
                     generation: std::rc::Rc::new(()),
                     contact: TouchContact {
