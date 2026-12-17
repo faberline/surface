@@ -82,7 +82,9 @@ exposes the generated color roles. The older fields remain available.
   Under `Auto`, desktop fine pointers use compact visual hit bounds (down to
   `28 dp`) to prevent mis-hits in dense toolbars, settings dialogs, and
   tables, while coarse touch pointers keep a `48 × 48 dp` accessible target.
-  Tell the theme the pointer kind with `Theme::with_coarse_pointer(bool)`.
+  Tell the theme the pointer kind with `Theme::with_coarse_pointer(bool)`,
+  or pass the host's report to `Theme::with_host_preferences`; see
+  [Host preferences](host-preferences.md).
   Without it, `Auto` treats `Density::Standard` as touch-first (`48 dp`) and
   denser scales as fine-pointer layouts. HTML uses
   `@media (pointer: coarse | fine | none)`.
@@ -3079,14 +3081,48 @@ reversal and Reduce Motion. Browser preferences are emulated, and the
 native test injects Reduce Motion. Neither proves an operating system
 preference notification.
 
+## Select accessibility
+
+`Theme::select` is exposed as a combobox with a listbox, on macOS and on the
+web. Keyboard and pointer behavior are the same as before, and the base
+roles stay `Button`, `Menu` and `MenuItem`. The accessibility projection
+reads an opt-in choice role instead:
+
+| Node | Exposed as | State |
+| --- | --- | --- |
+| Trigger | combobox, named by the field label | value = selected label, expanded, controls the open listbox |
+| Popup | listbox, named by the field label | |
+| Option | option | selected, disabled |
+
+While the list is open, Surface focus is on the active option. On macOS the
+accessibility focus is that option. On the web, DOM focus stays on the
+combobox and `aria-activedescendant` names the active option, as the WAI-ARIA
+select-only combobox pattern does. Keys pressed on the combobox act on the
+active option.
+
+A custom control opts in with `Node::combobox_semantics`,
+`Node::listbox_semantics` and `Node::option_semantics`. The listbox must be a
+sibling of the combobox. New choice roles are flags, not new `Role` variants,
+so code that matches on `Role` keeps compiling.
+
 ## Tabs
 
 Keep one selected stable ID and one `TabBarMotion` per bar in the app.
 Pass them to `Theme::tab_bar` with a unique bar ID and named items.
 Each item has its own stable tab and panel ID and sends one selection
 message. The app sets the selected ID when it accepts the message.
-Set `TabActivation::Manual` for panels that take time to open. Automatic
-activation loads the panel when arrow navigation moves focus.
+`TabActivation::Manual` is the default: arrow keys move focus, and `Enter`
+or `Space` selects. Use `TabActivation::Automatic` only when every panel can
+be shown at once; it selects when arrow navigation moves focus.
+
+The default stays `Manual` for three reasons:
+
+- WAI-ARIA APG recommends automatic activation only when panels display
+  without noticeable delay. The library cannot know that; the app can.
+- material-web has the same default. Its `md-tabs` selects on arrow focus
+  only with `auto-activate`, which is off by default.
+- A change of default would change what existing apps load and commit on an
+  arrow key.
 
 Use a fixed bar when each equal cell can keep its 48 dp minimum.
 Supply the width that the caller's layout gives the bar. Choose the
