@@ -511,7 +511,11 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
             .corners(shape::FULL)
             .state_layer(ink);
         visual.min_height = 40.;
-        let paint = View::new(self.row(Node::new(Role::Group, "").styled(visual)))
+        let paint = View::new(self.row(
+            Node::new(Role::Group, "")
+                .state_layer_alphas(20, 26, 26)
+                .styled(visual),
+        ))
             .children([caption, arrow])
             .without_interaction(None);
         let mut target = Style::row()

@@ -989,6 +989,7 @@ impl Theme {
         View::new(
             Node::new(Role::Tab, text)
                 .id(id)
+                .state_layer_alphas(20, 26, 26)
                 .selected(state.selected)
                 .disabled(state.disabled)
                 .styled(
@@ -1624,6 +1625,7 @@ impl Theme {
         let indicator = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{id}-indicator"))
+                .state_layer_alphas(20, 26, 26)
                 .styled(
                     navigation_indicator(self, 56., state.selected)
                         .state_layer(self.colors.on_secondary_container),
@@ -1633,6 +1635,7 @@ impl Theme {
         View::new(
             Node::new(Role::Button, name)
                 .id(id)
+                .state_layer_alphas(20, 26, 26)
                 .selected(state.selected)
                 .disabled(state.disabled)
                 .styled(
@@ -1682,6 +1685,7 @@ impl Theme {
         View::new(
             Node::new(Role::Button, name)
                 .id(id)
+                .state_layer_alphas(20, 26, 26)
                 .selected(state.selected)
                 .disabled(state.disabled)
                 .styled(
@@ -2505,6 +2509,7 @@ impl Theme {
                 View::new(
                     Node::new(Role::Button, "Clear")
                         .id(format!("{id}-clear"))
+                        .state_layer_alphas(20, 26, 26)
                         .styled(
                             Style::row()
                                 .align(Align::Center)

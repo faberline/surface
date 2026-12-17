@@ -715,7 +715,9 @@ pub(crate) fn date_icon_button<M>(
         )
     };
     let paint = View::new(
-        Node::new(Role::Group, "").styled(centered(40., 40.).corners(shape::FULL).state_layer(ink)),
+        Node::new(Role::Group, "")
+            .state_layer_alphas(20, 26, 26)
+            .styled(centered(40., 40.).corners(shape::FULL).state_layer(ink)),
     )
     .children([icon.vector().view(VectorIconSize::Dp24, ink)])
     .without_interaction(None);
@@ -735,7 +737,7 @@ pub(crate) fn disabled_ink(theme: &Theme) -> Color {
 }
 
 pub(crate) fn button<M>(node: Node, message: Option<M>) -> View<M> {
-    let view = View::new(node.disabled(message.is_none()));
+    let view = View::new(node.state_layer_alphas(20, 26, 26).disabled(message.is_none()));
     if let Some(message) = message {
         view.on_press(message)
             .accessible_activation()

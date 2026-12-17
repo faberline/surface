@@ -183,7 +183,7 @@ impl Theme {
             .styled(style)
             .focus_color(Color::TRANSPARENT)
             .keyboard_focus_only()
-            .state_layer_alphas(20, 20, 26)
+            .state_layer_alphas(20, 26, 26)
             .press_ripple(None);
         if options.direction == LayoutDirection::RightToLeft {
             opener = opener.reverse_row();

@@ -777,6 +777,7 @@ impl<M: Clone + 'static> Picker<'_, '_, M> {
             self.row(
                 Node::new(Role::Button, name)
                     .id(self.id("month"))
+                    .state_layer_alphas(20, 26, 26)
                     .styled(style),
             ),
         )
