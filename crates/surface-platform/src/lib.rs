@@ -41,6 +41,7 @@ mod wake;
 mod web_accessibility;
 #[cfg(any(target_arch = "wasm32", test))]
 mod web_contrast;
+mod host_preferences;
 #[cfg(target_arch = "wasm32")]
 mod web_dom;
 #[cfg(target_arch = "wasm32")]

@@ -722,6 +722,86 @@ mod tests {
     }
 
     #[test]
+    fn a_select_is_a_combobox_with_a_listbox_and_an_active_option() {
+        struct Form {
+            open: bool,
+        }
+
+        impl Application for Form {
+            type Message = ();
+
+            fn update(&mut self, (): ()) {}
+
+            fn view(&self) -> View<()> {
+                let anchor = surface_material::MenuAnchor::from_rect(
+                    surface::Rect::new(20., 20., 280., 56.),
+                    surface::Rect::new(0., 0., 800., 600.),
+                )
+                .unwrap();
+                let select = surface_material::Theme::light().select(
+                    surface_material::SelectOptions::new("region", "Region")
+                        .with_selected(Some("eu"))
+                        .with_open(self.open),
+                    [
+                        surface_material::SelectOption::new("ap", "Asia Pacific"),
+                        surface_material::SelectOption::new("eu", "Europe"),
+                    ],
+                    (),
+                    |_| (),
+                    (),
+                    &surface_material::SelectMeasurement::new().with_anchor(anchor),
+                );
+                View::new(SurfaceNode::new(SurfaceRole::Window, "Form")).children([select])
+            }
+        }
+
+        struct Metrics;
+        impl TextMeasurer for Metrics {
+            fn measure(&mut self, text: &str, size: f32, _: Option<f32>) -> (f32, f32) {
+                (text.chars().count() as f32 * size * 0.6, size * 1.4)
+            }
+        }
+
+        fn find(update: &TreeUpdate, role: Role) -> Vec<(NodeId, &Node)> {
+            update
+                .nodes
+                .iter()
+                .filter(|(_, node)| node.role() == role)
+                .map(|(id, node)| (*id, node))
+                .collect()
+        }
+
+        for open in [false, true] {
+            let mut runtime = surface_app::Runtime::new(Form { open }).unwrap();
+            runtime.render(800., 600., &mut Metrics).unwrap();
+            let update = Tree::default().update(runtime.accessibility_frame().unwrap(), 1.);
+            let combobox = find(&update, Role::ComboBox);
+            assert_eq!(combobox.len(), 1);
+            let combobox = combobox[0].1;
+            assert_eq!(combobox.label(), Some("Region"));
+            assert_eq!(combobox.value(), Some("Europe"));
+            assert_eq!(combobox.is_expanded(), Some(open));
+            assert_eq!(combobox.has_popup(), Some(HasPopup::Listbox));
+            assert!(combobox.children().is_empty());
+            let listbox = find(&update, Role::ListBox);
+            assert_eq!(listbox.len(), usize::from(open));
+            if !open {
+                continue;
+            }
+            assert_eq!(listbox[0].1.label(), Some("Region"));
+            assert_eq!(combobox.controls(), [listbox[0].0]);
+            let options = find(&update, Role::ListBoxOption);
+            assert_eq!(options.len(), 2);
+            let active = options
+                .iter()
+                .find(|(_, node)| node.label() == Some("Europe"))
+                .unwrap();
+            assert_eq!(active.1.is_selected(), Some(true));
+            assert_eq!(update.focus, active.0);
+        }
+    }
+
+    #[test]
     fn native_tabs_link_only_the_mounted_panel_to_the_projected_tab() {
         #[derive(Clone, Copy)]
         struct Tabs {
