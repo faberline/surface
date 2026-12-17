@@ -1324,7 +1324,7 @@ impl<A: Application> Host<A> {
                 follow_focus = true;
                 Ok(true)
             }
-            Action::ReleaseKey(key) => Ok(runtime.release_key(&key)),
+            Action::ReleaseKey(key) => runtime.try_release_key(&key),
         });
         if follow_focus {
             if let Some(tree) = &mut self.web_accessibility {
@@ -2179,16 +2179,21 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed => {
                 self.key_input(event_loop, event);
             }
-            WindowEvent::KeyboardInput { event, .. }
-                if matches!(
-                    key_route::from_winit(&event.logical_key),
-                    Some(Key::Space | Key::Enter)
-                ) =>
+            // A synthetic release comes from a focus loss, not from the user,
+            // so it must not activate. The blur that follows cancels the press.
+            WindowEvent::KeyboardInput {
+                event,
+                is_synthetic: false,
+                ..
+            } if matches!(
+                key_route::from_winit(&event.logical_key),
+                Some(Key::Space | Key::Enter)
+            ) =>
             {
                 let key = key_route::from_winit(&event.logical_key).unwrap();
                 #[cfg(target_arch = "wasm32")]
                 self.flush_held_key(event_loop);
-                self.dispatch_input(event_loop, |runtime| Ok(runtime.release_key(&key)));
+                self.dispatch_input(event_loop, |runtime| runtime.try_release_key(&key));
             }
             #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::Ime(event) => {

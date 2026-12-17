@@ -669,6 +669,7 @@ impl Theme {
                 )
                 .without_interaction(None)])
                 .on_press(dismiss)
+                .suppress_repeated_activation()
                 .accessible_activation()
                 .protect_composition_on_press()
                 .cursor(CursorStyle::Pointer)
@@ -904,6 +905,7 @@ impl Theme {
             }
         }
         .on_press(item.message)
+        .suppress_repeated_activation()
         .accessible_activation();
         if item.state.disabled {
             view

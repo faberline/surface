@@ -386,6 +386,7 @@ fn manual_radio_entry_projection_and_keyboard_match_material() {
     projected_key(&mut runtime, Key::Enter, false);
     projected_key(&mut runtime, Key::Enter, true);
     projected_key(&mut runtime, Key::Space, false);
+    runtime.key_released(&Key::Space);
     assert_eq!(runtime.app().requests, [0, 0, 0]);
     assert!(runtime.app().selection[2]);
     draw(&mut runtime);
@@ -852,6 +853,7 @@ fn clearable_radio_can_select_clear_and_keep_real_accessible_activation() {
     );
     tab(&mut runtime, false, "walk");
     projected_key(&mut runtime, Key::Space, false);
+    runtime.key_released(&Key::Space);
     assert!(runtime.app().selection[0]);
     draw(&mut runtime);
     projected_key(&mut runtime, Key::Enter, false);

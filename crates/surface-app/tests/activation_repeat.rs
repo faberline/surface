@@ -139,9 +139,11 @@ fn projected_route_consumes_repeated_activation_with_a_current_target() {
         assert!(runtime
             .accessibility_key(&target, &press.clone().with_repeat(repeat), Event::Activate)
             .unwrap());
-        assert_eq!(runtime.app().presses, 1);
+        assert_eq!(runtime.app().presses, 0);
         assert_eq!(runtime.focused(), Some("guarded"));
     }
+    runtime.key_released(&Key::Space);
+    assert_eq!(runtime.app().presses, 1);
 }
 
 #[test]

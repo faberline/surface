@@ -507,7 +507,7 @@ fn a_drag_claim_cancels_the_stock_wave_and_its_activation() {
 }
 
 #[test]
-fn enter_and_space_start_center_ripple_activate_on_down_and_fade_on_release() {
+fn enter_and_space_start_center_ripple_and_fade_on_release() {
     for key in [Key::Enter, Key::Space] {
         let mut runtime = Runtime::new(App {
             distinct_press_ink: true,
@@ -521,11 +521,9 @@ fn enter_and_space_start_center_ripple_activate_on_down_and_fade_on_release() {
         let center = (bounds.x + bounds.width / 2., bounds.y + bounds.height / 2.);
 
         key_down(&mut runtime, key.clone(), false);
-        assert_eq!(
-            runtime.app().taps,
-            1,
-            "activation stays on key down for {key:?}"
-        );
+        // Enter activates on key down, Space on release (#448).
+        let taps_while_held = usize::from(key == Key::Enter);
+        assert_eq!(runtime.app().taps, taps_while_held, "{key:?}");
 
         let first = frame(&mut runtime, 1000.);
         assert!(wave(&first).is_none());

@@ -433,7 +433,7 @@ fn each_enabled_button_tabs_in_reading_order_and_only_caller_changes_the_page() 
                 .unwrap()
                 .focus_target(id(&runtime, "alerts"))
                 .unwrap();
-            let key = KeyPress::new(control, Modifiers::default());
+            let key = KeyPress::new(control.clone(), Modifiers::default());
             assert!(runtime
                 .accessibility_key(&focus, &key, Event::Activate)
                 .unwrap());
@@ -448,6 +448,7 @@ fn each_enabled_button_tabs_in_reading_order_and_only_caller_changes_the_page() 
                 .accessibility_key(&current, &key.with_repeat(true), Event::Activate)
                 .unwrap());
             assert_eq!(runtime.app().received.len(), before_repeat);
+            runtime.key_released(&control);
         }
         assert_eq!(runtime.app().received, [3, 3]);
         assert_eq!(runtime.app().selected, if accept { 3 } else { 0 });
@@ -738,6 +739,7 @@ fn medium_reuses_trusted_focus_pointer_and_controlled_state() {
     assert!(runtime
         .accessibility_key(&action, &key, Event::Activate)
         .unwrap());
+    runtime.key_released(&Key::Space);
     assert_eq!(runtime.app().received, [2]);
     runtime.render_extended(839., 300., &mut Fonts).unwrap();
     let action = runtime

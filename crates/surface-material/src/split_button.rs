@@ -388,6 +388,7 @@ fn button<M>(
     } else {
         button
             .on_press(message)
+            .suppress_repeated_activation()
             .accessible_activation()
             .protect_composition_on_press()
             .cursor(CursorStyle::Pointer)
@@ -1000,6 +1001,9 @@ fn menu_item<M>(
     match (item.disabled, options.web_fab) {
         (true, true) => control.focus_disabled_menu_item(),
         (true, false) => control,
-        (false, _) => control.on_press(item.on_press).accessible_activation(),
+        (false, _) => control
+            .on_press(item.on_press)
+            .suppress_repeated_activation()
+            .accessible_activation(),
     }
 }

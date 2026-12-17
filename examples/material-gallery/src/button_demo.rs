@@ -845,17 +845,16 @@ mod tests {
         for (index, sample) in TOGGLES.iter().enumerate() {
             tab(&mut runtime, WIDE, sample.id);
             let before = bounds(&runtime, sample.id);
+            let held = if index % 2 == 0 {
+                Key::Space
+            } else {
+                Key::Enter
+            };
             for repeat in [false, true, true] {
-                key(
-                    &mut runtime,
-                    if index % 2 == 0 {
-                        Key::Space
-                    } else {
-                        Key::Enter
-                    },
-                    repeat,
-                );
+                key(&mut runtime, held.clone(), repeat);
             }
+            runtime.key_released(&held);
+            draw(&mut runtime, WIDE);
             let app = &runtime.app().button_demo;
             assert_eq!(app.counts[sample.id], 1);
             assert!(app.checked[sample.id]);
