@@ -2426,7 +2426,10 @@ fn read_only_selects_without_edits_and_disabled_leaves_the_tab_order() {
 fn input_hints_reach_the_editor_and_mask_a_disabled_password() {
     use surface::{PasswordMode, TextInputHints};
     let hints = TextInputHints::new().password(PasswordMode::Hidden);
-    for editability in [TextFieldEditability::Editable, TextFieldEditability::Disabled] {
+    for editability in [
+        TextFieldEditability::Editable,
+        TextFieldEditability::Disabled,
+    ] {
         let mut options = OutlinedTextFieldOptions::new("secret", "Password", "s3cret");
         options.editability = editability;
         struct App<F>(F);

@@ -27,7 +27,8 @@ mod macos_layer;
 #[cfg(target_os = "macos")]
 mod macos_menu;
 mod motion;
-#[cfg(not(target_arch = "wasm32"))]
+// The web host uses only its click count.
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 mod pointer_route;
 #[cfg(any(target_arch = "wasm32", test))]
 mod press_guard;
@@ -358,7 +359,6 @@ struct Host<A: Application> {
     mods: key_order::Mods,
     #[cfg(target_os = "macos")]
     left_alt: bool,
-    #[cfg(not(target_arch = "wasm32"))]
     route: pointer_route::PointerRoute,
     #[cfg(target_arch = "wasm32")]
     key_order: key_order::KeyOrder<winit::event::KeyEvent>,
@@ -440,7 +440,6 @@ impl<A: Application> Host<A> {
             mods: key_order::Mods::default(),
             #[cfg(target_os = "macos")]
             left_alt: false,
-            #[cfg(not(target_arch = "wasm32"))]
             route: pointer_route::PointerRoute::default(),
             #[cfg(target_arch = "wasm32")]
             key_order: key_order::KeyOrder::new(),
@@ -1097,6 +1096,19 @@ impl<A: Application> Host<A> {
         }
         None
     }
+    /// Draw when the caret is due to blink. Returns the time until then.
+    fn poll_caret_blink(&mut self) -> Option<std::time::Duration> {
+        let deadline = self.runtime.try_borrow().ok()?.caret_blink_deadline_ms()?;
+        if !self.can_wake_on_redraw() {
+            return None;
+        }
+        let left = deadline - self.clock.now_ms()?;
+        if left > 0. {
+            return Some(std::time::Duration::from_secs_f64(left / 1000.));
+        }
+        self.window.as_ref()?.request_redraw();
+        None
+    }
     /// Run the app's wake hook and rebuild. False after a failure.
     fn run_app_wake(&mut self, event_loop: &ActiveEventLoop) -> bool {
         let result = self.runtime.borrow_mut().wake();
@@ -1404,6 +1416,16 @@ impl<A: Application> Host<A> {
                 .as_ref()
                 .filter(|i| !i.read_only)
                 .map(|i| i.id.clone());
+            let password = self
+                .runtime
+                .borrow()
+                .focused_input_hints()
+                .is_some_and(|hints| hints.password != surface::PasswordMode::Off);
+            window.set_ime_purpose(if password {
+                winit::window::ImePurpose::Password
+            } else {
+                winit::window::ImePurpose::Normal
+            });
             let allowed = target.is_some();
             for allowed in self.ime.focus(target) {
                 window.set_ime_allowed(allowed);
@@ -1906,6 +1928,10 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             (Some(a), Some(b)) => Some(a.min(b)),
             (a, b) => a.or(b),
         };
+        let sleep = match (sleep, self.poll_caret_blink()) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
         #[cfg(not(target_arch = "wasm32"))]
         event_loop.set_control_flow(wake_control_flow(sleep));
         #[cfg(target_arch = "wasm32")]
@@ -2050,6 +2076,20 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                 }
                 let (x, y) = self.pointer;
                 let down = state == ElementState::Pressed;
+                // The web route sends no raw pointer input. Count the clicks.
+                let clicks = self
+                    .route
+                    .raw_mouse(
+                        surface_app::PointerButton::Primary,
+                        down,
+                        self.mods,
+                        self.pointer,
+                        self.clock.now_ms(),
+                    )
+                    .click_count;
+                if down {
+                    self.runtime.borrow_mut().set_click_count(clicks);
+                }
                 if !down {
                     if let Some(capture) = &self.web_pointer_capture {
                         capture.mouse_up();
@@ -2356,6 +2396,12 @@ fn run_native<A: Application>(
     #[cfg(not(target_os = "macos"))]
     if motion::reduced_motion_from_env() {
         runtime.borrow_mut().set_reduced_motion(true);
+    }
+    #[cfg(target_os = "macos")]
+    if let Some(interval) = motion::mac_caret_blink_ms() {
+        runtime
+            .borrow_mut()
+            .set_caret_blink_interval(Some(interval));
     }
     #[cfg(target_os = "macos")]
     let mac_display_options = {
