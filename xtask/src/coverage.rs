@@ -6,13 +6,142 @@ use std::path::Path;
 
 use crate::workspace::Workspace;
 
+const TRACKS: [&str; 3] = ["canvas_native", "canvas_web", "html"];
+const STATUSES: [&str; 4] = ["complete", "partial", "declared", "none"];
+const PIN_PREFIX: &str = "https://github.com/faberline/surface/tree/";
+
+fn is_pinned(link: &str) -> bool {
+    link.strip_prefix(PIN_PREFIX).is_some_and(|rest| {
+        let sha = rest.split(['/', '#']).next().unwrap_or("");
+        sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit())
+    })
+}
+
+/// Relative file targets of Markdown links in `text`. They resolve against `docs/`.
+fn relative_links(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    while let Some(i) = rest.find("](") {
+        rest = &rest[i + 2..];
+        let Some(j) = rest.find(')') else { break };
+        let target = rest[..j].split('#').next().unwrap_or("");
+        if !target.is_empty() && !target.contains("://") && !target.starts_with("mailto:") {
+            out.push(target.to_string());
+        }
+        rest = &rest[j..];
+    }
+    out
+}
+
+fn collect_strings<'a>(value: &'a Value, out: &mut Vec<&'a str>) {
+    match value {
+        Value::String(s) => out.push(s),
+        Value::Array(a) => a.iter().for_each(|v| collect_strings(v, out)),
+        Value::Object(o) => o.values().for_each(|v| collect_strings(v, out)),
+        _ => {}
+    }
+}
+
+fn check_track(root: &Path, id: &str, name: &str, track: &Value, found: &mut Vec<String>) {
+    let at = format!("{id}.{name}");
+    let status = track.get("status").and_then(Value::as_str).unwrap_or("");
+    if !STATUSES.contains(&status) {
+        found.push(format!("{at}: unknown status `{status}`"));
+        return;
+    }
+    let evidence: Vec<&str> = track
+        .get("evidence")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default();
+    let (mut repo_test, mut run) = (false, false);
+    for item in &evidence {
+        if item.starts_with("https://") {
+            if is_pinned(item) {
+                run = true;
+            } else {
+                found.push(format!("{at}: link is not pinned to a commit: {item}"));
+            }
+        } else if root.join(item).is_file() {
+            if item.contains("/tests/") {
+                repo_test = true;
+            }
+            if item.starts_with("docs/evidence/") {
+                run = true;
+            }
+        } else {
+            found.push(format!("{at}: evidence file does not exist: {item}"));
+        }
+    }
+    match status {
+        "complete" if !(repo_test && run) => found.push(format!(
+            "{at}: `complete` needs a test file in the repo and a pinned run"
+        )),
+        "partial" if evidence.is_empty() => {
+            found.push(format!("{at}: `partial` needs at least one evidence entry"))
+        }
+        _ => {}
+    }
+}
+
 /// Return one message for each problem in `json`. Paths resolve against `root`.
-pub fn problems(_root: &Path, _json: &str) -> Vec<String> {
-    Vec::new()
+pub fn problems(root: &Path, json: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let Ok(doc) = serde_json::from_str::<Value>(json) else {
+        return vec!["file is not valid JSON".into()];
+    };
+    if doc
+        .get("not_run")
+        .and_then(Value::as_array)
+        .is_none_or(|a| a.is_empty())
+    {
+        found.push("`not_run` must list what no run covers".into());
+    }
+    let families = doc
+        .get("families")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    let mut seen = std::collections::HashSet::new();
+    for row in families {
+        let id = row.get("id").and_then(Value::as_str).unwrap_or("?");
+        if !seen.insert(id) {
+            found.push(format!("{id}: duplicate family id"));
+        }
+        let spec_ok = row
+            .get("spec")
+            .and_then(Value::as_str)
+            .is_some_and(|s| s.starts_with("https://m3.material.io/"));
+        if !spec_ok {
+            found.push(format!("{id}: spec must be an m3.material.io link"));
+        }
+        match row.get("stitch_audit").and_then(Value::as_str) {
+            None => found.push(format!("{id}: stitch_audit link is missing")),
+            Some(path) if !root.join(path).is_file() => {
+                found.push(format!("{id}: stitch_audit file does not exist: {path}"))
+            }
+            Some(_) => {}
+        }
+        let mut texts = Vec::new();
+        collect_strings(row, &mut texts);
+        for text in texts {
+            for target in relative_links(text) {
+                if !root.join("docs").join(&target).exists() {
+                    found.push(format!("{id}: linked file does not exist: {target}"));
+                }
+            }
+        }
+        for name in TRACKS {
+            match row.get("tracks").and_then(|t| t.get(name)) {
+                Some(track) => check_track(root, id, name, track, &mut found),
+                None => found.push(format!("{id}: track `{name}` is missing")),
+            }
+        }
+    }
+    found
 }
 
 pub fn run(ws: &Workspace) -> Result<()> {
-    let _: Option<Value> = None;
     let path = ws.root.join("docs/material-coverage.json");
     let json = std::fs::read_to_string(&path)?;
     let found = problems(&ws.root, &json);
