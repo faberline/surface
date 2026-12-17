@@ -98,18 +98,29 @@ fn normal_key_route_keeps_one_press_per_hold_and_leaves_legacy_and_arrows_alone(
         let press = key(activation);
         assert!(!runtime.key(&press).unwrap());
         assert!(runtime.dispatch(Event::Activate).unwrap());
+        let held_presses = usize::from(press.key == Key::Enter);
+        assert_eq!(runtime.app().presses, held_presses);
         let repeat = press.with_repeat(true);
         assert!(runtime.key(&repeat).unwrap());
         assert!(runtime.key(&repeat).unwrap());
-        assert_eq!(runtime.app().presses, 1);
+        assert_eq!(runtime.app().presses, held_presses);
         assert_eq!(runtime.focused(), Some("guarded"));
+        runtime.key_released(&repeat.key);
+        assert_eq!(runtime.app().presses, 1);
 
         assert!(!runtime.key(&key(Key::ArrowDown).with_repeat(true)).unwrap());
         assert!(runtime.dispatch(select_next()).unwrap());
         assert_eq!(runtime.focused(), Some("legacy"));
-        assert!(!runtime.key(&repeat).unwrap());
-        assert!(runtime.dispatch(Event::Activate).unwrap());
-        assert_eq!(runtime.app().presses, 2);
+        // `legacy` did not opt in: a repeated Enter still activates it. A
+        // repeated Space never does, because Space acts on release (#448).
+        if repeat.key == Key::Space {
+            assert!(runtime.key(&repeat).unwrap());
+            assert_eq!(runtime.app().presses, 1);
+        } else {
+            assert!(!runtime.key(&repeat).unwrap());
+            assert!(runtime.dispatch(Event::Activate).unwrap());
+            assert_eq!(runtime.app().presses, 2);
+        }
     }
 }
 
