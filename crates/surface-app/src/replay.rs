@@ -313,9 +313,15 @@ impl ReplayRecorder {
         self.now_ms = now_ms;
     }
 
-    pub(crate) fn record_event(&mut self, event: &Event) {
+    /// `private` is true while a password field has the focus.
+    pub(crate) fn record_event(&mut self, event: &Event, private: bool) {
+        // A composition has no redacted form, so leave it out of the replay.
+        if private && matches!(event, Event::Ime(_) | Event::ImeFor { .. }) {
+            self.complete = false;
+            return;
+        }
         let mut proto = devtools_input::from_app_event(event);
-        if self.header.redacted {
+        if self.header.redacted || private {
             proto = redact_input_event(proto);
         }
         self.steps.push(ReplayStepLine {
@@ -324,9 +330,9 @@ impl ReplayRecorder {
         });
     }
 
-    pub(crate) fn record_key(&mut self, press: &KeyPress) {
+    pub(crate) fn record_key(&mut self, press: &KeyPress, private: bool) {
         let mut key = ReplayKey::from_key(&press.key);
-        if self.header.redacted {
+        if self.header.redacted || private {
             if let ReplayKey::Character(_) = key {
                 key = ReplayKey::Character("*".to_owned());
             }

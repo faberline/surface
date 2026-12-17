@@ -1,10 +1,40 @@
-//! CSS for the hidden IME textarea. One line box equals the caret line.
+//! CSS and attributes of the hidden text element. One line box equals the
+//! caret line.
+use surface::{PasswordMode, TextInputHints};
+
 pub(crate) const BASE_CSS: &str = "position:fixed;opacity:0;width:320px;padding:0;margin:0;border:0;resize:none;pointer-events:none;overflow:hidden;white-space:pre;z-index:-1;";
 
 /// `left`/`top` are CSS pixels (canvas rect + caret x/y). `height` is the caret height.
 pub(crate) fn caret_css(left: f64, top: f64, height: f32) -> String {
     let h = height.max(1.0);
     format!("{BASE_CSS}left:{left}px;top:{top}px;height:{h}px;line-height:{h}px;font-size:{h}px;")
+}
+
+/// What the web host sets on its text element for one field.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct FieldAttributes {
+    /// The `type` of an `<input>`. `None` keeps the `<textarea>`.
+    pub input_type: Option<&'static str>,
+    pub input_mode: &'static str,
+    pub enter_key_hint: Option<&'static str>,
+    pub autocomplete: String,
+    pub spellcheck: bool,
+}
+
+pub(crate) fn field_attributes(hints: Option<&TextInputHints>) -> FieldAttributes {
+    let default = TextInputHints::new();
+    let hints = hints.unwrap_or(&default);
+    FieldAttributes {
+        input_type: match hints.password {
+            PasswordMode::Off => None,
+            PasswordMode::Hidden => Some("password"),
+            PasswordMode::Shown => Some("text"),
+        },
+        input_mode: hints.input_mode.as_str(),
+        enter_key_hint: hints.enter_key_hint.map(|hint| hint.as_str()),
+        autocomplete: hints.autocomplete.clone().unwrap_or_else(|| "off".into()),
+        spellcheck: hints.spellcheck,
+    }
 }
 
 #[cfg(test)]

@@ -53,9 +53,11 @@ impl<A: Application> WebInput<A> {
             })?;
         }
         // The browser focus of an app is on one of these.
-        let targets: [EventTarget; 3] = [
+        let [area, input] = self.textarea.elements();
+        let targets: [EventTarget; 4] = [
             canvas.clone().unchecked_into(),
-            self.textarea.clone().unchecked_into(),
+            area.unchecked_into(),
+            input.unchecked_into(),
             accessibility.clone().unchecked_into(),
         ];
         for target in targets {

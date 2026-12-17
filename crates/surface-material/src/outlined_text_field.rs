@@ -3,8 +3,8 @@
 use std::num::NonZeroU16;
 
 use surface::{
-    Color, FillContour, FontFamily, Length, MeasuredGroupLayout, Node, Rect, Role, Style,
-    TextAlignment, TextInputHints, TextMeasurer, TextScaling, TextStyle, PasswordMode,
+    Color, FillContour, FontFamily, Length, MeasuredGroupLayout, Node, PasswordMode, Rect, Role,
+    Style, TextAlignment, TextInputHints, TextMeasurer, TextScaling, TextStyle,
 };
 use surface_app::{
     CursorStyle, DisplayContrast, Key, KeyPress, SystemColorPair, TextInputBoundaryMotion,
@@ -572,7 +572,10 @@ impl<'a> TextFieldTheme<'a> {
         let disabled_text = if !disabled {
             None
         } else if !options.value.is_empty() {
-            Some((DisabledText::Value, if hidden { &dots } else { options.value }))
+            Some((
+                DisabledText::Value,
+                if hidden { &dots } else { options.value },
+            ))
         } else {
             hint.map(|hint| (DisabledText::Hint, hint))
         };

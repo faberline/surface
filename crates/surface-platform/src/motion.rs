@@ -59,7 +59,9 @@ pub(crate) fn update_preference<A: surface_app::Application>(
 }
 
 #[cfg(target_os = "macos")]
-pub(crate) use macos::{refresh_display_options, DisplayOptionsWatch as MacDisplayOptionsWatch};
+pub(crate) use macos::{
+    mac_caret_blink_ms, refresh_display_options, DisplayOptionsWatch as MacDisplayOptionsWatch,
+};
 
 #[cfg(any(target_os = "macos", all(test, not(target_arch = "wasm32"))))]
 fn apply_macos_display_options<A: surface_app::Application>(
@@ -154,6 +156,14 @@ mod macos {
             // until the registration has been removed.
             unsafe { self.center.removeObserver((*self.observer).as_ref()) };
         }
+    }
+
+    /// The caret blink period that the user set for macOS text fields, if any.
+    pub(crate) fn mac_caret_blink_ms() -> Option<f64> {
+        use objc2_foundation::{NSString, NSUserDefaults};
+        let ms = NSUserDefaults::standardUserDefaults()
+            .doubleForKey(&NSString::from_str("NSTextInsertionPointBlinkPeriodOn"));
+        (ms > 0.).then_some(ms)
     }
 
     #[cfg(test)]

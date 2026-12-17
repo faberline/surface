@@ -3312,8 +3312,11 @@ impl<A: Application> Runtime<A> {
     /// consumes the press. During IME composition, the field keeps its keys.
     pub fn key(&mut self, press: &KeyPress) -> Result<bool, AppError> {
         #[cfg(feature = "devtools")]
-        if let Some(recorder) = self.replay.as_mut() {
-            recorder.record_key(press);
+        {
+            let private = self.focused_is_password();
+            if let Some(recorder) = self.replay.as_mut() {
+                recorder.record_key(press, private);
+            }
         }
         #[cfg(feature = "devtools")]
         let span = self.trace_input("Key", None, None, None);
@@ -3634,8 +3637,11 @@ impl<A: Application> Runtime<A> {
     }
     pub fn dispatch(&mut self, event: Event) -> Result<bool, AppError> {
         #[cfg(feature = "devtools")]
-        if let Some(recorder) = self.replay.as_mut() {
-            recorder.record_event(&event);
+        {
+            let private = self.focused_is_password();
+            if let Some(recorder) = self.replay.as_mut() {
+                recorder.record_event(&event, private);
+            }
         }
         self.dispatch_with(event, Self::dispatch_observed_event)
     }

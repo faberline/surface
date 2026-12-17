@@ -485,6 +485,13 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>, l
             SurfaceRole::Text => Role::Label,
             SurfaceRole::Button => Role::Button,
             SurfaceRole::Checkbox => Role::CheckBox,
+            SurfaceRole::TextInput
+                if authored
+                    .input_hints()
+                    .is_some_and(|hints| hints.password != surface::PasswordMode::Off) =>
+            {
+                Role::PasswordInput
+            }
             SurfaceRole::TextInput if source.text_options.is_some_and(|text| text.multiline) => {
                 Role::MultilineTextInput
             }
@@ -2692,6 +2699,36 @@ mod tests {
             assert_eq!(field.role(), Role::TextInput);
             assert_eq!(field.invalid(), invalid.then_some(Invalid::True));
         }
+    }
+
+    #[test]
+    fn a_password_field_is_protected_and_publishes_dots() {
+        struct Password;
+
+        impl Application for Password {
+            type Message = ();
+
+            fn update(&mut self, (): ()) {}
+
+            fn view(&self) -> View<()> {
+                let field = SurfaceNode::new(SurfaceRole::TextInput, "Password")
+                    .id("password")
+                    .text("s3cret")
+                    .text_input_hints(
+                        surface::TextInputHints::new().password(surface::PasswordMode::Hidden),
+                    )
+                    .styled(Style::column().height(Length::Px(48.)));
+                View::new(SurfaceNode::new(SurfaceRole::Window, "Application"))
+                    .children([View::new(field).on_input(|_| ())])
+            }
+        }
+
+        let mut runtime = Runtime::new(Password).unwrap();
+        let mut tree = Tree::default();
+        let view = update(&mut runtime, &mut tree);
+        let field = named(&view, "Password").1;
+        assert_eq!(field.role(), Role::PasswordInput);
+        assert_eq!(field.value(), Some("••••••"));
     }
 
     #[test]

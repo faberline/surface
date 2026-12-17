@@ -1,13 +1,13 @@
 use crate::{
     app_requests::TextSelectionTarget,
     editing::{mask, masked_index, unit_at, unmasked_index},
-    AppError, Application, EditKey, Event, ImeEvent,
-    PlaceholderPresentation, Runtime, SingleLineVerticalPlacement, TextEditor, TextSelection,
+    AppError, Application, EditKey, Event, ImeEvent, PlaceholderPresentation, Runtime,
+    SingleLineVerticalPlacement, TextEditor, TextSelection,
 };
 use std::collections::BTreeMap;
 use surface::{
-    ComputedDom, Length, MicroDom, NodeId, PasswordMode, Rect, Role, TextAlignment,
-    TextDecoration, TextInputHints, TextLayout, TextMeasurer, TextScaling,
+    ComputedDom, Length, MicroDom, NodeId, PasswordMode, Rect, Role, TextAlignment, TextDecoration,
+    TextInputHints, TextLayout, TextMeasurer, TextScaling,
 };
 
 const CARET_REVEAL_WIDTH: f32 = 2.;
@@ -170,7 +170,7 @@ impl<A: Application> Runtime<A> {
             .then(|| node.input_hints().cloned())
             .flatten()
     }
-    fn focused_is_password(&self) -> bool {
+    pub(crate) fn focused_is_password(&self) -> bool {
         self.focused_input_hints()
             .is_some_and(|hints| hints.password != PasswordMode::Off)
     }
@@ -907,7 +907,8 @@ impl<A: Application> Runtime<A> {
                 Some(editor.selection().cursor)
             };
             let visible_caret = caret_cursor.and_then(|cursor| {
-                let rect = caret_position(layout.caret(shown(cursor))).intersect(origin.intersect(g.clip));
+                let rect =
+                    caret_position(layout.caret(shown(cursor))).intersect(origin.intersect(g.clip));
                 (rect.width > 0. && rect.height > 0.).then_some(rect)
             });
             if focused {

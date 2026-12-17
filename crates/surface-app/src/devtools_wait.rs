@@ -254,11 +254,13 @@ impl<A: Application> Runtime<A> {
                         let hidden = node
                             .input_hints()
                             .is_some_and(|h| h.password == surface::PasswordMode::Hidden);
-                        if !hidden && text_matches(
-                            &editor.display_value(),
-                            equals.as_deref(),
-                            contains.as_deref(),
-                        ) {
+                        if !hidden
+                            && text_matches(
+                                &editor.display_value(),
+                                equals.as_deref(),
+                                contains.as_deref(),
+                            )
+                        {
                             return true;
                         }
                     }
