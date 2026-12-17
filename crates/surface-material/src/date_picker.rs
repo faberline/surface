@@ -737,7 +737,10 @@ pub(crate) fn disabled_ink(theme: &Theme) -> Color {
 }
 
 pub(crate) fn button<M>(node: Node, message: Option<M>) -> View<M> {
-    let view = View::new(node.state_layer_alphas(20, 26, 26).disabled(message.is_none()));
+    let view = View::new(
+        node.state_layer_alphas(20, 26, 26)
+            .disabled(message.is_none()),
+    );
     if let Some(message) = message {
         view.on_press(message)
             .accessible_activation()

@@ -12,7 +12,7 @@
 use surface::{Length, Node, Rect, Role, Style, TextMeasurer};
 use surface_app::{Application, Runtime, View};
 use surface_material::{
-    scroll_field_layout, shape::LayoutDirection, CivilDate, ChoiceState, DateBounds,
+    scroll_field_layout, shape::LayoutDirection, ChoiceState, CivilDate, DateBounds,
     DateInputFormat, DateInputOrder, DateInputSeparator, DatePickerConstraints, DatePickerLabels,
     DatePickerLayout, DatePickerLocale, DatePickerMode, DatePickerOptions, DatePickerSession,
     DockedDatePickerEvent, DockedDatePickerLabels, DockedDatePickerOptions, DockedDatePickerState,
@@ -119,42 +119,42 @@ fn locale() -> DatePickerLocale<'static> {
 
 #[test]
 fn date_picker_sets_md3_alphas() {
-    let runtime = show(Box::new(|t| {
-        let locale = locale();
-        let session = DatePickerSession::new(
-            Some(date(2024, 2, 28)),
-            date(2024, 2, 29),
-            constraints(),
-            &locale,
-            DatePickerMode::Calendar,
-        );
-        let labels = DatePickerLabels {
-            title: "t",
-            input_name: "i",
-            previous_month: "p",
-            next_month: "n",
-            choose_year: "y",
-            edit_mode: "e",
-            calendar_mode: "c",
-            confirm: "ok",
-            cancel: "no",
-            save: "s",
-            close: "x",
-        };
-        let options = DatePickerOptions {
-            id: "picker",
-            today: date(2024, 2, 29),
-            constraints: constraints(),
-            locale: &locale,
-            labels: &labels,
-            layout: DatePickerLayout::Adaptive,
-            viewport: Rect::new(0., 0., 640., 800.),
-            restore_focus_to: None,
-        };
-        View::new(Node::new(Role::Window, "w").styled(Style::column())).children([
-            t.date_picker(options, &session, |_| ()),
-        ])
-    }));
+    let runtime =
+        show(Box::new(|t| {
+            let locale = locale();
+            let session = DatePickerSession::new(
+                Some(date(2024, 2, 28)),
+                date(2024, 2, 29),
+                constraints(),
+                &locale,
+                DatePickerMode::Calendar,
+            );
+            let labels = DatePickerLabels {
+                title: "t",
+                input_name: "i",
+                previous_month: "p",
+                next_month: "n",
+                choose_year: "y",
+                edit_mode: "e",
+                calendar_mode: "c",
+                confirm: "ok",
+                cancel: "no",
+                save: "s",
+                close: "x",
+            };
+            let options = DatePickerOptions {
+                id: "picker",
+                today: date(2024, 2, 29),
+                constraints: constraints(),
+                locale: &locale,
+                labels: &labels,
+                layout: DatePickerLayout::Adaptive,
+                viewport: Rect::new(0., 0., 640., 800.),
+                restore_focus_to: None,
+            };
+            View::new(Node::new(Role::Window, "w").styled(Style::column()))
+                .children([t.date_picker(options, &session, |_| ())])
+        }));
     assert_clean(&runtime, "date picker");
 }
 
@@ -162,8 +162,12 @@ fn date_picker_sets_md3_alphas() {
 fn docked_date_picker_sets_md3_alphas() {
     let mut runtime = show(Box::new(|t| {
         let locale = locale();
-        let state =
-            DockedDatePickerState::new(Some(date(2024, 2, 28)), date(2024, 2, 29), constraints(), &locale);
+        let state = DockedDatePickerState::new(
+            Some(date(2024, 2, 28)),
+            date(2024, 2, 29),
+            constraints(),
+            &locale,
+        );
         let labels = DockedDatePickerLabels {
             input_name: "d",
             calendar: "c",
@@ -194,27 +198,28 @@ fn docked_date_picker_sets_md3_alphas() {
 
 #[test]
 fn scroll_field_sets_md3_alphas() {
-    let runtime = show(Box::new(|t| {
-        let state = ScrollFieldState::new(ScrollFieldRange::new(0, 9, 1).unwrap(), 3).unwrap();
-        let options = ScrollFieldOptions {
-            id: "q",
-            label: "數量",
-            size: ScrollFieldSize::Medium,
-            height: 120.,
-            available_width: 640.,
-            available_height: 800.,
-            text_scale: 1.,
-            direction: LayoutDirection::LeftToRight,
-            disabled: false,
-            hint: None,
-            use_input: "輸入",
-            use_scroll: "捲動",
-            error_text: &|e| format!("{e:?}"),
-            value_text: &|v| v.to_string(),
-        };
-        let _ = scroll_field_layout(options, &state);
-        View::new(Node::new(Role::Window, "w").styled(Style::column()))
-            .children([t.scroll_field(options, &state, |_| ())])
-    }));
+    let runtime =
+        show(Box::new(|t| {
+            let state = ScrollFieldState::new(ScrollFieldRange::new(0, 9, 1).unwrap(), 3).unwrap();
+            let options = ScrollFieldOptions {
+                id: "q",
+                label: "數量",
+                size: ScrollFieldSize::Medium,
+                height: 120.,
+                available_width: 640.,
+                available_height: 800.,
+                text_scale: 1.,
+                direction: LayoutDirection::LeftToRight,
+                disabled: false,
+                hint: None,
+                use_input: "輸入",
+                use_scroll: "捲動",
+                error_text: &|e| format!("{e:?}"),
+                value_text: &|v| v.to_string(),
+            };
+            let _ = scroll_field_layout(options, &state);
+            View::new(Node::new(Role::Window, "w").styled(Style::column()))
+                .children([t.scroll_field(options, &state, |_| ())])
+        }));
     assert_clean(&runtime, "scroll field");
 }
