@@ -183,7 +183,8 @@ impl Theme {
             .styled(style)
             .focus_color(Color::TRANSPARENT)
             .keyboard_focus_only()
-            .state_layer_alphas(20, 26, 26)
+            // Search bar spec: hover and focus 8%, press 10% (docs/stitch-md3/search.md).
+            .state_layer_alphas(20, 20, 26)
             .press_ripple(None);
         if options.direction == LayoutDirection::RightToLeft {
             opener = opener.reverse_row();
