@@ -235,6 +235,7 @@ struct Rare<M> {
     keyboard_scroll: KeyboardScroll,
     press_lease: Option<AccessibilityPress<M>>,
     caret_at_end_on_value_change: bool,
+    translate_command_keys: bool,
 }
 impl<M> Default for Rare<M> {
     fn default() -> Self {
@@ -254,6 +255,7 @@ impl<M> Default for Rare<M> {
             keyboard_scroll: KeyboardScroll::default(),
             press_lease: None,
             caret_at_end_on_value_change: false,
+            translate_command_keys: false,
         }
     }
 }
@@ -1192,6 +1194,17 @@ impl<M> View<M> {
         self
     }
 
+    /// Let this node's key handler use the host's ASCII-capable layout for
+    /// Command chords with a non-ASCII or unidentified key. For example, a
+    /// terminal can handle Command-C on its own selection while its hidden
+    /// text field has focus. Other nodes keep their logical keys.
+    ///
+    /// Does not affect typed text, IME composition or application shortcuts.
+    pub fn translate_command_keys(mut self) -> Self {
+        self.rare_mut().translate_command_keys = true;
+        self
+    }
+
     /// Move focus to a stable ID in this subtree when the chord is pressed.
     /// The focused node must be inside the subtree and the active modal.
     /// Text inputs and pending IME compositions keep their own keys. A
@@ -2011,6 +2024,7 @@ struct Binding<M> {
     modal_initial_focus: Option<ModalInitialFocus>,
     cancel_within: Option<M>,
     key: Option<KeyHandler<M>>,
+    translate_command_keys: bool,
     focus_shortcuts: Vec<Shortcut<String>>,
     key_focus_navigation: Option<KeyFocusNavigationHandler<M>>,
     key_focus_input: KeyFocusInput,
@@ -2782,6 +2796,7 @@ impl<A: Application> Runtime<A> {
                     modal_initial_focus: rare.modal_initial_focus,
                     cancel_within: view.cancel_within,
                     key: view.key,
+                    translate_command_keys: rare.translate_command_keys,
                     focus_shortcuts: view.focus_shortcuts,
                     key_focus_navigation: view.key_focus_navigation,
                     key_focus_input: view.key_focus_input,
