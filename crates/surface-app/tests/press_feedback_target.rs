@@ -237,7 +237,8 @@ fn the_face_uses_its_own_press_ink_and_bounds_without_changing_the_hit_area() {
 
     runtime.dispatch_touch(primary(72., 24., true)).unwrap();
     frame(&mut runtime, 240.);
-    let removing = frame(&mut runtime, 465.);
+    // A touch ripple starts 150 ms after the first frame.
+    let removing = frame(&mut runtime, 615.);
     assert_eq!(
         wave(&removing).unwrap().rect(),
         bounds(&runtime, REMOVE_FACE)

@@ -63,9 +63,10 @@ pub(crate) fn extend_subtree_groups(
     groups: &mut Vec<(Range<usize>, PaintGroupEffect)>,
 ) {
     for (root, paint) in transforms {
-        let Some(bounds) = layout.nodes.get(root.index()).map(|node| node.bounds) else {
-            continue;
-        };
+        let bounds = layout
+            .nodes
+            .get(root.index())
+            .map_or(layout.viewport, |node| node.bounds);
         let Some(effect) = group_effect(layout.viewport, None, paint(bounds)) else {
             continue;
         };
