@@ -559,7 +559,8 @@ async fn thumb_wave(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
     interaction(&tab, "pressed", Some(PLAIN)).await?;
     // Draw the first pressed frame while the test clock is still at zero.
     tab.settle().await?;
-    advance(&tab, 30).await?;
+    // A touch ripple starts 150 ms after that frame.
+    advance(&tab, 180).await?;
     let early = capture(env, &tab, "ripple-early").await?;
     let near = early.sample(cx, cy - 18.)?;
     check!(
@@ -571,7 +572,7 @@ async fn thumb_wave(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
         background,
         "the far edge has no early ripple"
     );
-    advance(&tab, 300).await?;
+    advance(&tab, 450).await?;
     let held = capture(env, &tab, "ripple-full").await?;
     let full = held.sample(cx, cy - 18.)?;
     check!(
