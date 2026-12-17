@@ -218,13 +218,16 @@ fn touch_tap_stays_on_the_original_checkbox_and_claim_does_not_take_focus() {
     runtime.activate("after").unwrap();
     draw(&mut runtime);
     let (x, y) = point(&runtime);
+    assert!(!runtime.owns_touch());
     down(&mut runtime, (x, y));
     assert!(runtime.has_touch_scroll_capture());
+    assert!(runtime.owns_touch());
     assert_eq!(runtime.focused(), Some("after"));
     move_to(&mut runtime, (x - 3., y + 2.));
     assert_eq!(runtime.app().activations, 0);
     up(&mut runtime, (x - 3., y + 2.));
     assert!(!runtime.has_touch_scroll_capture());
+    assert!(!runtime.owns_touch());
     assert_eq!(runtime.focused(), Some("walk"));
     assert_eq!(runtime.app().activations, 1);
     assert!(runtime.app().checked[0]);

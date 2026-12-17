@@ -13,33 +13,11 @@ jobs:
           components: rustfmt, clippy, llvm-tools-preview
       - uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037
         with:
-          tool: cargo-llvm-cov
+          tool: cargo-llvm-cov@0.9.4
       - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev
       - run: cargo xtask provenance
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
-      - name: Test headless framework crates with line coverage gate (>= 95%)
-        run: >-
-          python3 scripts/check-coverage.py --locked
-          -p surface
-          -p ui-runtime
-          -p surface-app
-          -p surface-element
-          -p surface-driver
-          -p surface-devtools
-          -p surface-devtools-protocol
-          -p surface-material-tokens
-          -p surface-material-html
-          -p surface-material
-          --features ui-runtime/debug,surface-app/devtools,surface-app/bridge
-          --fail-under-lines 95
-      - name: Publish native coverage and scope
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: surface-native-coverage
-          path: ${{ runner.temp }}/coverage
-          if-no-files-found: warn
       - name: Test remaining workspace crates with all features
         run: >-
           cargo test --locked --all-features
@@ -60,6 +38,34 @@ jobs:
       - run: cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --all-features --lib --test consumer_contract
       - run: cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --no-default-features --lib --test consumer_contract
       - run: cargo check --locked --target wasm32-unknown-unknown -p surface-element --lib
+      - name: Install branch coverage toolchain
+        run: rustup toolchain install nightly-2026-11-15 --profile minimal --component llvm-tools-preview --no-self-update
+      - name: Test coverage thresholds
+        run: python3 -B scripts/test_coverage_gate.py
+      - name: Require 100% functions and 95% lines, branches and conditions
+        env:
+          CARGO_PROFILE_DEV_DEBUG: "0"
+          CARGO_PROFILE_TEST_DEBUG: "0"
+        run: >-
+          python3 -B scripts/check-coverage.py --locked
+          -p surface
+          -p ui-runtime
+          -p surface-app
+          -p surface-element
+          -p surface-driver
+          -p surface-devtools
+          -p surface-devtools-protocol
+          -p surface-material-tokens
+          -p surface-material-html
+          -p surface-material
+          --features ui-runtime/debug,surface-app/devtools,surface-app/bridge
+      - name: Publish native coverage and scope
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: surface-native-coverage
+          path: ${{ runner.temp }}/coverage
+          if-no-files-found: warn
 
   # Browser and bridge end-to-end tests (surface-e2e, issue #62). Chrome uses
   # SwiftShader for WebGPU and the native gallery uses Mesa lavapipe under

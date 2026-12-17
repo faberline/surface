@@ -156,6 +156,23 @@ fn discrete_pointer_keyboard_and_absolute_requests_keep_both_exact_endpoints() {
 }
 
 #[test]
+fn touch_ownership_ends_when_slider_geometry_changes() {
+    let mut runtime = start(SliderScale::Continuous, false);
+    assert!(!runtime.owns_touch());
+    runtime
+        .dispatch_touch(Event::PointerDown { x: 45., y: 24. })
+        .unwrap();
+    assert!(runtime.owns_touch());
+    assert!(runtime.pointer_geometry_changed().unwrap());
+    assert!(!runtime.owns_touch());
+    paint(&mut runtime, 300.);
+    runtime
+        .dispatch_touch(Event::PointerUp { x: 200., y: 24. })
+        .unwrap();
+    assert_eq!(runtime.app().history, [18.75]);
+}
+
+#[test]
 fn changed_geometry_and_replaced_direction_cancel_a_live_drag() {
     let mut runtime = start(SliderScale::Continuous, false);
     pointer(&mut runtime, Event::PointerDown { x: 45., y: 24. });

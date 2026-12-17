@@ -7,8 +7,8 @@
 use surface::{Rect, TextMeasurer, TextStyle};
 use surface_app::{Application, Event, Key, KeyPress, Modifiers, Runtime, View};
 use surface_material::{
-    CommandMenuEntry, CommandMenuItem, Density, MenuAtOptions, MenuTypeahead, SelectMeasurement,
-    SelectOption, SelectOptions, SharedMenuTypeahead, Theme,
+    CommandMenuEntry, CommandMenuItem, Density, MenuAtOptions, MenuTypeahead, MenuTypeaheadItem,
+    SelectMeasurement, SelectOption, SelectOptions, SharedMenuTypeahead, Theme,
 };
 
 struct Metrics;
@@ -201,6 +201,96 @@ fn open(kind: Kind) -> Runtime<App> {
     rt.render(800., 600., &mut Metrics).unwrap();
     assert_eq!(rt.focused(), Some("copy"));
     rt
+}
+
+#[test]
+fn shortcuts_do_not_extend_the_typeahead_deadline() {
+    let items = ITEMS.map(|(id, label)| MenuTypeaheadItem {
+        id,
+        label,
+        disabled: false,
+    });
+    let mut search = MenuTypeahead::default().with_timeout_ms(50);
+    assert_eq!(search.timeout_ms(), 50);
+    assert_eq!(search.push_char('D', 100, &items, None), Some("duplicate"));
+    let shift = Modifiers {
+        shift: true,
+        ..Modifiers::default()
+    };
+    for press in [
+        KeyPress::new(
+            Key::Character("c".into()),
+            Modifiers {
+                meta: true,
+                ..Modifiers::default()
+            },
+        ),
+        KeyPress::new(
+            Key::Character("e".into()),
+            Modifiers {
+                alt: true,
+                ..Modifiers::default()
+            },
+        ),
+        KeyPress::new(Key::Home, shift),
+        KeyPress::new(Key::End, shift),
+        KeyPress::new(Key::Character("\n".into()), Modifiers::default()),
+    ] {
+        assert_eq!(search.handle_key(&press, 125, &items, None), None);
+        assert_eq!(search.buffer(), "d");
+    }
+    assert!(search.is_active(150));
+    assert!(!search.is_active(151));
+    assert_eq!(search.push_char('e', 151, &items, None), Some("edit"));
+    assert_eq!(search.push_char('z', 152, &items, None), None);
+    assert_eq!(search.push_char('d', 204, &[], None), None);
+}
+
+#[test]
+fn empty_context_menus_keep_escape_without_a_focus_target() {
+    struct Menu {
+        with_search: bool,
+        open: bool,
+    }
+    impl Application for Menu {
+        type Message = ();
+        fn update(&mut self, _: ()) {
+            self.open = false;
+        }
+        fn view(&self) -> View<()> {
+            let theme = Theme::dark();
+            let menu = self.open.then(|| {
+                let options = MenuAtOptions::new("empty", "Actions", (6., 6.));
+                if self.with_search {
+                    theme.command_menu_at_with_typeahead(
+                        options,
+                        [],
+                        |_| panic!("no entry to focus"),
+                        (),
+                    )
+                } else {
+                    theme.command_menu_at(options, [], ())
+                }
+            });
+            theme.page(menu)
+        }
+    }
+    for with_search in [false, true] {
+        let mut rt = Runtime::new(Menu {
+            with_search,
+            open: true,
+        })
+        .unwrap();
+        rt.render(320., 240., &mut Metrics).unwrap();
+        assert!(rt.dom().by_id("empty").is_some());
+        for key in [Key::Home, Key::End, Key::Character("a".into())] {
+            rt.key(&KeyPress::new(key, Modifiers::default())).unwrap();
+            assert!(rt.app().open);
+        }
+        assert!(rt.dispatch(Event::Cancel).unwrap());
+        assert!(!rt.app().open);
+        assert!(rt.dom().by_id("empty").is_none());
+    }
 }
 
 #[test]
