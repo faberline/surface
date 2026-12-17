@@ -52,7 +52,16 @@ exposes the generated color roles. The older fields remain available.
   `@media (pointer: coarse | fine | none)`.
 
 Buttons, choices and tabs use shared runtime state layers. A state layer
-paints translucent color over the component. Focus rings (`3 px` Secondary,
+paints translucent color over the component. Material alphas are hover 8 %
+(`20/255`), focus 10 % (`26/255`) and pressed 10 % (`26/255`). They come from
+the Compose Material 3 state-layer tokens (`StateTokens.kt`: hover 0.08,
+focus 0.10, pressed 0.10) and the material-web `--md-*-state-layer` opacities.
+They are `surface_material_tokens::components::state::{HOVER_ALPHA,
+FOCUS_ALPHA, PRESSED_ALPHA}`. Every Material builder that paints a state
+layer sets these alphas on its node. The `surface` crate default
+(`resolved_state_layer_alphas`: hover 20, focus 0, pressed 31) stays for
+non-Material nodes, because changing it would change their output. Material
+code must not rely on it. Focus rings (`3 px` Secondary,
 `2 px` offset) appear only on keyboard navigation (`:focus-visible` parity)
 and never stay sticky after pointer clicks on non-text controls. Shapes,
 elevation, motion and typography use shared Material foundations described below.
@@ -127,14 +136,18 @@ Limits in shape support:
 `surface::TextStyle` constants. There are 15 base roles: Display, Headline,
 Title, Body and Label, each in Large, Medium and Small. Each has an
 `_EMPHASIZED` variant. The values come from `TypeScaleTokens.kt` in
-androidx-main. Surface follows androidx-main where it differs from older
-published M3 tables. Three letter spacings differ:
+androidx-main (`compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/`),
+which matches the material-web typescale tokens. Earlier Surface versions
+used three different letter spacings (Display Large -0.2, Title Medium 0.2,
+Body Medium 0.2). They were wrong. Issue #447 fixed them. The tests compare
+all 30 styles with the androidx-main values.
 
-| Role | Older M3 tables | androidx-main (Surface) |
-| --- | --- | --- |
-| `DISPLAY_LARGE` | -0.25 | -0.2 |
-| `BODY_MEDIUM` | 0.25 | 0.2 |
-| `TITLE_MEDIUM` | 0.15 | 0.2 |
+| Role | Letter spacing (dp) |
+| --- | --- |
+| `DISPLAY_LARGE` (and emphasized) | -0.25 |
+| `TITLE_MEDIUM` (and emphasized) | 0.15 |
+| `BODY_MEDIUM` (and emphasized) | 0.25 |
+| `BODY_LARGE_EMPHASIZED` | 0.5 |
 
 | Role | Size / line height | Weight |
 | --- | --- | --- |

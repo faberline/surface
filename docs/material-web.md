@@ -327,6 +327,16 @@ Weave, and gave these rules:
 `tokens.css` holds the default theme, made from the same seed as
 `Theme::light()` and `Theme::dark()`: `#6750A4`.
 
+The default scheme is the HCT tonal-spot scheme that
+`material-color-utilities` generates from that seed. It is not the static
+baseline table in Compose (`lightColorScheme()`: primary `#6750A4`, surface
+`#FEF7FF`). The generated light values are primary `#65558F` and surface
+`#FDF7FF`. The dark values are primary `#CFBDFE` and surface `#141218`.
+Surface chose the generated scheme because the dynamic and seeded themes use
+the same code, so a custom seed and the default agree on how roles derive.
+`ColorScheme::light()` and `tokens.css` carry the same values, and a test
+compares them. Issue #447.
+
 - **Light and dark.** Each color uses `light-dark()`. `:root` sets
   `color-scheme: light dark`, so the page follows the system. A page or a
   section forces one with `color-scheme: light` or `dark`.
