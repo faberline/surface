@@ -26,7 +26,7 @@ use surface::{Color, DomError, MicroDom, NodeId, Role, TextAlignment};
 
 pub(crate) struct Binding<M> {
     // Own the marker for exactly as long as this binding is installed.
-    pub(crate) _lifetime: Option<Rc<()>>,
+    _lifetime: Option<Rc<()>>,
     pub(crate) activate: Option<M>,
     pub(crate) focus_after_activation: Option<String>,
     pub(crate) suppress_repeated_activation: bool,
