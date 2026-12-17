@@ -2286,12 +2286,15 @@ impl MicroDom {
                 .or_default()
                 .push(id);
         }
-        if nodes[0].parent.is_some() {
+        if nodes[0].parent.is_some() || nodes[0].next_sibling.is_some() {
             return Err(DomError::InvalidTree(0));
         }
+        // Only count children reached from the root. A detached cycle can
+        // have consistent parent and sibling links without being a tree.
         let mut visited = vec![false; len];
         visited[0] = true;
-        for p in 0..len {
+        let mut pending = vec![0];
+        while let Some(p) = pending.pop() {
             let mut last_seen = None;
             let mut cur = nodes[p].first_child;
             while let Some(c) = cur {
@@ -2300,6 +2303,7 @@ impl MicroDom {
                     return Err(DomError::InvalidTree(ci));
                 }
                 visited[ci] = true;
+                pending.push(ci);
                 last_seen = Some(c);
                 cur = nodes[ci].next_sibling;
             }
