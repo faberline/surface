@@ -1,13 +1,49 @@
 # Material components
 
 This record tracks the Material 3 catalog and its shared foundations.
-The [coverage file](material-coverage.json) records the 37 verified Canvas
-families; Phase 3B expands Canvas to full **40-family parity** with
-`surface-material-html` by adding `Banner`, `DataTable`, and `Select`.
+The [coverage file](material-coverage.json) records 40 families. Each family
+has a status for three tracks: Canvas native, Canvas web and HTML. See
+"Coverage record" below for what each status means. `Banner`, `DataTable`
+and `Select` have tests in the repo but no pinned run evidence yet.
 Shared interaction, density, motion, and keyboard rules across both Canvas
 and HTML live in the [MD3 UX Contract](md3-ux-contract.md). The broader
 completion contract also tracks Chinese text and IME support and the Core
 and Jet migration.
+
+## Coverage record
+
+[`material-coverage.json`](material-coverage.json) has one row for each of the
+40 families. A row has a `tracks` object with three tracks:
+
+- `canvas_native`: the Canvas library on a native window (macOS Metal).
+- `canvas_web`: the Canvas library in a browser (Chrome WebGPU).
+- `html`: `surface-material-html` and its Light-DOM elements.
+
+Each track has a `status`, a list of `evidence` and a `note`.
+
+| Status | Meaning |
+| --- | --- |
+| `complete` | Test files in the repo and a run pinned to a commit (a GitHub tree link with a 40-character SHA). |
+| `partial` | Test files in the repo, but no pinned run, or a run that covers only part of the track. |
+| `declared` | The code exists. The row cites no test file and no pinned run. |
+| `none` | No implementation on this track. |
+
+An `evidence` entry is a repo path that exists, or a pinned GitHub tree link.
+`cargo xtask coverage` checks this in CI (`scripts/check.sh` runs it too). It
+fails when:
+
+- a row links to a file that does not exist (`stitch_audit`, an evidence path,
+  or a relative Markdown link in a text field);
+- an evidence link is not pinned to a commit;
+- a track is `complete` without a repo test file and a pinned run;
+- a family has no `stitch_audit` link, or a track is missing.
+
+The top-level `not_run` list names what no run covers. It currently lists
+Safari, Firefox, live system contrast and Forced Colors, screen-reader speech,
+physical touch, and Windows and Linux hosts. Report these as "did not run".
+The HTML track is `partial` for every family: the repo has structural tests,
+and the Chromium end-to-end runs live in the `weave` repo and are not pinned
+here.
 
 ## Themes and state
 
@@ -3222,10 +3258,10 @@ Chinese dialog editing, focus trapping/restoration, menus and responsive
 modal bounds. It also reads the live DOM export. The native smoke check
 presents two frames. It does not prove every native interaction or variant.
 
-The [coverage file](material-coverage.json) records the 37 verified baseline
-families and holds a record for each of the 11 foundations; `Banner`,
-`DataTable`, and `Select` expand the catalog to 40/40 families in Phase 3B
-alongside `material-gallery` density/motion controls and token parity tests.
+The [coverage file](material-coverage.json) records 37 families with pinned
+run evidence and holds a record for each of the 11 foundations. `Banner`,
+`DataTable` and `Select` complete the 40 families as `partial` (repo tests
+only), alongside `material-gallery` density/motion controls and token parity tests.
 The current verified evidence is macOS Metal and Chrome with Apple WebGPU. It
 does not prove live operating system settings, physical touch, spoken
 screen-reader output, or Windows and Linux hosts. See

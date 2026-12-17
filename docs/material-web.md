@@ -1,6 +1,6 @@
 # Material components for HTML pages
 
-Status: 11 core families implemented; expanded to all 40 Material 3 (M3 Expressive default) families and shared UX contract (Phase 1 Docs).
+Status: HTML builders exist for all 40 Material 3 (M3 Expressive default) families. The per-track status of each family is in [`material-coverage.json`](material-coverage.json) (`tracks.html`). That track is `partial` for every family: structural tests are in the repo, and Chromium end-to-end runs are in the `weave` repo and are not pinned here. Safari, Firefox, a real screen reader and live system contrast did not run.
 Date: 2026-12-16
 
 Surface has Material components that paint on a canvas. This document
@@ -491,7 +491,7 @@ A shadow root is not used. It would cut controls off from the page's CSS layer a
 | 2 | `surface-material-html` core: `Host`/`Node`/`Element`, HTML renderer, `Href`, `IconSource`, `validate_tree`, `tokens.css`, `base.css`, `cargo xtask material-css` | Implemented |
 | 3 | Batch 1: Button (Expressive & Baseline), Text field, Card | Implemented |
 | 4 | Core 11-family HTML kit: Checkbox, Selection (`switch`, `radio`/`radio_group`, `select`), Dialog, Menu, Tabs, Table, Navigation (`top_app_bar`, `nav_rail`, `nav_drawer`, `app_scaffold`), Feedback (`chip`/`chip_group`, `badge`, `snackbar`, `banner`) + core Light-DOM Custom Elements (`surface-elements.js`) | Implemented |
-| 4B | Full 40-family MD3 Expressive parity: Actions Extended, Inputs Extended, Containment Extended, Navigation Extended, Progress/Loading, Pickers + Density `0..-3`, Expressive motion tokens, `TargetMode::Auto`, and full UX Custom Elements | Specified (Phase 1 Docs done; Phase 3C pending) |
+| 4B | Full 40-family MD3 Expressive parity: Actions Extended, Inputs Extended, Containment Extended, Navigation Extended, Progress/Loading, Pickers + Density `0..-3`, Expressive motion tokens, `TargetMode::Auto`, and full UX Custom Elements | Builders and structural tests in the repo (`crates/surface-material-html/tests/extended_40_families.rs`); live browser evidence pending, see stage 6 |
 | 5 | `weave-surface` (`html` + `desktop` features) and the [acceptance page](material-web/acceptance-page.md) | In Weave repository |
 | 6 | Live browser checks (Chrome computed style, a11y tree, keyboard UX, typeahead, viewport flip, focus restoration, strict CSP, no-JS form submit, Safari/Firefox) | Pending browser verification |
 
