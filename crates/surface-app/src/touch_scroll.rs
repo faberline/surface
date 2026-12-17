@@ -2,7 +2,7 @@ use crate::{captured_drag::Axis, drag_motion::SLOP, AppError, Application, Runti
 use surface::{ComputedDom, NodeId, Role};
 
 impl Axis {
-    fn value(self, pair: (f32, f32)) -> f32 {
+    pub(crate) fn value(self, pair: (f32, f32)) -> f32 {
         self.component(pair.0, pair.1)
     }
 
@@ -14,21 +14,22 @@ impl Axis {
     }
 }
 
-struct Target {
-    key: String,
-    role: Role,
-    limit: f32,
-    initial: f32,
-    presented: f32,
+#[derive(Clone)]
+pub(crate) struct Target {
+    pub(crate) key: String,
+    pub(crate) role: Role,
+    pub(crate) limit: f32,
+    pub(crate) initial: f32,
+    pub(crate) presented: f32,
 }
 
-struct EditorTarget {
-    key: String,
-    initial: (f32, bool),
-    presented: (f32, bool),
+pub(crate) struct EditorTarget {
+    pub(crate) key: String,
+    pub(crate) initial: (f32, bool),
+    pub(crate) presented: (f32, bool),
 }
 
-enum Owner {
+pub(crate) enum Owner {
     Horizontal(Target),
     Vertical(Target),
     Multiline(EditorTarget),
@@ -40,7 +41,7 @@ enum Owner {
     },
 }
 
-enum Phase {
+pub(crate) enum Phase {
     Pending,
     Panning(Axis),
     Retired,
@@ -48,15 +49,18 @@ enum Phase {
 
 /// The ordinary pointer route owns a tap until this contact takes an axis.
 pub(crate) struct TouchScroll {
-    owner: Owner,
-    vertical: Option<Target>,
+    pub(crate) owner: Owner,
+    pub(crate) vertical: Option<Target>,
     hit: Option<String>,
     scope: Option<String>,
-    phase: Phase,
+    pub(crate) phase: Phase,
+    sampler: Option<crate::drag_motion::Velocity>,
+    /// The finger velocity on the panning axis in px/s at the last sample.
+    pub(crate) speed: f32,
 }
 
 impl TouchScroll {
-    fn target(&mut self, axis: Axis) -> Option<&mut Target> {
+    pub(crate) fn target(&mut self, axis: Axis) -> Option<&mut Target> {
         match axis {
             Axis::Horizontal => match &mut self.owner {
                 Owner::Horizontal(target) => Some(target),
@@ -125,6 +129,8 @@ impl<A: Application> Runtime<A> {
                 hit: self.stable(hit),
                 scope: self.drag_scope().map(str::to_owned),
                 phase: Phase::Pending,
+                sampler: None,
+                speed: 0.,
             });
         }
         if let Some(id) = self.multiline_touch_at(layout, point) {
@@ -146,6 +152,8 @@ impl<A: Application> Runtime<A> {
                 hit: None,
                 scope: self.drag_scope().map(str::to_owned),
                 phase: Phase::Pending,
+                sampler: None,
+                speed: 0.,
             });
         }
         let horizontal = |id| {
@@ -182,6 +190,8 @@ impl<A: Application> Runtime<A> {
                 hit: hit.and_then(|id| self.stable(id)),
                 scope: self.drag_scope().map(str::to_owned),
                 phase: Phase::Pending,
+                sampler: None,
+                speed: 0.,
             });
         }
         // A focusable modal may cover a disabled row or blank viewport.
@@ -232,6 +242,8 @@ impl<A: Application> Runtime<A> {
                 .or_else(|| self.stable(owner)),
             scope: self.drag_scope().map(str::to_owned),
             phase: Phase::Pending,
+            sampler: None,
+            speed: 0.,
         })
     }
 
@@ -296,7 +308,7 @@ impl<A: Application> Runtime<A> {
         }
     }
 
-    fn current_touch_scroll_owner(&self, target: &Target) -> Option<NodeId> {
+    pub(crate) fn current_touch_scroll_owner(&self, target: &Target) -> Option<NodeId> {
         let id = self.dom.by_id(&target.key)?;
         self.dom.get(id).ok().filter(|node| {
             node.style().clip
@@ -365,7 +377,7 @@ impl<A: Application> Runtime<A> {
         scroll.scope.as_deref() == self.drag_scope() && self.touch_owner(&scroll.owner).is_some()
     }
 
-    fn valid_vertical_touch_owner(&self, scroll: &TouchScroll) -> bool {
+    pub(crate) fn valid_vertical_touch_owner(&self, scroll: &TouchScroll) -> bool {
         if let Owner::Vertical(_) = &scroll.owner {
             let Some(owner) = self.touch_owner(&scroll.owner) else {
                 return false;
@@ -446,6 +458,7 @@ impl<A: Application> Runtime<A> {
         let Some(mut scroll) = self.touch.as_mut().and_then(|touch| touch.scroll.take()) else {
             return Ok(());
         };
+        self.overscroll = None;
         if !self.touch_scroll_in_scope(&scroll) {
             return Ok(());
         }
@@ -524,12 +537,22 @@ impl<A: Application> Runtime<A> {
             Phase::Panning(axis) => (axis, false),
             Phase::Retired => return Ok(Some(false)),
         };
+        let now = self.input_time_ms();
+        let position = axis.value(delta);
+        scroll.speed = scroll
+            .sampler
+            .get_or_insert_with(|| crate::drag_motion::Velocity::new(position, now))
+            .sample(position, now);
         let changed = if multiline {
             self.pan_multiline(scroll, delta.1)?
         } else {
             let target = scroll.target(axis).expect("panning has an owner");
-            let goal = (target.initial - axis.value(delta)).clamp(0., target.limit);
-            self.set_touch_scroll_offset(target, axis, goal)?
+            let raw = target.initial - position;
+            let goal = raw.clamp(0., target.limit);
+            let key = target.key.clone();
+            let changed = self.set_touch_scroll_offset(target, axis, goal)?;
+            self.overscroll_pull(&key, axis, raw - goal);
+            changed
         };
         Ok(Some(claimed_now || changed))
     }
@@ -565,7 +588,7 @@ impl<A: Application> Runtime<A> {
         Ok(changed)
     }
 
-    fn set_touch_scroll_offset(
+    pub(crate) fn set_touch_scroll_offset(
         &mut self,
         target: &mut Target,
         axis: Axis,

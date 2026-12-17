@@ -1711,6 +1711,8 @@ export class SurfaceFabMenuElement extends SurfaceElement {
   }
 }
 
+let sliderUid = 0;
+
 /**
  * `<surface-slider>`: Syncs floating `<output>` bubble and discrete stops.
  */
@@ -1725,11 +1727,43 @@ export class SurfaceSliderElement extends SurfaceElement {
     const bubble = this.querySelector(".sm-slider__bubble");
     const stops = Array.from(this.querySelectorAll("[data-sm-stop-value]"));
 
+    // The fill goes through a constructable stylesheet, not an inline style, so
+    // a strict style-src CSP allows it.
+    const scope = root.getRootNode();
+    const canAdopt =
+      typeof CSSStyleSheet === "function" &&
+      "replaceSync" in CSSStyleSheet.prototype &&
+      scope && Array.isArray(scope.adoptedStyleSheets);
+    const uid = `s${++sliderUid}`;
+    const fillSheet = canAdopt ? new CSSStyleSheet() : null;
+    if (fillSheet) {
+      root.setAttribute("data-sm-slider-uid", uid);
+      scope.adoptedStyleSheets = [...scope.adoptedStyleSheets, fillSheet];
+      signal.addEventListener(
+        "abort",
+        () => {
+          scope.adoptedStyleSheets = scope.adoptedStyleSheets.filter((x) => x !== fillSheet);
+        },
+        { once: true }
+      );
+    }
+    const setFill = (pct) => {
+      const clamped = Math.min(100, Math.max(0, pct));
+      if (fillSheet) {
+        fillSheet.replaceSync(`[data-sm-slider-uid="${uid}"]{--sm-slider-fill:${clamped}%}`);
+      }
+    };
+
     const sync = () => {
       if (bubble) {
         bubble.textContent = input.value;
       }
       const num = Number.parseFloat(input.value);
+      const lo = Number.parseFloat(input.min || "0");
+      const hi = Number.parseFloat(input.max || "100");
+      if (Number.isFinite(num) && hi > lo) {
+        setFill(((num - lo) / (hi - lo)) * 100);
+      }
       for (const stop of stops) {
         const sv = Number.parseFloat(stop.getAttribute("data-sm-stop-value") || "0");
         stop.classList.toggle("sm-slider__stop--active", Number.isFinite(num) && sv <= num);

@@ -38,7 +38,11 @@ pub(crate) fn group_effect(
     (opacity < 1.).then_some(PaintGroupEffect::Opacity(opacity))
 }
 
-fn subtree_range(dom: &MicroDom, layout: &ComputedDom, root: NodeId) -> Option<Range<usize>> {
+pub(crate) fn subtree_range(
+    dom: &MicroDom,
+    layout: &ComputedDom,
+    root: NodeId,
+) -> Option<Range<usize>> {
     let mut indexes = layout
         .paint_order
         .iter()

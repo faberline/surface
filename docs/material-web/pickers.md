@@ -114,6 +114,14 @@ paired with structured hour/minute spinbutton fields (`.sm-time-picker__hour`,
 | JavaScript off | Native `<input type="time">` handles time entry, validation, and form submission natively. |
 | JavaScript on (`<surface-time-picker>`) | Supports `ArrowUp`/`ArrowDown` increment/decrement on hour/minute fields (wrapping 0..23 / 0..59), `ArrowLeft`/`ArrowRight` switching Hour ↔ Minute ↔ AM/PM, direct two-digit numeric entry advancing automatically from Hour to Minute, clock-dial pointer/keyboard selection, bidirectional sync with the native `<input type="time">`, and `Escape` dismissal with focus restoration in modal mode. |
 
+### Time input size (parity with Canvas, issue #446)
+
+The Input mode fields are 72 dp high with the Display Medium type role,
+matching `time_input.rs` in Canvas (`FIELD_HEIGHT` 72 dp, `DISPLAY_MEDIUM`).
+The token is `components::time_picker::FIELD_HEIGHT` and the CSS custom
+property is `--sm-time-field-height`. The native fallback input is also 72 dp
+high. The older 56 dp `INPUT_HEIGHT` token stays for existing callers.
+
 ## CSS & CSP
 
 - CSS files: `date-picker.css`, `time-picker.css` (included in `surface-material.css` inside `@layer surface-material`).
