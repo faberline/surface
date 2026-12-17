@@ -518,11 +518,11 @@ fn project<M>(
             element.set_attribute("aria-label", &panel.fallback_label)?;
         }
     }
-    match source.node.accessibility_choice_role() {
-        Some(ChoiceRole::ListBox | ChoiceRole::Option) => {
-            element.set_id(&ids.in_tree(&choice_id(id)))
-        }
-        _ => {}
+    if matches!(
+        source.node.accessibility_choice_role(),
+        Some(ChoiceRole::ListBox | ChoiceRole::Option)
+    ) {
+        element.set_id(&ids.in_tree(&choice_id(id)));
     }
     if let Some(listbox) = frame
         .controlled_listbox(id)
