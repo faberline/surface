@@ -430,7 +430,7 @@ impl<A: Application> Runtime<A> {
                     // pending editor tap must place its caret only on that hit.
                     let hit = self.hit(x, y).and_then(|id| self.stable(id));
                     if hit.as_deref() == editor {
-                        self.place_text_cursor(x, y, false);
+                        self.place_text_cursor(x, y, false, 1);
                         self.text_drag = None;
                         self.ime_area = None;
                     }

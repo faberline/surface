@@ -5,6 +5,7 @@ mod appearance;
 #[cfg(feature = "bridge")]
 mod bridge;
 mod captured_drag;
+mod caret_blink;
 mod cell_grid_fit;
 mod color_spring;
 mod context;
@@ -2000,6 +2001,8 @@ struct Binding<M> {
     disabled_menu_tab_stop: Option<bool>,
     input: Option<Rc<dyn Fn(String) -> M>>,
     text_options: TextOptions,
+    /// The value of a hidden password. Its DOM node holds dots.
+    protected_value: Option<Box<str>>,
     caret_at_end_on_value_change: bool,
     single_line_vertical_placement: SingleLineVerticalPlacement,
     single_line_text_alignment: TextAlignment,
@@ -2159,6 +2162,11 @@ pub struct Runtime<A: Application> {
     pending_multiline_caret_reveal: Option<String>,
     ime_area: Option<surface::Rect>,
     text_drag: Option<String>,
+    /// The click count and the first word or line of a multi-click drag.
+    text_drag_unit: Option<(u8, std::ops::Range<usize>)>,
+    /// The click count of the next primary press.
+    click_count: u8,
+    caret_blink: caret_blink::CaretBlink,
     scopes: Vec<controls::FocusScope>,
     /// Monotonic token updated whenever `scopes` changes (or on `Runtime::new`).
     scope_epoch: u64,
@@ -2239,6 +2247,9 @@ impl<A: Application> Runtime<A> {
             pending_multiline_caret_reveal: None,
             ime_area: None,
             text_drag: None,
+            text_drag_unit: None,
+            click_count: 0,
+            caret_blink: Default::default(),
             scopes: Vec::new(),
             scope_epoch: dispatch_context::next_scope_epoch(),
             range_drag: None,
@@ -2751,6 +2762,14 @@ impl<A: Application> Runtime<A> {
                     node.stable_id().unwrap_or(node.name()).to_owned(),
                 ));
             }
+            let protected_value: Option<Box<str>> = node
+                .input_hints()
+                .is_some_and(|hints| hints.password == surface::PasswordMode::Hidden)
+                .then(|| node.text_value().unwrap_or_default().into());
+            let node = match &protected_value {
+                Some(value) => node.text(editing::mask(value)),
+                None => node,
+            };
             let id = if let Some(parent) = parent {
                 dom.append(parent, node)?
             } else {
@@ -2776,6 +2795,7 @@ impl<A: Application> Runtime<A> {
                     disabled_menu_tab_stop,
                     input: view.input,
                     text_options: view.text_options,
+                    protected_value,
                     caret_at_end_on_value_change: rare.caret_at_end_on_value_change,
                     single_line_vertical_placement: view.single_line_vertical_placement,
                     single_line_text_alignment: view.single_line_text_alignment,
@@ -3677,6 +3697,7 @@ impl<A: Application> Runtime<A> {
         let suppress_touch_activation = policy == frame_input::PointerPolicy::SuppressActivation;
         match event {
             Event::PointerDown { x, y } => {
+                let clicks = std::mem::take(&mut self.click_count);
                 if self.has_captured_drag() || self.has_slider_pair_capture() {
                     self.cancel_pointer()?;
                 }
@@ -3774,7 +3795,7 @@ impl<A: Application> Runtime<A> {
                     if self.start_range_drag() {
                         return self.range_pointer(x, y, false);
                     }
-                    self.place_text_cursor(x, y, false);
+                    self.place_text_cursor(x, y, false, clicks);
                 }
                 Ok(true)
             }
@@ -3929,7 +3950,7 @@ impl<A: Application> Runtime<A> {
                 if self.range_drag.is_some() {
                     return self.range_pointer(x, y, false);
                 }
-                self.place_text_cursor(x, y, true);
+                self.place_text_cursor(x, y, true, 1);
                 Ok(changed || scrollbar_hover_changed || self.text_drag.is_some())
             }
             Event::PointerLeave => {

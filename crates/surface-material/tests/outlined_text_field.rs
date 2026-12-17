@@ -2430,7 +2430,7 @@ fn input_hints_reach_the_editor_and_mask_a_disabled_password() {
         let mut options = OutlinedTextFieldOptions::new("secret", "Password", "s3cret");
         options.editability = editability;
         struct App<F>(F);
-        impl<F: Fn() -> View<()>> surface_app::Application for App<F> {
+        impl<F: Fn() -> View<()> + 'static> surface_app::Application for App<F> {
             type Message = ();
             fn update(&mut self, _: ()) {}
             fn view(&self) -> View<()> {
@@ -2440,7 +2440,7 @@ fn input_hints_reach_the_editor_and_mask_a_disabled_password() {
         let (theme, owned) = (Theme::light(), hints.clone());
         let runtime = Runtime::new(App(move || {
             View::new(Node::new(Role::Window, "")).children([theme
-                .text_fields()
+                .text_fields_for(DisplayContrast::Normal)
                 .with_input_hints(&owned)
                 .outlined_with_submit(options, |_| (), || None)
                 .unwrap()])

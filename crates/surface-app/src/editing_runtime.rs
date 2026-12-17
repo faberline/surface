@@ -1,11 +1,13 @@
 use crate::{
-    app_requests::TextSelectionTarget, AppError, Application, EditKey, Event, ImeEvent,
+    app_requests::TextSelectionTarget,
+    editing::{mask, masked_index, unit_at, unmasked_index},
+    AppError, Application, EditKey, Event, ImeEvent,
     PlaceholderPresentation, Runtime, SingleLineVerticalPlacement, TextEditor, TextSelection,
 };
 use std::collections::BTreeMap;
 use surface::{
-    ComputedDom, Length, MicroDom, NodeId, Rect, Role, TextAlignment, TextDecoration, TextLayout,
-    TextMeasurer, TextScaling,
+    ComputedDom, Length, MicroDom, NodeId, PasswordMode, Rect, Role, TextAlignment,
+    TextDecoration, TextInputHints, TextLayout, TextMeasurer, TextScaling,
 };
 
 const CARET_REVEAL_WIDTH: f32 = 2.;
@@ -67,9 +69,38 @@ pub(crate) struct EditingGeometry {
     caret: Option<Rect>,
     visible_caret: Option<Rect>,
     hint_bounds: Option<Rect>,
+    /// The displayed value of a hidden password. The layout holds its dots.
+    secret: Option<String>,
 }
 
 impl EditingGeometry {
+    fn caret_of(&self, index: usize) -> Rect {
+        self.layout.caret(match &self.secret {
+            Some(value) => masked_index(value, index),
+            None => index,
+        })
+    }
+
+    fn value_index(&self, index: usize) -> usize {
+        match &self.secret {
+            Some(value) => unmasked_index(value, index),
+            None => index,
+        }
+    }
+
+    fn hit(&self, x: f32, y: f32) -> usize {
+        self.value_index(self.layout.hit(x, y))
+    }
+
+    /// The start of the grapheme under a point.
+    fn grapheme_at(&self, x: f32, y: f32) -> usize {
+        self.value_index(
+            self.layout
+                .cluster_at(x, y)
+                .map_or(0, |cluster| cluster.bytes.start),
+        )
+    }
+
     /// Keep the scroll position of a field that gets its focus back.
     pub(crate) fn resume_focus(&mut self) {
         self.focused = true;
@@ -132,7 +163,27 @@ impl<A: Application> Runtime<A> {
     pub fn editor(&self, id: &str) -> Option<&TextEditor> {
         self.editors.get(id)
     }
+    /// The hints of the focused text input, for a host.
+    pub fn focused_input_hints(&self) -> Option<TextInputHints> {
+        let node = self.dom.get(self.dom.by_id(self.focused.as_ref()?)?).ok()?;
+        (!node.is_disabled())
+            .then(|| node.input_hints().cloned())
+            .flatten()
+    }
+    fn focused_is_password(&self) -> bool {
+        self.focused_input_hints()
+            .is_some_and(|hints| hints.password != PasswordMode::Off)
+    }
+    /// The number of clicks of the next primary press: 2 selects a word, 3 a
+    /// line. [`Runtime::dispatch_pointer_input`] sets it from the event.
+    pub fn set_click_count(&mut self, count: u8) {
+        self.click_count = count;
+    }
+    /// The selection for copy. `None` in a password field.
     pub fn selected_text(&self) -> Option<String> {
+        if self.focused_is_password() {
+            return None;
+        }
         let editor = self.editors.get(self.focused.as_ref()?)?;
         (!editor.is_composing()).then(|| editor.selected_text().to_owned())
     }
@@ -140,7 +191,7 @@ impl<A: Application> Runtime<A> {
         let Some(snapshot) = self.input_snapshot() else {
             return Ok(false);
         };
-        if snapshot.selection.is_collapsed() {
+        if snapshot.selection.is_collapsed() || self.focused_is_password() {
             return Ok(false);
         }
         self.dispatch(Event::Edit {
@@ -179,12 +230,16 @@ impl<A: Application> Runtime<A> {
             .filter(|(_, n)| n.role() == Role::TextInput && !n.is_disabled())
         {
             if let Some(id) = node.stable_id() {
-                let value = node.text_value().unwrap_or_default();
+                let binding = &self.bindings[&node_id];
+                let value = binding
+                    .protected_value
+                    .as_deref()
+                    .or(node.text_value())
+                    .unwrap_or_default();
                 let editor = self
                     .editors
                     .entry(id.to_owned())
                     .or_insert_with(|| TextEditor::new(value));
-                let binding = &self.bindings[&node_id];
                 let options = &binding.text_options;
                 let caret_at_end = binding.caret_at_end_on_value_change;
                 let has_multiline_viewport = binding.multiline_text_viewport.is_some();
@@ -263,7 +318,7 @@ impl<A: Application> Runtime<A> {
             editor.ime(ImeEvent::Cancel, &Default::default());
         }
     }
-    pub(crate) fn place_text_cursor(&mut self, x: f32, y: f32, drag: bool) {
+    pub(crate) fn place_text_cursor(&mut self, x: f32, y: f32, drag: bool, clicks: u8) {
         let Some(id) = self.focused.clone() else {
             return;
         };
@@ -278,18 +333,42 @@ impl<A: Application> Runtime<A> {
         if editor.is_composing() {
             return;
         }
-        let cursor = geometry.layout.hit(
-            x - geometry.origin.x + geometry.scroll.0,
-            y - geometry.origin.y + geometry.scroll.1,
-        );
-        editor.select(
-            if drag {
+        let x = x - geometry.origin.x + geometry.scroll.0;
+        let y = y - geometry.origin.y + geometry.scroll.1;
+        if !drag {
+            self.caret_blink.restart();
+            self.text_drag_unit = None;
+        }
+        let clicks = match &self.text_drag_unit {
+            Some((clicks, _)) => *clicks,
+            None if drag => 1,
+            None => clicks,
+        };
+        if clicks < 2 {
+            let cursor = geometry.hit(x, y);
+            let anchor = if drag {
                 editor.selection().anchor
             } else {
                 cursor
-            },
-            cursor,
-        );
+            };
+            editor.select(anchor, cursor);
+        } else {
+            // A hidden password keeps its word boundaries private.
+            let unit = match &geometry.secret {
+                Some(_) => 0..editor.value().len(),
+                None => unit_at(editor.value(), geometry.grapheme_at(x, y), clicks),
+            };
+            match &self.text_drag_unit {
+                Some((_, first)) if unit.start < first.start => {
+                    editor.select(first.end, unit.start)
+                }
+                Some((_, first)) => editor.select(first.start, unit.end.max(first.end)),
+                None => {
+                    editor.select(unit.start, unit.end);
+                    self.text_drag_unit = Some((clicks, unit));
+                }
+            }
+        }
         geometry.manual_scroll = false;
         geometry.vertical_goal = None;
         self.text_drag = Some(id);
@@ -445,7 +524,7 @@ impl<A: Application> Runtime<A> {
             } if visual_alignment.is_some() || matches!(key, EditKey::Up | EditKey::Down) => {
                 if !editor.is_composing() {
                     if let Some(g) = self.text_geometry.get_mut(&stable) {
-                        let caret = g.layout.caret(editor.selection().cursor);
+                        let caret = g.caret_of(editor.selection().cursor);
                         let height = g.layout.line_height;
                         let lines = if matches!(key, EditKey::PageUp | EditKey::PageDown) {
                             (g.origin.height / height).floor().max(1.)
@@ -463,7 +542,7 @@ impl<A: Application> Runtime<A> {
                         } else {
                             caret.x
                         };
-                        let cursor = g.layout.hit(x, caret.y + dy + caret.height / 2.);
+                        let cursor = g.hit(x, caret.y + dy + caret.height / 2.);
                         editor.select(
                             if extend {
                                 editor.selection().anchor
@@ -483,7 +562,7 @@ impl<A: Application> Runtime<A> {
             } if visual_alignment.is_some() && self.text_geometry.contains_key(&stable) => {
                 if !editor.is_composing() {
                     if let Some(geometry) = self.text_geometry.get(&stable) {
-                        let caret = geometry.layout.caret(editor.selection().cursor);
+                        let caret = geometry.caret_of(editor.selection().cursor);
                         let rtl = visual_alignment == Some(TextAlignment::Right);
                         let right_edge = rtl != (key == EditKey::End);
                         let x = if right_edge {
@@ -491,7 +570,7 @@ impl<A: Application> Runtime<A> {
                         } else {
                             -1.
                         };
-                        let cursor = geometry.layout.hit(x, caret.y + caret.height / 2.);
+                        let cursor = geometry.hit(x, caret.y + caret.height / 2.);
                         editor.select(
                             if extend {
                                 editor.selection().anchor
@@ -552,7 +631,9 @@ impl<A: Application> Runtime<A> {
         let mut display = self.dom.clone();
         for (key, editor) in &self.editors {
             if let Some(id) = display.by_id(key) {
-                display.set_text(id, editor.display_value())?;
+                let value = editor.display_value();
+                let hidden = self.bindings[&id].protected_value.is_some();
+                display.set_text(id, if hidden { mask(&value) } else { value })?;
             }
         }
         if text_scale != 1. {
@@ -588,6 +669,8 @@ impl<A: Application> Runtime<A> {
         let computed = self.layout.compute(&display, width, height, measurer)?;
         let mut decorations = BTreeMap::new();
         self.ime_area = None;
+        self.caret_blink.clear_deadline();
+        let (now, reduced_motion) = (self.input_time_ms(), self.reduced_motion());
         for (key, editor) in &self.editors {
             let Some(id) = display.by_id(key) else {
                 continue;
@@ -648,7 +731,18 @@ impl<A: Application> Runtime<A> {
                 origin.width = bounds.width;
             }
             let content_width = origin.width;
-            let text = editor.display_value();
+            let value = editor.display_value();
+            let secret = binding.protected_value.is_some().then(|| value.clone());
+            let text = if secret.is_some() {
+                mask(&value)
+            } else {
+                value
+            };
+            let shown = |index: usize| {
+                secret
+                    .as_deref()
+                    .map_or(index, |value| masked_index(value, index))
+            };
             let text_style = node.style().text_style();
             let layout = if let Some(alignment) = alignment {
                 measurer.text_layout_aligned_styled(&text, &text_style, content_width, alignment)
@@ -710,7 +804,7 @@ impl<A: Application> Runtime<A> {
                 .and_then(|g| g.vertical_goal);
             if focused && !manual_scroll {
                 if let Some(selection) = &selection {
-                    let caret = layout.caret(selection.cursor);
+                    let caret = layout.caret(shown(selection.cursor));
                     if alignment.is_none() {
                         if caret.x < scroll.0 {
                             scroll.0 = caret.x;
@@ -813,18 +907,26 @@ impl<A: Application> Runtime<A> {
                 Some(editor.selection().cursor)
             };
             let visible_caret = caret_cursor.and_then(|cursor| {
-                let rect = caret_position(layout.caret(cursor)).intersect(origin.intersect(g.clip));
+                let rect = caret_position(layout.caret(shown(cursor))).intersect(origin.intersect(g.clip));
                 (rect.width > 0. && rect.height > 0.).then_some(rect)
             });
             if focused {
                 if let Some(selection) = selection {
+                    let range = selection.range();
                     decoration.selection = layout
-                        .selection(selection.range())
+                        .selection(shown(range.start)..shown(range.end))
                         .into_iter()
                         .map(translate)
                         .collect();
-                    let caret = caret_position(layout.caret(selection.cursor));
-                    if selection.is_collapsed() {
+                    let caret = caret_position(layout.caret(shown(selection.cursor)));
+                    if selection.is_collapsed()
+                        && (editor.is_composing()
+                            || self.caret_blink.visible(
+                                (key, &selection, editor.value()),
+                                now,
+                                reduced_motion,
+                            ))
+                    {
                         decoration.caret = Some(caret);
                     }
                     let visible = caret.intersect(origin.intersect(g.clip));
@@ -840,7 +942,7 @@ impl<A: Application> Runtime<A> {
                 }
                 if let Some(preedit) = editor.preedit_range() {
                     decoration.underline = layout
-                        .selection(preedit)
+                        .selection(shown(preedit.start)..shown(preedit.end))
                         .into_iter()
                         .map(|r| translate(Rect::new(r.x, r.y + r.height - 2., r.width, 1.)))
                         .collect();
@@ -858,6 +960,7 @@ impl<A: Application> Runtime<A> {
                     vertical_goal,
                     caret: multiline_caret,
                     visible_caret,
+                    secret,
                     hint_bounds: hint_layout
                         .as_ref()
                         .filter(|_| animated)

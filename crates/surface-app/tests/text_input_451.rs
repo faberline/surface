@@ -1,6 +1,6 @@
 //! Password fields, input hints, caret blink and multi-click selection (#451).
 use surface::{
-    DisplayList, InputMode, Node, PaintOp, PasswordMode, Rect, Role, Style, TextInputHints,
+    DisplayList, InputMode, Length, Node, PaintOp, PasswordMode, Rect, Role, Style, TextInputHints,
     TextMeasurer,
 };
 use surface_app::{
@@ -50,7 +50,8 @@ impl Application for App {
                 .text(&self.value)
                 .disabled(self.disabled)
                 .text_input_hints(self.hints.clone())
-                .styled(Style::default().padding(10.)),
+                // Room for three 24 px lines.
+                .styled(Style::default().padding(10.).height(Length::Px(100.))),
         )
         .text_options(TextOptions {
             multiline: self.multiline,
@@ -135,7 +136,7 @@ fn password_counts_one_dot_for_each_cjk_and_emoji_grapheme() {
         runtime.editor("field").unwrap().selection().cursor,
         "密👨‍👩‍👧é".len()
     );
-    press(&mut runtime, middle(0, 0), 1);
+    press(&mut runtime, (middle(0, 0).0 + 2., 20.), 1);
     assert_eq!(
         runtime.editor("field").unwrap().selection().cursor,
         "密".len(),
