@@ -871,3 +871,88 @@ fn range_input_rebuilds_from_the_typed_draft_in_compact_and_wide_layouts() {
         assert_eq!(runtime.app().session.state().raw_input(Start), "2024/06/10");
     }
 }
+
+#[test]
+fn empty_search_openers_keep_the_hint_and_use_the_host_ink_in_forced_colors() {
+    for contrast in [
+        DisplayContrast::Normal,
+        DisplayContrast::Forced(forced_colors()),
+    ] {
+        let mut rt = Runtime::new(SoApp {
+            theme: Theme::light(),
+            style: SearchStyle::Divided,
+            rtl: true,
+            open: false,
+            query: String::new(),
+            contrast,
+            motion: SearchOverlayMotion::default(),
+        })
+        .unwrap();
+        rt.render_extended(800., 600., &mut FixedMetrics).unwrap();
+        let node = |id| rt.dom().get(rt.dom().by_id(id).unwrap()).unwrap();
+        assert_eq!(node("so-open").name(), "Search");
+        let label = node("so-open-label");
+        assert_eq!(label.text_value(), Some("Search"));
+        let expected = match contrast {
+            DisplayContrast::Forced(colors) => colors.button.foreground,
+            _ => rt.app().theme.colors.on_surface_variant,
+        };
+        assert_eq!(label.style().foreground, expected);
+        rt.activate("so-open").unwrap();
+        assert!(rt.app().open);
+        assert!(rt.app().query.is_empty());
+    }
+}
+
+#[test]
+fn search_skips_travel_from_missing_clipped_or_unusable_anchors() {
+    let app = SoApp {
+        theme: Theme::dark(),
+        style: SearchStyle::Divided,
+        rtl: false,
+        open: true,
+        query: String::new(),
+        contrast: DisplayContrast::Normal,
+        motion: SearchOverlayMotion::new(false),
+    };
+    let dom = surface::MicroDom::new(Node::new(Role::Window, ""));
+    let frame = AnimationFrame {
+        dom: &dom,
+        layout: None,
+        reduced_motion: false,
+        now_ms: Some(0.),
+    };
+    for anchor in [
+        None,
+        Some(Rect::new(12., 12., 135., 56.)),
+        Some(Rect::new(12., 12., 400., 47.)),
+        Some(Rect::new(-1., 0., 400., 56.)),
+        Some(Rect::new(0., -1., 400., 56.)),
+        Some(Rect::new(401., 0., 400., 56.)),
+        Some(Rect::new(0., 545., 400., 56.)),
+    ] {
+        let opts = SearchOverlayOptions {
+            anchor,
+            ..app.options()
+        };
+        let mut motion = SearchOverlayMotion::default();
+        let update = motion.advance(&frame, opts.motion_target());
+        assert_eq!(motion.progress(), 1., "{anchor:?}");
+        assert!(!update.request_next);
+        for open in [true, false] {
+            let view = app.theme.search_overlay_with_motion(
+                SearchOverlayOptions { open, ..opts },
+                SearchOverlayContent {
+                    results: View::new(Node::new(Role::List, "Results")),
+                    first_result: None,
+                    on_submit: SoMsg::Submit,
+                    on_clear: SoMsg::Clear,
+                    on_close: SoMsg::Close,
+                },
+                SoMsg::Query,
+                &motion,
+            );
+            assert_eq!(view.is_some(), open);
+        }
+    }
+}

@@ -19,6 +19,8 @@ enum Message {
     Clear,
     Submit,
     Result(usize),
+    Reveal(usize),
+    EnableArrows,
     RemoveFirstResult,
     RemoveOpener,
     Background,
@@ -33,6 +35,8 @@ struct SearchApp {
     submits: Vec<String>,
     picked: Vec<usize>,
     first_result: bool,
+    arrows: bool,
+    revealed: Vec<usize>,
     opener: bool,
     clears: usize,
     closes: usize,
@@ -56,6 +60,8 @@ impl Application for SearchApp {
             }
             Message::Submit => self.submits.push(self.query.clone()),
             Message::Result(id) => self.picked.push(id),
+            Message::EnableArrows => self.arrows = true,
+            Message::Reveal(index) => self.revealed.push(index),
             Message::RemoveFirstResult => self.first_result = false,
             Message::RemoveOpener => self.opener = false,
             Message::Background => self.background += 1,
@@ -125,7 +131,13 @@ impl Application for SearchApp {
                 },
                 SearchOverlayContent {
                     results,
-                    first_result: None,
+                    first_result: self.arrows.then(|| {
+                        let i = if self.first_result { 0 } else { 2 };
+                        surface_app::FocusNavigation {
+                            target: format!("result-{i}"),
+                            message: Message::Reveal(i),
+                        }
+                    }),
                     on_submit: Message::Submit,
                     on_clear: Message::Clear,
                     on_close: Message::Close,
@@ -169,6 +181,8 @@ fn open(style: SearchStyle, direction: LayoutDirection, width: f32) -> Runtime<S
         submits: vec![],
         picked: vec![],
         first_result: true,
+        arrows: false,
+        revealed: vec![],
         opener: true,
         clears: 0,
         closes: 0,
@@ -413,4 +427,73 @@ fn modal_dismissal_does_not_activate_background_and_recovers_missing_opener() {
     assert_eq!(runtime.app().closes, 2);
     assert_eq!(runtime.focused(), Some("background"));
     assert_eq!(runtime.app().background, 0);
+}
+
+#[test]
+fn plain_down_reveals_the_first_enabled_result_but_ime_and_shift_keep_the_editor() {
+    let mut rt = open(SearchStyle::Contained, LayoutDirection::LeftToRight, 640.);
+    rt.apply(Message::EnableArrows).unwrap();
+    render(&mut rt, 640.);
+    let down = KeyPress::new(Key::ArrowDown, Modifiers::default());
+    rt.key(&KeyPress::new(Key::ArrowUp, Modifiers::default()))
+        .unwrap();
+    rt.key(&KeyPress::new(
+        Key::ArrowDown,
+        Modifiers {
+            shift: true,
+            ..Modifiers::default()
+        },
+    ))
+    .unwrap();
+    assert_eq!(rt.focused(), Some(INPUT));
+    rt.dispatch(Event::Ime(ImeEvent::Begin)).unwrap();
+    rt.dispatch(Event::Ime(ImeEvent::Preedit {
+        text: "ㄓ".into(),
+        selection: None,
+    }))
+    .unwrap();
+    rt.key(&down).unwrap();
+    assert!(rt.app().revealed.is_empty());
+    assert!(rt.input_snapshot().unwrap().composing);
+    rt.dispatch(Event::Ime(ImeEvent::Commit("中".into())))
+        .unwrap();
+    assert!(rt.key(&down).unwrap());
+    assert_eq!(rt.focused(), Some("result-0"));
+    assert_eq!(rt.app().revealed, [0]);
+    rt.apply(Message::RemoveFirstResult).unwrap();
+    render(&mut rt, 640.);
+    assert_eq!(rt.focused(), Some(INPUT));
+    assert!(rt.key(&down).unwrap());
+    assert_eq!(rt.focused(), Some("result-2"));
+    assert_eq!(rt.app().revealed, [0, 2]);
+    assert!(rt.app().picked.is_empty());
+    assert!(rt.app().submits.is_empty());
+}
+
+#[test]
+fn submitted_results_only_forward_plain_down_and_tab_to_the_suggested_row() {
+    for key in [Key::ArrowDown, Key::Tab] {
+        let mut rt = open(SearchStyle::Divided, LayoutDirection::RightToLeft, 320.);
+        rt.apply(Message::EnableArrows).unwrap();
+        render(&mut rt, 320.);
+        assert!(enter(&mut rt));
+        assert_eq!(rt.focused(), Some(RESULTS));
+        rt.key(&KeyPress::new(Key::ArrowUp, Modifiers::default()))
+            .unwrap();
+        rt.key(&KeyPress::new(
+            Key::ArrowDown,
+            Modifiers {
+                alt: true,
+                ..Modifiers::default()
+            },
+        ))
+        .unwrap();
+        assert_eq!(rt.focused(), Some(RESULTS));
+        assert!(rt.app().revealed.is_empty());
+        assert!(rt.key(&KeyPress::new(key, Modifiers::default())).unwrap());
+        assert_eq!(rt.focused(), Some("result-0"));
+        assert_eq!(rt.app().revealed, [0]);
+        assert_eq!(rt.app().submits, ["alpha"]);
+        assert!(rt.app().picked.is_empty());
+    }
 }

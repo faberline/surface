@@ -30,6 +30,8 @@ struct Demo {
     required: bool,
     multiple: bool,
     disable_third: bool,
+    disable_toggles: bool,
+    appearance: ButtonGroupAppearance,
     use_menu: bool,
     menu: bool,
     icons: bool,
@@ -53,6 +55,8 @@ impl Default for Demo {
             required: false,
             multiple: false,
             disable_third: false,
+            disable_toggles: false,
+            appearance: ButtonGroupAppearance::Filled,
             use_menu: false,
             menu: false,
             icons: false,
@@ -138,7 +142,7 @@ impl Application for Demo {
             direction: self.direction,
             selection,
             available_width: self.width,
-            appearance: ButtonGroupAppearance::Filled,
+            appearance: self.appearance,
         };
         let icon = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
         let items = IDS
@@ -156,7 +160,7 @@ impl Application for Demo {
                     ButtonGroupWidth::Fixed(100.)
                 },
                 toggle: index < 3,
-                disabled: index == 2 && self.disable_third,
+                disabled: (index == 2 && self.disable_third) || (index < 3 && self.disable_toggles),
                 on_press: Message::Press(index),
             });
         let overflow = self.use_menu.then_some(ButtonGroupOverflow {
@@ -696,4 +700,65 @@ fn rtl_overflow_starts_at_logical_start_before_focus_moves() {
     paint(&mut app, 32.);
     close(geometry(&app, "fourth").x, viewport.x + 5.);
     close(geometry(&app, "fourth-focus-ring").x, viewport.x);
+}
+
+#[test]
+fn the_only_enabled_command_keeps_focus_as_it_moves_out_of_overflow() {
+    let mut rt = Runtime::new(Demo {
+        use_menu: true,
+        disable_toggles: true,
+        width: 240.,
+        scale: 2.,
+        ..Demo::default()
+    })
+    .unwrap();
+    paint(&mut rt, 0.);
+    paint(&mut rt, 16.);
+    rt.dispatch(Event::FocusNext { reverse: false }).unwrap();
+    assert_eq!(rt.focused(), Some("group-overflow"));
+    rt.dispatch(Event::Activate).unwrap();
+    paint(&mut rt, 32.);
+    assert_eq!(rt.focused(), Some("fourth"));
+    assert_eq!(node(&rt, "fourth").role(), Role::MenuItem);
+    rt.apply(Message::Resize(860.)).unwrap();
+    paint(&mut rt, 48.);
+    paint(&mut rt, 64.);
+    assert!(rt.dom().by_id("group-overflow").is_none());
+    assert_eq!(rt.focused(), Some("fourth"));
+    assert_eq!(node(&rt, "fourth").role(), Role::Button);
+    assert!(rt.app().hits.is_empty());
+    rt.dispatch(Event::Activate).unwrap();
+    assert_eq!(rt.app().hits, [3]);
+}
+
+#[test]
+fn disabled_elevated_buttons_do_not_cast_shadows_or_receive_the_keyboard_pulse() {
+    let mut rt = Runtime::new(Demo {
+        appearance: ButtonGroupAppearance::Elevated,
+        disable_third: true,
+        selected: vec![],
+        ..Demo::default()
+    })
+    .unwrap();
+    paint(&mut rt, 0.);
+    paint(&mut rt, 16.);
+    assert_eq!(
+        node(&rt, "first-face").box_shadow_layers(),
+        Theme::light().elevation(surface_material::Elevation::Level1)
+    );
+    assert_eq!(
+        node(&rt, "third-face").box_shadow_layers(),
+        Theme::light().elevation(surface_material::Elevation::Level0)
+    );
+    let original = geometry(&rt, "first");
+    assert!(rt.activate("third").is_err());
+    rt.activate("first").unwrap();
+    for now in [32., 48., 96., 120.] {
+        paint(&mut rt, now);
+    }
+    assert_eq!(rt.app().hits, [0]);
+    assert!(geometry(&rt, "first").width > original.width);
+    rt.set_reduced_motion(true);
+    paint(&mut rt, 128.);
+    close(geometry(&rt, "first").width, original.width);
 }

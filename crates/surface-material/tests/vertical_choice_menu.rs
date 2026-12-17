@@ -135,55 +135,69 @@ impl Application for Fixture {
                 ],
             }
         };
-        let menu = theme.vertical_choice_menu_with_appearance(
-            CommandMenuOptions {
-                id: "choices",
-                label: "視圖設定",
-                trigger_id: "trigger",
-                open: self.open,
-                direction: if self.rtl {
-                    LayoutDirection::RightToLeft
-                } else {
-                    LayoutDirection::LeftToRight
-                },
-                preferred_width: 240.,
-                restore_focus_to: None,
+        let options = CommandMenuOptions {
+            id: "choices",
+            label: "視圖設定",
+            trigger_id: "trigger",
+            open: self.open,
+            direction: if self.rtl {
+                LayoutDirection::RightToLeft
+            } else {
+                LayoutDirection::LeftToRight
             },
-            VerticalChoiceMenuAppearance {
-                palette: self.mode,
-                selected_item: self.selected_item,
+            preferred_width: 240.,
+            restore_focus_to: None,
+        };
+        let groups = [
+            VerticalChoiceMenuGroup {
+                id: "sort-group",
+                label: if self.missing_name { " " } else { "排序" },
+                mode: VerticalMenuSelection::Single {
+                    selected_id: Some(self.sort),
+                },
+                items: vec![
+                    item("sort-new", "最新", false),
+                    item("sort-old", "最舊", false),
+                    item("sort-disabled", "停用的完整檔案名稱", true),
+                ],
             },
-            theme.button("trigger", "開啟", Message::Open),
-            [
-                VerticalChoiceMenuGroup {
-                    id: "sort-group",
-                    label: if self.missing_name { " " } else { "排序" },
-                    mode: VerticalMenuSelection::Single {
-                        selected_id: Some(self.sort),
-                    },
-                    items: vec![
-                        item("sort-new", "最新", false),
-                        item("sort-old", "最舊", false),
-                        item("sort-disabled", "停用的完整檔案名稱", true),
-                    ],
+            middle,
+            VerticalChoiceMenuGroup {
+                id: "check-group",
+                label: "篩選",
+                mode: VerticalMenuSelection::Multiple {
+                    checked_ids: &self.checked,
                 },
-                middle,
-                VerticalChoiceMenuGroup {
-                    id: "check-group",
-                    label: "篩選",
-                    mode: VerticalMenuSelection::Multiple {
-                        checked_ids: &self.checked,
-                    },
-                    items: vec![
-                        item("check-pins", "釘選", false),
-                        item("check-recent", "最近", false),
-                        item("check-disabled", "停用的篩選", true),
-                    ],
+                items: vec![
+                    item("check-pins", "釘選", false),
+                    item("check-recent", "最近", false),
+                    item("check-disabled", "停用的篩選", true),
+                ],
+            },
+        ];
+        let trigger = theme.button("trigger", "開啟", Message::Open);
+        let menu = if let Some(selected) = self.selected_item {
+            theme.vertical_choice_menu_with_appearance(
+                options,
+                VerticalChoiceMenuAppearance {
+                    palette: self.mode,
+                    selected_item: Some(selected),
                 },
-            ],
-            Message::Dismiss,
-            &self.measurement,
-        );
+                trigger,
+                groups,
+                Message::Dismiss,
+                &self.measurement,
+            )
+        } else {
+            theme.vertical_choice_menu(
+                options,
+                self.mode,
+                trigger,
+                groups,
+                Message::Dismiss,
+                &self.measurement,
+            )
+        };
         View::new(Node::new(Role::Window, "Gallery").styled(Style::column().padding(20.)))
             .children([menu, theme.button("outside", "關於", Message::Dismiss)])
     }

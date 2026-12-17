@@ -76,6 +76,7 @@ fn locale() -> DatePickerLocale<'static> {
 enum Message {
     Open,
     Picker(DatePickerEvent),
+    Swipe(surface_material::DatePickerSwipeInput),
 }
 
 #[derive(Default)]
@@ -86,13 +87,15 @@ struct Demo {
     committed: Option<CivilDate>,
     forced: bool,
     no_gray: bool,
+    swipe: Option<surface_material::DatePickerSwipe>,
+    queue: Option<surface_app::Queue<Message>>,
 }
 
 impl Application for Demo {
     type Message = Message;
 
     fn update(&mut self, message: Message) {
-        match message {
+        let effect = match message {
             Message::Open => {
                 self.session = Some(DatePickerSession::new(
                     Some(date(2024, 2, 28)),
@@ -101,20 +104,49 @@ impl Application for Demo {
                     &locale(),
                     DatePickerMode::Calendar,
                 ));
+                return;
+            }
+            Message::Swipe(event) => {
+                let Some((swipe, session)) = self.swipe.as_mut().zip(self.session.as_mut()) else {
+                    return;
+                };
+                swipe.apply(event, session, constraints(), &locale())
             }
             Message::Picker(event) => {
-                if let Some(session) = &mut self.session {
-                    match session.apply(event, constraints(), &locale()) {
-                        DatePickerEffect::Commit(value) => {
-                            self.committed = Some(value);
-                            self.session = None;
-                        }
-                        DatePickerEffect::Dismiss => self.session = None,
-                        DatePickerEffect::None => {}
-                    }
-                }
+                let Some(session) = self.session.as_mut() else {
+                    return;
+                };
+                session.apply(event, constraints(), &locale())
             }
+        };
+        match effect {
+            DatePickerEffect::Commit(value) => {
+                self.committed = Some(value);
+                self.session = None;
+            }
+            DatePickerEffect::Dismiss => self.session = None,
+            DatePickerEffect::None => {}
         }
+    }
+
+    fn attach_queue(&mut self, queue: surface_app::Queue<Message>) {
+        self.queue = Some(queue);
+    }
+    fn animation_frame(
+        &mut self,
+        frame: surface_app::AnimationFrame<'_>,
+    ) -> surface_app::AnimationUpdate {
+        let Some((swipe, session)) = self.swipe.as_mut().zip(self.session.as_mut()) else {
+            return Default::default();
+        };
+        swipe.observe(
+            PICKER,
+            &frame,
+            session,
+            constraints(),
+            &locale(),
+            self.queue.as_ref().unwrap(),
+        )
     }
 
     fn text_scale(&self) -> f32 {
@@ -143,6 +175,15 @@ impl Application for Demo {
                 let mut colors = system_colors();
                 if self.no_gray {
                     colors.disabled_text = None;
+                }
+                if let Some(swipe) = &self.swipe {
+                    return Theme::dark().swipeable_date_picker_with_system_colors(
+                        options,
+                        session,
+                        swipe,
+                        Message::Swipe,
+                        colors,
+                    );
                 }
                 Theme::dark().date_picker_with_system_colors(
                     options,
@@ -728,4 +769,35 @@ fn explicit_dialog_and_fullscreen_editors_commit_only_a_valid_plain_enter() {
         assert_eq!(rt.app().committed, Some(date(2024, 2, 29)));
         assert!(rt.dom().by_id(PICKER).is_none());
     }
+}
+
+#[test]
+fn swipeable_forced_calendar_keeps_selection_a_draft_until_confirmation() {
+    let mut rt = Runtime::new(Demo {
+        forced: true,
+        swipe: Some(surface_material::DatePickerSwipe::new()),
+        ..Demo::default()
+    })
+    .unwrap();
+    rt.set_time(0.);
+    render(&mut rt);
+    rt.activate("open").unwrap();
+    render(&mut rt);
+    rt.set_time(16.);
+    render(&mut rt);
+    assert_eq!(
+        node(&rt, PICKER).style().background,
+        system_colors().canvas.background
+    );
+    assert!(rt.activate("picker-day-2024-02-27").is_err());
+    rt.activate(TODAY).unwrap();
+    render(&mut rt);
+    assert_eq!(node(&rt, TODAY).is_selected(), Some(true));
+    assert_eq!(node(&rt, SELECTED).is_selected(), Some(false));
+    assert_eq!(rt.app().committed, None);
+    assert!(rt.activate("picker-confirm").unwrap());
+    render(&mut rt);
+    assert_eq!(rt.app().committed, Some(date(2024, 2, 29)));
+    assert!(rt.dom().by_id(PICKER).is_none());
+    assert_eq!(rt.focused(), Some("open"));
 }

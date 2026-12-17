@@ -257,3 +257,71 @@ fn scale_and_opacity_keep_their_pose_on_reversal_and_snap_when_needed() {
         (0.2, 0.)
     );
 }
+
+#[test]
+fn an_unchanged_clock_keeps_a_live_wave_but_an_interrupted_hold_drops_it() {
+    let mut motion = ExpressiveFabMotion::default();
+    let held = press(1, FramePressPhase::Held);
+    tick(&mut motion, Some(0.), false, Some(held), true);
+    let repeated = tick(&mut motion, Some(0.), false, Some(held), true);
+    assert!(!repeated.rebuild);
+    assert!(repeated.request_next);
+    tick(&mut motion, Some(250.), false, Some(held), true);
+    let still = tick(&mut motion, Some(250.), false, Some(held), true);
+    assert_eq!(still, AnimationUpdate::default());
+    assert_eq!(motion.ripple().unwrap().opacity, 1.);
+    let interrupted = tick(&mut motion, Some(270.), false, None, true);
+    assert!(interrupted.rebuild);
+    assert!(motion.ripple().is_none());
+
+    tick(
+        &mut motion,
+        Some(300.),
+        false,
+        Some(press(2, FramePressPhase::Released)),
+        true,
+    );
+    let fading = tick(&mut motion, Some(300.), false, None, true);
+    assert!(fading.request_next);
+    tick(&mut motion, Some(800.), false, None, true);
+    assert!(motion.ripple().is_none());
+}
+
+#[test]
+fn malformed_press_geometry_has_a_finite_origin_and_cannot_follow_a_reused_id() {
+    for (i, (position, bounds)) in [
+        ((f32::NAN, f32::INFINITY), HIT),
+        ((0., 0.), Rect::new(0., 0., 0., 0.)),
+        ((1., 1.), Rect::new(f32::NAN, f32::NAN, 56., 56.)),
+        ((1., 1.), Rect::new(0., 0., f32::INFINITY, f32::INFINITY)),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut motion = ExpressiveFabMotion::new();
+        let held = FramePress {
+            position,
+            bounds,
+            ..press(i as u64, FramePressPhase::Held)
+        };
+        tick(&mut motion, Some(0.), false, Some(held), true);
+        assert_eq!(motion.ripple().unwrap().center, (0.5, 0.5));
+        let dom = MicroDom::new(Node::new(Role::Group, "").id("fab"));
+        motion.advance(
+            "fab",
+            &AnimationFrame {
+                dom: &dom,
+                now_ms: Some(20.),
+                reduced_motion: false,
+                layout: None,
+            },
+            &INPUT,
+            Some(held),
+            None,
+            true,
+        );
+        assert!(motion.ripple().is_none());
+        tick(&mut motion, Some(40.), false, Some(held), true);
+        assert!(motion.ripple().is_none());
+    }
+}

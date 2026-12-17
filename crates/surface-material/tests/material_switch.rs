@@ -1208,3 +1208,38 @@ fn stretched_rows_share_the_logical_trailing_edge_with_short_long_and_empty_labe
         }
     }
 }
+
+#[test]
+fn forced_color_drag_only_changes_the_checked_state_after_an_accepted_release() {
+    let (_, canvas, selected, _) = host_colors(None);
+    let (forced, ..) = host_colors(Some(selected));
+    for accept in [true, false] {
+        let mut rt = Runtime::new(Model {
+            drag_enabled: true,
+            contrast: Some(forced),
+            accept,
+            ..Model::default()
+        })
+        .unwrap();
+        let mut text = TextSystem::default();
+        paint(&mut rt, &mut text, 0.);
+        let (x, y) = center(bounds(&rt, HANDLE));
+        rt.dispatch(Event::PointerDown { x, y }).unwrap();
+        rt.dispatch(Event::PointerMove { x: x + 20., y }).unwrap();
+        paint(&mut rt, &mut text, 16.);
+        assert_eq!(rt.app().drag.preview_center(), Some(36.));
+        assert_eq!(node(&rt, ID).is_checked(), Some(false));
+        assert!(rt.app().messages.is_empty());
+        rt.dispatch(Event::PointerUp { x: x + 20., y }).unwrap();
+        paint(&mut rt, &mut text, 32.);
+        let rest = paint(&mut rt, &mut text, 600.);
+        assert_eq!(rt.app().messages, [true]);
+        assert_eq!(node(&rt, ID).is_checked(), Some(accept));
+        assert_eq!(node(&rt, LABEL).style().foreground, canvas.foreground);
+        assert_eq!(rt.app().drag.preview_center(), None);
+        assert_eq!(
+            quad(&rest, bounds(&rt, TRACK), selected.background, 16.),
+            accept
+        );
+    }
+}

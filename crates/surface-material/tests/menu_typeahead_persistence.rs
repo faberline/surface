@@ -48,6 +48,7 @@ enum Kind {
     TriggerOverlay,
     /// `menu_at` with caller-built item views.
     MenuAt,
+    MenuAtState,
     /// `select_with_typeahead`.
     Select,
     /// `select`, focus-only per-ID buffer without a callback.
@@ -137,6 +138,12 @@ impl Application for App {
                     entries(),
                     &self.state,
                     focus,
+                    Msg::Dismiss,
+                ),
+                Kind::MenuAtState => t.menu_at_with_typeahead_state(
+                    options,
+                    ITEMS.map(|(id, label)| t.menu_item(id, label, false, Msg::Pick(id))),
+                    &self.state,
                     Msg::Dismiss,
                 ),
                 Kind::MenuAt => t.menu_at_with_options(
@@ -446,4 +453,29 @@ fn menu_at_without_viewport_flips_inside_the_runtime_viewport() {
             "menu did not follow the resize: {r:?}"
         );
     }
+}
+
+#[test]
+fn a_shared_buffer_on_caller_built_items_keeps_the_prefix_and_ignores_shortcuts() {
+    let mut rt = open(Kind::MenuAtState);
+    key(&mut rt, "d");
+    assert_eq!(rt.focused(), Some("duplicate"));
+    rt.key(&KeyPress::new(
+        Key::Character("x".into()),
+        Modifiers {
+            meta: true,
+            ..Modifiers::default()
+        },
+    ))
+    .unwrap();
+    assert_eq!(rt.app().state.borrow().buffer(), "d");
+    rt.wake().unwrap();
+    rt.render(800., 600., &mut Metrics).unwrap();
+    key(&mut rt, "e");
+    assert_eq!(rt.focused(), Some("delete"));
+    assert_eq!(rt.app().state.borrow().buffer(), "de");
+    assert_eq!(rt.app().focus_messages, 0);
+    assert!(rt.app().open);
+    rt.dispatch(Event::Cancel).unwrap();
+    assert_eq!(rt.focused(), Some("trigger"));
 }

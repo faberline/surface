@@ -570,3 +570,50 @@ fn forced_header_uses_host_colors_and_keeps_controls_in_header() {
         }
     }
 }
+
+#[test]
+fn invalid_origins_fall_back_to_a_stationary_dialog_without_a_retiring_layer() {
+    use surface_material::{
+        FullScreenDialogAnchor, FullScreenDialogMotion, FullScreenDialogTransition,
+    };
+    let mut fixture = Fixture::new(LayoutDirection::LeftToRight, 1.);
+    let viewport = Rect::new(10., 12., 320., 400.);
+    fixture.viewport = viewport;
+    let options = FullScreenDialogOptions {
+        initial_focus: None,
+        restore_focus_to: None,
+        ..fixture.options()
+    };
+    let body = || View::new(Node::new(Role::Group, "Body"));
+    let theme = fixture.theme();
+    assert!(theme.full_screen_dialog(options, body(), (), ()).is_some());
+    for bounds in [
+        Rect::new(9., 20., 56., 56.),
+        Rect::new(20., 11., 56., 56.),
+        Rect::new(275., 20., 56., 56.),
+        Rect::new(20., 357., 56., 56.),
+        Rect::new(20., 20., 0., 56.),
+        Rect::new(20., 20., 56., 0.),
+        Rect::new(f32::NAN, 20., 56., 56.),
+    ] {
+        let anchor = Some(FullScreenDialogAnchor {
+            bounds,
+            radius: 16.,
+            fill: theme.colors.primary,
+        });
+        let motion = FullScreenDialogMotion::new(false);
+        assert_eq!(motion.container_bounds(anchor, viewport), viewport);
+        let transition = |open, motion| FullScreenDialogTransition {
+            open,
+            anchor,
+            motion,
+        };
+        assert!(theme
+            .full_screen_dialog_with_motion(options, body(), (), (), transition(true, &motion))
+            .is_some());
+        let retiring = FullScreenDialogMotion::new(true);
+        assert!(theme
+            .full_screen_dialog_with_motion(options, body(), (), (), transition(false, &retiring))
+            .is_none());
+    }
+}

@@ -1,9 +1,12 @@
 use surface::{Color, Insets, Length, Node, Rect, Role, Style, TextMeasurer};
-use surface_app::{AccessibilityScrollDirection, Application, Event, Runtime, View};
+use surface_app::{
+    AccessibilityScrollDirection, AnimationFrame, AnimationUpdate, Application, DisplayContrast,
+    Event, HorizontalDrag, Runtime, View,
+};
 use surface_material::{
     shape::{self, LayoutDirection},
-    Elevation, SideSheetContent, SideSheetEdge, SideSheetOptions, SideSheetPresentation,
-    SideSheetStyle, Theme,
+    Elevation, SideSheetContent, SideSheetEdge, SideSheetMotion, SideSheetOptions,
+    SideSheetPresentation, SideSheetStyle, Theme,
 };
 
 const TITLE: &str = "篩選與顯示選項";
@@ -12,6 +15,7 @@ const CALLER_ARTWORK_IDS: [&str; 3] = ["sheet-close-face", "sheet-close-icon", "
 #[derive(Clone, Copy)]
 enum Message {
     Open,
+    Drag(HorizontalDrag, f32),
     Dismiss,
     Main,
     Covered,
@@ -30,6 +34,10 @@ struct Sheet {
     open: bool,
     temporary: bool,
     nested: bool,
+    motion: Option<SideSheetMotion>,
+    contrast: DisplayContrast,
+    travel: Option<f32>,
+    swipes: usize,
     main_clicks: usize,
     covered_clicks: usize,
 }
@@ -46,6 +54,10 @@ impl Sheet {
             open: false,
             temporary: true,
             nested: false,
+            motion: None,
+            contrast: DisplayContrast::Normal,
+            travel: None,
+            swipes: 0,
             main_clicks: 0,
             covered_clicks: 0,
         }
@@ -71,7 +83,29 @@ impl Application for Sheet {
             Message::HideTemporary => self.temporary = false,
             Message::OpenNested => self.nested = true,
             Message::DismissNested => self.nested = false,
+            Message::Drag(event, travel) => {
+                self.travel = Some(travel);
+                self.motion
+                    .as_mut()
+                    .unwrap()
+                    .apply(event, travel, self.edge, self.direction);
+            }
         }
+        if let Some(track) = &mut self.motion {
+            track.set_open(self.open);
+        }
+    }
+
+    fn animation_frame(&mut self, frame: AnimationFrame<'_>) -> AnimationUpdate {
+        let Some(track) = &mut self.motion else {
+            return AnimationUpdate::default();
+        };
+        let (update, commit) = track.advance(frame.now_ms, frame.reduced_motion);
+        if let Some(open) = commit {
+            self.open = open;
+            self.swipes += 1;
+        }
+        update
     }
 
     fn view(&self) -> View<Self::Message> {
@@ -146,24 +180,41 @@ impl Application for Sheet {
                     .map(|id| View::new(Node::new(Role::Group, "Caller-owned artwork").id(id))),
             ),
         );
-        View::new(Node::new(Role::Window, "Workspace")).children([self.theme.side_sheet(
-            SideSheetOptions {
-                id: "sheet",
-                title: TITLE,
-                close_label: "Close filters",
-                restore_focus_to: "opener",
-                presentation: self.presentation,
-                style: self.style,
-                edge: self.edge,
-                direction: self.direction,
+        let opts = SideSheetOptions {
+            id: "sheet",
+            title: TITLE,
+            close_label: if self.motion.is_some() {
+                "  "
+            } else {
+                "Close filters"
             },
-            self.open,
-            SideSheetContent {
-                body,
-                panel,
-                on_dismiss: Message::Dismiss,
-            },
-        )])
+            restore_focus_to: "opener",
+            presentation: self.presentation,
+            style: self.style,
+            edge: self.edge,
+            direction: self.direction,
+        };
+        let content = SideSheetContent {
+            body,
+            panel,
+            on_dismiss: Message::Dismiss,
+        };
+        let sheet = match (&self.motion, self.contrast) {
+            (None, _) => self.theme.side_sheet(opts, self.open, content),
+            (Some(track), DisplayContrast::Normal) => {
+                self.theme
+                    .side_sheet_with_motion(opts, self.open, track, content, Message::Drag)
+            }
+            (Some(track), contrast) => self.theme.side_sheet_with_motion_and_display_contrast(
+                opts,
+                self.open,
+                track,
+                content,
+                contrast,
+                Message::Drag,
+            ),
+        };
+        View::new(Node::new(Role::Window, "Workspace")).children([sheet])
     }
 }
 
@@ -495,4 +546,99 @@ fn narrow_detached_dialog_wraps_its_large_title_and_scrolls_below_the_header() {
     assert!(runtime.scroll_metrics("sheet-content").unwrap().offset.1 > 0.);
     assert_eq!(bounds(&runtime, "sheet-title"), title);
     assert_eq!(bounds(&runtime, "sheet-close"), close);
+}
+
+fn sheet_frame(rt: &mut Runtime<Sheet>, time: f64) {
+    rt.set_time(time);
+    render(rt, 640., 480.);
+}
+
+#[test]
+fn dragging_an_open_sheet_measures_the_detached_margin_and_commits_once() {
+    for (direction, style, sign, margin) in [
+        (LayoutDirection::LeftToRight, SideSheetStyle::Docked, 1., 0.),
+        (
+            LayoutDirection::RightToLeft,
+            SideSheetStyle::Detached,
+            -1.,
+            16.,
+        ),
+    ] {
+        let mut sheet = Sheet::new(SideSheetPresentation::Modal);
+        sheet.open = true;
+        sheet.direction = direction;
+        sheet.style = style;
+        sheet.motion = Some(SideSheetMotion::new(true));
+        let mut rt = Runtime::new(sheet).unwrap();
+        sheet_frame(&mut rt, 0.);
+        let panel = bounds(&rt, "sheet");
+        let x = panel.x + panel.width * 0.5 - sign * 80.;
+        let y = panel.y + 240.;
+        let travel = panel.width + margin;
+        rt.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        rt.dispatch_touch(Event::PointerMove {
+            x: x + sign * travel * 0.25,
+            y,
+        })
+        .unwrap();
+        sheet_frame(&mut rt, 16.);
+        assert_eq!(rt.app().travel, Some(travel));
+        assert!(rt.app().motion.as_ref().unwrap().is_dragging());
+        assert!((bounds(&rt, "sheet").x - panel.x - sign * travel * 0.25).abs() < 0.01);
+        rt.dispatch_touch(Event::PointerUp {
+            x: x + sign * travel * 0.75,
+            y,
+        })
+        .unwrap();
+        sheet_frame(&mut rt, 48.);
+        assert!(rt.app().open);
+        assert!(rt.app().motion.as_ref().unwrap().is_settling());
+        assert!(rt.activate("main-action").is_err());
+        sheet_frame(&mut rt, 350.);
+        sheet_frame(&mut rt, 400.);
+        assert!(!rt.app().open);
+        assert_eq!(rt.app().swipes, 1);
+        assert!(rt.dom().by_id("sheet").is_none());
+        assert_eq!(rt.app().main_clicks, 0);
+    }
+}
+
+#[test]
+fn an_exiting_sheet_uses_the_host_palette_and_gives_up_actions_before_it_disappears() {
+    let canvas = surface_app::SystemColorPair {
+        background: Color::rgb(3, 4, 5),
+        foreground: Color::rgb(215, 227, 239),
+    };
+    let palette = surface_app::SystemContrastColors::new(canvas, canvas, canvas);
+    for presentation in [
+        SideSheetPresentation::StandardCoplanar,
+        SideSheetPresentation::StandardOverlay,
+        SideSheetPresentation::Modal,
+    ] {
+        let mut sheet = Sheet::new(presentation);
+        sheet.contrast = DisplayContrast::Forced(palette);
+        sheet.motion = Some(SideSheetMotion::new(false));
+        let mut rt = Runtime::new(sheet).unwrap();
+        sheet_frame(&mut rt, 0.);
+        rt.activate("opener").unwrap();
+        sheet_frame(&mut rt, 16.);
+        sheet_frame(&mut rt, 310.);
+        let node = |id| rt.dom().get(rt.dom().by_id(id).unwrap()).unwrap();
+        assert_eq!(node("sheet-close").name(), "Close");
+        assert_eq!(node("sheet").style().background, canvas.background);
+        assert_eq!(node("sheet").style().border_color, canvas.foreground);
+        assert_eq!(node("sheet").style().border_width, 1.);
+        rt.activate("sheet-close").unwrap();
+        sheet_frame(&mut rt, 320.);
+        sheet_frame(&mut rt, 390.);
+        assert!(!rt.app().open);
+        assert!(rt.dom().by_id("sheet").is_some());
+        assert!(rt.activate("inner-action").is_err());
+        assert!(rt.activate("main-action").unwrap());
+        assert_eq!(rt.app().main_clicks, 1);
+        rt.set_reduced_motion(true);
+        sheet_frame(&mut rt, 405.);
+        assert_eq!(rt.app().swipes, 0);
+        assert!(rt.dom().by_id("sheet").is_none());
+    }
 }

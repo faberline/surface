@@ -42,6 +42,7 @@ struct Model {
     old: bool,
     forced_base: bool,
     grid: bool,
+    expressive: bool,
     calls: Vec<Action>,
     icon: VectorIcon,
 }
@@ -94,7 +95,11 @@ impl Application for Model {
                 },
             },
         };
-        let chip = if self.grid && self.old {
+        let chip = if self.expressive && self.grid {
+            theme.expressive_chip_in_grid_with_display_contrast(options, content, self.contrast)
+        } else if self.expressive {
+            theme.expressive_chip_with_options_and_display_contrast(options, content, self.contrast)
+        } else if self.grid && self.old {
             theme.chip_in_grid(options, content)
         } else if self.grid {
             theme.chip_in_grid_with_display_contrast(options, content, self.contrast)
@@ -161,6 +166,7 @@ fn model(
         old: !matches!(builder, Builder::SystemAware),
         forced_base: matches!(builder, Builder::AuthoredWithForcedTheme),
         grid: false,
+        expressive: false,
         calls: vec![],
         icon: VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap(),
     }
@@ -453,4 +459,66 @@ fn grid_contrast_keeps_cells_roving_and_separate_actions() {
         Some(true)
     );
     assert_eq!(style(&rt, "chip-face").background, BUTTON);
+}
+
+#[test]
+fn expressive_chips_keep_their_authored_actions_independent_of_contrast_and_grid() {
+    use surface_app::{Key, KeyPress, Modifiers};
+    for grid in [false, true] {
+        for contrast in [DisplayContrast::Normal, system(true)] {
+            let mut input = model(
+                Kind::Input,
+                ChipStyle::Flat,
+                false,
+                false,
+                contrast,
+                false,
+                Builder::SystemAware,
+            );
+            input.expressive = true;
+            input.grid = grid;
+            let mut rt = render(input);
+            rt.dispatch(Event::FocusNext { reverse: false }).unwrap();
+            assert_eq!(rt.focused(), Some("chip"));
+            let modified = KeyPress::new(
+                Key::Delete,
+                Modifiers {
+                    meta: true,
+                    ..Modifiers::default()
+                },
+            );
+            assert!(!rt.key(&modified).unwrap());
+            assert!(rt.app().calls.is_empty());
+            assert!(rt.activate("chip-remove").unwrap());
+            assert!(rt.activate("chip").unwrap());
+            assert_eq!(rt.app().calls, [Action::Remove, Action::Body]);
+            for disabled in [false, true] {
+                let mut filter = model(
+                    Kind::Filter,
+                    ChipStyle::Flat,
+                    true,
+                    disabled,
+                    contrast,
+                    true,
+                    Builder::SystemAware,
+                );
+                filter.expressive = true;
+                filter.grid = grid;
+                let mut rt = render(filter);
+                let chip = rt.dom().get(rt.dom().by_id("chip").unwrap()).unwrap();
+                assert_eq!(chip.name(), "Example");
+                assert_eq!(chip.is_checked(), Some(true));
+                assert_eq!(chip.is_disabled(), disabled);
+                if disabled {
+                    assert!(rt.activate("chip").is_err());
+                    if let DisplayContrast::Forced(_) = contrast {
+                        assert_eq!(style(&rt, "chip-label").foreground, GRAY);
+                    }
+                } else {
+                    assert!(rt.activate("chip").unwrap());
+                    assert_eq!(rt.app().calls, [Action::Body]);
+                }
+            }
+        }
+    }
 }

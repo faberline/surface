@@ -632,6 +632,7 @@ struct PaginationDemo {
     state: CarouselState,
     kind: CarouselKind,
     direction: LayoutDirection,
+    viewport_width: f32,
     item_count: usize,
     disabled_item: Option<usize>,
     pages: Vec<usize>,
@@ -642,7 +643,7 @@ impl PaginationDemo {
     fn config(&self) -> CarouselOptions<'static> {
         let mut config = options(self.kind);
         config.direction = self.direction;
-        config.viewport = (320., 180.);
+        config.viewport = (self.viewport_width, 180.);
         config
     }
 
@@ -711,6 +712,7 @@ fn pagination_demo(
         state: CarouselState::default(),
         kind,
         direction,
+        viewport_width: 320.,
         item_count,
         disabled_item,
         pages: Vec::new(),
@@ -1178,5 +1180,110 @@ fn vertical_navigation_leaves_a_horizontal_track_without_activating_the_target()
             .unwrap();
         assert_eq!(runtime.focused(), Some(name));
         assert_eq!(runtime.app().0.activations, [message]);
+    }
+}
+
+#[test]
+fn drag_cleanup_keeps_the_last_valid_position_with_nonfinite_events_or_missing_clocks() {
+    let layout = CarouselLayout::new(options(CarouselKind::MultiBrowse), &[1.; 6]);
+    for invalid in [
+        HorizontalDrag::Move {
+            delta_x: f32::INFINITY,
+        },
+        HorizontalDrag::End {
+            delta_x: f32::NAN,
+            velocity_x: 1000.,
+        },
+    ] {
+        let mut state = CarouselState::default();
+        assert!(!state.apply(CarouselInput::HorizontalDrag(invalid), &layout));
+        for delta in [0., f32::NAN, f32::NEG_INFINITY] {
+            assert!(!state.apply(CarouselInput::Wheel(delta), &layout));
+        }
+        assert!(state.apply(CarouselInput::GoTo(0), &layout));
+        assert!(state.apply(
+            CarouselInput::HorizontalDrag(HorizontalDrag::Move { delta_x: -64. }),
+            &layout
+        ));
+        assert!(state.dragging() && state.offset() > 0.);
+        assert!(state.apply(CarouselInput::HorizontalDrag(invalid), &layout));
+        assert!(!state.advance(None, false, &layout).request_next);
+        assert_eq!(state.offset(), 0.);
+        assert!(!state.dragging());
+        let step = layout.item_offset(1).unwrap();
+        state.apply(CarouselInput::Wheel(step * 0.8), &layout);
+        assert!(!state.advance(Some(f64::NAN), false, &layout).request_next);
+        assert_eq!(state.offset(), step);
+    }
+}
+
+#[test]
+fn replacing_the_carousel_during_a_wheel_or_fling_keeps_the_new_layout_in_bounds() {
+    let opts = options(CarouselKind::HeroStart);
+    let full = CarouselLayout::new(opts, &[1.; 8]);
+    let empty = CarouselLayout::new(opts, &[]);
+    for start in [CarouselInput::Wheel(180.), CarouselInput::GoTo(6)] {
+        let mut state = CarouselState::default();
+        assert!(state.apply(start, &full));
+        assert!(!state.advance(None, false, &empty).request_next);
+        assert_eq!(state.active_index(&empty), None);
+        assert_eq!(state.offset(), 0.);
+        state.apply(
+            CarouselInput::HorizontalDrag(HorizontalDrag::End {
+                delta_x: -60.,
+                velocity_x: 700.,
+            }),
+            &empty,
+        );
+        assert_eq!(state.target_index(&empty), None);
+        assert_eq!(state.offset(), 0.);
+    }
+    let free = CarouselLayout::new(options(CarouselKind::Uncontained), &[1.; 6]);
+    for velocity in [0., f32::NAN, f32::INFINITY] {
+        let mut state = CarouselState::default();
+        state.apply(
+            CarouselInput::HorizontalDrag(HorizontalDrag::End {
+                delta_x: -40.,
+                velocity_x: velocity,
+            }),
+            &free,
+        );
+        assert!(!state.advance(Some(20.), false, &free).request_next);
+        assert_eq!(state.offset(), 40.);
+        assert!(!state.advance(Some(40.), false, &empty).request_next);
+        assert_eq!(state.offset(), 0.);
+    }
+}
+
+#[test]
+fn paging_to_a_disabled_edge_uses_the_last_enabled_item_in_that_direction() {
+    for (edge, start, expected, key) in [
+        (3, "item-1", "item-2", EditKey::PageDown),
+        (0, "item-2", "item-1", EditKey::PageUp),
+    ] {
+        let mut demo = pagination_demo(
+            CarouselKind::MultiBrowse,
+            LayoutDirection::LeftToRight,
+            4,
+            Some(edge),
+        );
+        demo.viewport_width = 960.;
+        let layout = CarouselLayout::for_items(demo.config(), &demo.items());
+        assert_eq!(layout.item_count(), 4);
+        assert_eq!(layout.slots(0.).len(), 4);
+        let mut rt = Runtime::new(demo).unwrap();
+        rt.render(960., 220., &mut Metrics).unwrap();
+        rt.queue().focus(start);
+        rt.render(960., 220., &mut Metrics).unwrap();
+        assert_eq!(rt.focused(), Some(start));
+        rt.dispatch(Event::Edit {
+            key,
+            extend: false,
+            by_word: false,
+        })
+        .unwrap();
+        rt.render(960., 220., &mut Metrics).unwrap();
+        assert_eq!(rt.focused(), Some(expected));
+        assert!(rt.app().activations.is_empty());
     }
 }

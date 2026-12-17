@@ -1053,12 +1053,12 @@ fn expressive_dial_moves_the_primary_outline_and_digits_to_the_selected_field() 
 
 #[test]
 fn system_dial_preserves_selection_handle_and_checked_roles() {
-    for baseline in [false, true] {
+    for (baseline, animate_hand) in [(false, false), (false, true), (true, false)] {
         for clock in [ClockFormat::TwelveHour, ClockFormat::TwentyFourHour] {
             let mut example = App::new(960., 800., clock, LayoutDirection::LeftToRight);
             example.forced = true;
             example.baseline = baseline;
-            example.animate_hand = !baseline;
+            example.animate_hand = animate_hand;
             let mut runtime = open(example);
             let c = system_colors();
             assert_eq!(
@@ -1089,4 +1089,34 @@ fn system_dial_preserves_selection_handle_and_checked_roles() {
             );
         }
     }
+}
+
+#[test]
+fn forced_disabled_dial_stays_readable_and_never_changes_the_draft() {
+    let clock = ClockFormat::TwentyFourHour;
+    assert!(time_dial_layout(960., f32::INFINITY, 1., clock).is_none());
+    for scale in [f32::NAN, 0., -1.] {
+        assert_eq!(
+            time_dial_layout(960., 800., scale, clock),
+            time_dial_layout(960., 800., 1., clock)
+        );
+    }
+    let mut app = App::new(960., 800., clock, LayoutDirection::RightToLeft);
+    app.forced = true;
+    app.disabled = true;
+    let mut rt = open(app);
+    assert_eq!(rt.focused(), Some("time-cancel"));
+    for id in [HOUR, MINUTE, "time-confirm"] {
+        assert!(node(&rt, id).is_disabled());
+        assert!(rt.activate(id).is_err());
+    }
+    assert_eq!(
+        node(&rt, FACE).style().background,
+        system_colors().canvas.background
+    );
+    assert_eq!(state(&rt).input().raw(TimeField::Hour), "09");
+    rt.activate("time-cancel").unwrap();
+    render(&mut rt);
+    assert_eq!(rt.app().commits, 0);
+    assert_eq!(rt.focused(), Some("open"));
 }
