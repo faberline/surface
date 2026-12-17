@@ -3,8 +3,8 @@
 //
 // Usage: node scripts/elements-js-probe.mjs [surface-elements.js] [surface-material.css]
 // Set CHROME to the Chrome or Chromium binary (default: the macOS Google Chrome
-// app). Exits 1 when a check fails. It is not part of scripts/check.sh,
-// because it needs a local browser.
+// app). Exits 1 when a check fails. CI runs it in the browser-e2e job, and
+// scripts/check.sh runs it when a Chrome binary is available.
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -23,6 +23,7 @@ const chrome = spawn(
   process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   [
     "--headless=new",
+    ...(process.env.CHROME_NO_SANDBOX ? ["--no-sandbox"] : []),
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${userDataDir}`,
     "--no-first-run",
@@ -304,6 +305,75 @@ await evaluate(`document.getElementById('r2b').focus(); true`);
 await press("ArrowLeft");
 const r2FromRight = await evaluate(`document.activeElement.id`);
 check("R2 toolbar treats multi-select .sm-segmented as one stop (r2s2)", r2FromLeft === "r2s2" && r2FromRight === "r2s2", `left=${r2FromLeft},right=${r2FromRight}`);
+
+// #446: computed-style parity of the HTML slider, wavy progress and time input
+// with the Canvas components and the tokens, in light and dark.
+const SLIDER_SIZES = [
+  ["extra-small", 16, 44, 8],
+  ["small", 24, 44, 8],
+  ["medium", 40, 52, 12],
+  ["large", 56, 68, 16],
+  ["extra-large", 96, 108, 28],
+];
+const resolveColor = (prop) =>
+  `(() => { const e = document.createElement("i"); e.style.color = "var(${prop})"; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; })()`;
+for (const scheme of ["light", "dark"]) {
+  await send("Emulation.setEmulatedMedia", {
+    features: [
+      { name: "prefers-color-scheme", value: scheme },
+      { name: "prefers-reduced-motion", value: "no-preference" },
+    ],
+  });
+  await load(
+    SLIDER_SIZES.map(
+      ([size]) =>
+        `<surface-slider><div class="sm-slider sm-slider--${size}" id="p446-${size}"><label class="sm-slider__label" for="s-${size}">V</label><div class="sm-slider__control"><div class="sm-slider__track-wrap"><input id="s-${size}" class="sm-slider__input" type="range" min="0" max="100" value="40"></div></div></div></surface-slider>`
+    ).join("") +
+      `<div id="wl" class="sm-progress sm-progress--linear sm-progress--wavy sm-progress--determinate" role="progressbar" aria-label="x" aria-valuenow="60"><progress class="sm-progress__native" max="100" value="60"></progress></div>
+<div id="wi" class="sm-progress sm-progress--linear sm-progress--wavy sm-progress--indeterminate" role="progressbar" aria-label="x"><progress class="sm-progress__native" max="100"></progress><span class="sm-progress__bar"></span></div>
+<surface-time-picker><div class="sm-time-picker sm-time-picker--input" id="tp"><div class="sm-time-picker__segments"><div class="sm-time-picker__field"><input class="sm-time-picker__segment" id="tseg" value="10"></div></div><input class="sm-time-picker__native" id="tnat" type="time" value="10:30"></div></surface-time-picker>`
+  );
+  const primary = await evaluate(resolveColor("--md-sys-color-primary"));
+  const secondaryContainer = await evaluate(resolveColor("--md-sys-color-secondary-container"));
+  for (const [size, track, handle, radius] of SLIDER_SIZES) {
+    // Chrome does not resolve computed style for the slider's UA pseudo-elements,
+    // so check the resolved tokens the pseudo rules read, plus the input box.
+    const got = await evaluate(`(() => { const i = document.querySelector("#s-${size}");
+      const r = getComputedStyle(document.querySelector("#p446-${size}"));
+      const c = getComputedStyle(i);
+      return { track: r.getPropertyValue("--sm-slider-track-h").trim(), handle: r.getPropertyValue("--sm-slider-handle-px").trim(),
+        radius: r.getPropertyValue("--sm-slider-radius").trim(), box: c.height, appearance: c.appearance, accent: c.accentColor }; })()`);
+    check(
+      `P446 ${scheme} slider ${size} track/handle/radius match Canvas`,
+      got.track === `${track}px` && got.handle === `${handle}px` && got.radius === `${radius}px` && got.box === `${handle}px` && got.appearance === "none",
+      JSON.stringify(got)
+    );
+    check(`P446 ${scheme} slider ${size} uses primary`, got.accent === primary, `${got.accent} vs ${primary}`);
+  }
+  const wl = await evaluate(`(() => { const s = getComputedStyle(document.querySelector("#wl")); return { h: s.height, mask: s.maskImage || s.webkitMaskImage, bg: s.backgroundColor }; })()`);
+  check(`P446 ${scheme} wavy linear is 10px with a wave mask`, wl.h === "10px" && /radial-gradient/.test(wl.mask), JSON.stringify(wl));
+  check(`P446 ${scheme} wavy linear track uses secondary-container`, wl.bg === secondaryContainer, `${wl.bg} vs ${secondaryContainer}`);
+  const anim = await evaluate(`getComputedStyle(document.querySelector("#wi")).animationName`);
+  check(`P446 ${scheme} wavy indeterminate wave moves`, anim !== "none", anim);
+  const tp = await evaluate(`(() => { const s = getComputedStyle(document.querySelector("#tseg")); const n = getComputedStyle(document.querySelector("#tnat"));
+    const d = document.createElement("i"); d.style.fontSize = "var(--md-sys-typescale-display-medium-size)"; document.body.append(d); const ds = getComputedStyle(d).fontSize; d.remove();
+    return { h: s.height, minH: s.minHeight, nh: n.minHeight, fs: s.fontSize, ds }; })()`);
+  check(
+    `P446 ${scheme} time input is 72px with Display Medium`,
+    tp.minH === "72px" && tp.nh === "72px" && tp.fs === tp.ds,
+    JSON.stringify(tp)
+  );
+}
+await send("Emulation.setEmulatedMedia", {
+  features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+});
+await load(`<div id="wi" class="sm-progress sm-progress--linear sm-progress--wavy sm-progress--indeterminate" role="progressbar" aria-label="x"><progress class="sm-progress__native" max="100"></progress><span class="sm-progress__bar"></span></div>`);
+check(
+  "P446 wavy indeterminate is static with reduced motion",
+  (await evaluate(`getComputedStyle(document.querySelector("#wi")).animationName`)) === "none" &&
+    (await evaluate(`getComputedStyle(document.querySelector("#wi .sm-progress__bar")).animationName`)) === "none"
+);
+await send("Emulation.setEmulatedMedia", { features: [] });
 
 console.log(results.join("\n"));
 ws.close();

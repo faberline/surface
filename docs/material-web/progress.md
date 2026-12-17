@@ -58,6 +58,20 @@ determinate; `aria-valuenow` is omitted when indeterminate):
 </div>
 ```
 
+### Wavy shape (issue #446)
+
+`ProgressShape::Wavy` draws a wave in HTML. It matches the Canvas wavy
+indicator: 10 dp high, 4 dp stroke, round caps.
+
+- Linear: `.sm-progress--wavy.sm-progress--linear` is 10 dp high. A CSS mask of
+  gradient arcs (no `url()` and no data URI, so it is CSP-safe) cuts the track
+  and the fill into a wave. Determinate and indeterminate both show the wave.
+- Circular: the builder draws the track and the indicator as `<path>` elements
+  with a sampled wave around the 20 dp radius. They keep `pathLength="100"`, so
+  the same `stroke-dashoffset` rules apply.
+- Motion: the wave scrolls along the bar while the indicator is
+  indeterminate. Under `prefers-reduced-motion: reduce` the wave is static.
+
 To stay strict CSP-safe (zero inline `style` attributes), determinate progress
 uses native `<progress value="..." max="100">` for Linear indicators and
 discrete quantized percentage classes/attributes (`data-sm-progress="0..100"`)

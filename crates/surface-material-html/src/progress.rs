@@ -186,12 +186,19 @@ pub fn progress_indicator<H: Host>(options: ProgressIndicatorOptions<'_>) -> Opt
             }
         }
         ProgressKind::Circular => {
-            let mut indicator = Element::new("circle")
-                .attr("class", "sm-progress__indicator-circle")
-                .attr("cx", "24")
-                .attr("cy", "24")
-                .attr("r", "20")
-                .attr("pathLength", "100");
+            let wavy = options.shape == ProgressShape::Wavy;
+            let mut indicator = if wavy {
+                Element::new("path")
+                    .attr("class", "sm-progress__indicator-circle")
+                    .attr("d", wavy_ring_path())
+            } else {
+                Element::new("circle")
+                    .attr("class", "sm-progress__indicator-circle")
+                    .attr("cx", "24")
+                    .attr("cy", "24")
+                    .attr("r", "20")
+            }
+            .attr("pathLength", "100");
             if let Some(p) = pct {
                 let offset = 100u32.saturating_sub(p);
                 indicator.push_attr("stroke-dasharray", "100");
@@ -203,12 +210,18 @@ pub fn progress_indicator<H: Host>(options: ProgressIndicatorOptions<'_>) -> Opt
                 .flag("aria-hidden", true)
                 .attr("focusable", "false")
                 .child(
-                    Element::new("circle")
-                        .attr("class", "sm-progress__track-circle")
-                        .attr("cx", "24")
-                        .attr("cy", "24")
-                        .attr("r", "20")
-                        .into_node(),
+                    if wavy {
+                        Element::new("path")
+                            .attr("class", "sm-progress__track-circle")
+                            .attr("d", wavy_ring_path())
+                    } else {
+                        Element::new("circle")
+                            .attr("class", "sm-progress__track-circle")
+                            .attr("cx", "24")
+                            .attr("cy", "24")
+                            .attr("r", "20")
+                    }
+                    .into_node(),
                 )
                 .child(indicator.into_node());
             root.push_child(svg.into_node());
@@ -216,6 +229,23 @@ pub fn progress_indicator<H: Host>(options: ProgressIndicatorOptions<'_>) -> Opt
     }
 
     Some(root.into_node())
+}
+
+/// Closed wave around the 48x48 viewBox: radius 20 plus a 1.5 sine ripple with
+/// 12 crests, sampled in 144 steps. Used by the wavy circular indicator.
+fn wavy_ring_path() -> String {
+    const STEPS: usize = 144;
+    const CRESTS: f32 = 12.0;
+    let mut d = String::new();
+    for i in 0..STEPS {
+        let theta = i as f32 / STEPS as f32 * std::f32::consts::TAU;
+        let r = 20.0 + 1.5 * (CRESTS * theta).sin();
+        let (x, y) = (24.0 + r * theta.cos(), 24.0 + r * theta.sin());
+        d.push_str(if i == 0 { "M" } else { "L" });
+        d.push_str(&format!("{x:.2} {y:.2}"));
+    }
+    d.push('Z');
+    d
 }
 
 /// Convenience builder for a Linear Material 3 progress indicator.
