@@ -295,3 +295,38 @@ fn touch_never_changes_a_custom_vertical_owner_or_triggers_its_wheel_hook() {
     assert_eq!(offsets(&mut runtime), (96., 0.));
     assert_eq!(runtime.app().wheel_calls, 0);
 }
+
+#[test]
+fn fling_goes_to_the_editor_first_then_the_ancestor() {
+    let mut runtime = Runtime::new(Form::default()).unwrap();
+    runtime.set_time(0.);
+    render(&mut runtime);
+    runtime.activate(FIELD).unwrap();
+    runtime
+        .dispatch(Event::Select {
+            anchor: 0,
+            cursor: 2,
+        })
+        .unwrap();
+    assert_eq!(offsets(&mut runtime), (0., 0.));
+    runtime.set_time(0.);
+    down(&mut runtime, 56.);
+    // 8 px per 10 ms upward is 800 px/s.
+    for step in 1..=6 {
+        runtime.set_time(10. * step as f64);
+        moved(&mut runtime, 56. - 8. * step as f32);
+    }
+    up(&mut runtime, 56. - 48.);
+    let (inner0, outer0) = offsets(&mut runtime);
+    assert_eq!(inner0, 48.);
+    assert_eq!(outer0, 0.);
+    assert!(runtime.needs_frame());
+    runtime.set_time(60. + 10_000.);
+    let (inner, outer) = offsets(&mut runtime);
+    // The editor holds at most 96. The rest of the fling moves the form.
+    assert_eq!(inner, 96.);
+    assert!(outer > 0. && outer <= 100., "{outer}");
+    runtime.set_time(60. + 10_100.);
+    offsets(&mut runtime);
+    assert!(!runtime.needs_frame());
+}
