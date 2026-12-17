@@ -520,6 +520,33 @@ optional focus target on any view kept for exit paint. Remove that view when
 track. The Gallery slides the message from and toward the lower edge and
 settles immediately with Reduce Motion.
 
+### Pause the timer and swipe to dismiss
+
+A timed Snackbar must not leave while the user reads or uses it. Surface
+pauses the timeout while a mouse pointer is over the panel, while focus is on
+one of its controls, or while a touch that started on it is held. The
+remaining time is kept, and the timeout resumes with that time.
+
+The application owns the queue, so it connects the two. In
+`animation_frame_with_press_detail`, call `snackbar_is_held` with the frame,
+the input and the Snackbar ID. Pass the answer to
+`SnackbarQueue::set_paused` before `expire`. A paused item has no
+`deadline`, so the host does not schedule a wake for it. The application
+must opt in to `observes_frame_input`, or pointer movement over the panel
+does not reach it.
+
+A horizontal swipe dismisses a Snackbar, in either direction. Keep one
+`SnackbarSwipe` for each presented message. Wrap the Snackbar view with
+`SnackbarSwipe::attach` and send each drag back to the application. Pass it
+to `SnackbarSwipe::apply` with the reported panel width. `apply` returns
+true when the swipe dismisses. Then do what the Close button and the timeout
+do: call `SnackbarQueue::dismiss` for that ID. The panel follows the
+pointer. A release past half of the width, or a fling of at least 400
+logical pixels per second in the drag direction, dismisses. A shorter or
+cancelled drag puts the panel back at once. The thresholds are the same as
+for the navigation drawer. A tap on the action or Close button still
+activates it.
+
 In the Gallery, Escape closes the current message and restores focus. Use
 the Snackbar action to apply its change. Close and Escape dismiss the message
 without applying the action. The Gallery retains its feedback after the
@@ -3041,6 +3068,14 @@ Custom controls can use `Node::animate_interaction_corners` with
 `Node::interaction_corners` and a style transition. The Runtime treats the
 active interaction corners as the target and uses the current shown corners
 when the target changes during a run.
+
+A ripple from a touch contact starts 150 ms after the contact is first
+drawn. A scroll that claims the contact in that time shows no ripple and no
+press tint. A tap that ends sooner starts the ripple at release, so it still
+shows. Mouse and keyboard ripples start at once. The delay follows
+material-web, so that scrolling a list does not flash its rows. Reduce
+Motion and hosts without a frame clock keep the steady press tint from the
+first frame, with no delay.
 
 For a custom ripple, add `Node::press_ripple(None)` to a named control
 with a press action. Use the style's state layer and the node's press
