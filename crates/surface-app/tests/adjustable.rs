@@ -499,3 +499,28 @@ fn semantic_up_key_adjusts_the_focused_opted_in_control() {
     );
     assert_eq!(runtime.app().value, Some(8.));
 }
+
+#[test]
+fn an_adjustable_without_custom_navigation_keeps_its_default_arrow_steps() {
+    let mut rt = runtime(Some(7.));
+    rt.activate("minute").unwrap();
+    draw(&mut rt);
+    for (extend, key, expected) in [
+        (true, EditKey::Up, 8.),
+        (false, EditKey::Down, 7.),
+        (true, EditKey::Home, 0.),
+        (false, EditKey::End, 59.),
+    ] {
+        assert!(rt
+            .dispatch(Event::Edit {
+                key,
+                extend,
+                by_word: false
+            })
+            .unwrap());
+        assert_eq!(rt.app().value, Some(expected));
+        assert_eq!(rt.focused(), Some("minute"));
+        draw(&mut rt);
+    }
+    assert_eq!(rt.app().writes, 4);
+}

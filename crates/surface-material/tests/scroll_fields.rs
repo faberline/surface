@@ -307,3 +307,127 @@ fn compact_edit_keeps_focus_and_draft_when_space_returns() {
     assert_eq!(runtime.app().commits, [1300]);
     assert_eq!(runtime.app().field.mode(), ScrollFieldMode::Scroll);
 }
+
+#[test]
+fn narrow_layout_keeps_the_mode_switch_below_the_full_touch_target() {
+    let form = Form::new((0, 30), 14);
+    let opts = form.options();
+    let normal = scroll_field_layout(opts, &form.field).unwrap();
+    for (w, h) in [(f32::NAN, 400.), (200., f32::INFINITY)] {
+        assert!(scroll_field_layout(
+            ScrollFieldOptions {
+                available_width: w,
+                available_height: h,
+                ..opts
+            },
+            &form.field
+        )
+        .is_none());
+    }
+    let fallback = scroll_field_layout(
+        ScrollFieldOptions {
+            height: f32::NAN,
+            text_scale: f32::NAN,
+            label: "",
+            hint: None,
+            ..opts
+        },
+        &form.field,
+    )
+    .unwrap();
+    assert_eq!(fallback.face_height, 200.);
+    assert_eq!(fallback.width, normal.width);
+    let narrow = normal.width + 16.;
+    let mut rt = Runtime::new(form).unwrap();
+    render(&mut rt, narrow);
+    let field = rect(&rt, FIELD);
+    let toggle = rect(&rt, "quantity-use-input");
+    assert!(toggle.y >= field.y + field.height);
+    assert!(toggle.width >= 48. && toggle.height >= 48.);
+    assert!(rt.activate("quantity-use-input").unwrap());
+    render(&mut rt, narrow);
+    assert_eq!(rt.focused(), Some(EDITOR));
+    assert!(rt.activate("quantity-use-scroll").unwrap());
+    render(&mut rt, 800.);
+    assert_eq!(rt.focused(), Some(FIELD));
+    assert!(rect(&rt, "quantity-use-input").x < rect(&rt, FIELD).x);
+    assert!(rt.app().commits.is_empty());
+}
+
+#[test]
+fn disabled_fields_expose_no_edit_or_adjustment_in_either_presentation() {
+    for (width, id) in [(800., FIELD), (80., EDITOR)] {
+        let mut form = Form::new((0, 30), 14);
+        form.disabled = true;
+        let mut rt = Runtime::new(form).unwrap();
+        render(&mut rt, width);
+        let node = rt.dom().by_id(id).unwrap();
+        assert!(rt.dom().get(node).unwrap().is_disabled());
+        let frame = rt.accessibility_frame().unwrap();
+        assert!(frame.activation_target(node).is_none());
+        assert!(frame.adjustment_target(node).is_none());
+        assert!(rt.activate(id).is_err());
+        let face = rect(&rt, "quantity-face");
+        let x = face.x + face.width / 2.;
+        let y = face.y + face.height / 2.;
+        rt.dispatch(Event::PointerDown { x, y }).unwrap();
+        rt.dispatch(Event::PointerUp { x, y }).unwrap();
+        assert_eq!(rt.app().field.value(), 14);
+        assert!(rt.app().commits.is_empty());
+        assert!(rt.input_snapshot().is_none());
+    }
+}
+
+#[test]
+fn wheel_field_ignores_focus_margins_horizontal_drags_and_extended_navigation() {
+    use surface_app::EditKey;
+    let mut rt = Runtime::new(Form::new((0, 30), 14)).unwrap();
+    rt.set_reduced_motion(true);
+    render(&mut rt, 800.);
+    let bounds = rect(&rt, FIELD);
+    let y = bounds.y + bounds.height / 2.;
+    for x in [bounds.x + 1., bounds.x + bounds.width - 1.] {
+        rt.dispatch(Event::PointerDown { x, y }).unwrap();
+        rt.dispatch(Event::PointerUp { x, y }).unwrap();
+        render(&mut rt, 800.);
+        assert_eq!(rt.app().field.mode(), ScrollFieldMode::Scroll);
+    }
+    let x = bounds.x + bounds.width / 2.;
+    rt.dispatch(Event::PointerDown { x, y }).unwrap();
+    rt.dispatch(Event::PointerMove {
+        x: x + 50.,
+        y: y - 16.,
+    })
+    .unwrap();
+    rt.dispatch(Event::PointerUp {
+        x: x + 60.,
+        y: y - 18.,
+    })
+    .unwrap();
+    render(&mut rt, 800.);
+    rt.queue().focus(FIELD);
+    render(&mut rt, 800.);
+    assert_eq!(rt.focused(), Some(FIELD));
+    rt.key(&KeyPress::new(
+        Key::Enter,
+        Modifiers {
+            shift: true,
+            ..Modifiers::default()
+        },
+    ))
+    .unwrap();
+    let edit = |key, extend| Event::Edit {
+        key,
+        extend,
+        by_word: false,
+    };
+    rt.dispatch(edit(EditKey::Up, true)).unwrap();
+    rt.dispatch(edit(EditKey::Right, false)).unwrap();
+    assert_eq!(rt.app().field.mode(), ScrollFieldMode::Scroll);
+    assert!(rt.app().commits.is_empty());
+    for key in [EditKey::Up, EditKey::Down, EditKey::Home, EditKey::End] {
+        rt.dispatch(edit(key, false)).unwrap();
+        render(&mut rt, 800.);
+    }
+    assert_eq!(rt.app().commits, [16, 14, 0, 30]);
+}

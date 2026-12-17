@@ -810,3 +810,51 @@ fn horizontal_motion_across_a_wheel_cancels_without_accepting_a_neighbor() {
     );
     assert_eq!(rt.app().commits, 0);
 }
+
+#[test]
+fn a_declined_shift_arrow_must_not_adjust_the_wheel_in_the_opposite_direction() {
+    let mut rt = start(App::new(
+        TimeInputPresentation::Inline,
+        ClockFormat::TwentyFourHour,
+        1.,
+    ));
+    projected_focus(&mut rt, HOUR);
+    let hour = |rt: &Runtime<App>| {
+        node(rt, HOUR)
+            .accessibility_adjustable()
+            .unwrap()
+            .value
+            .unwrap()
+    };
+    let initial = hour(&rt);
+    let id = rt.dom().by_id(HOUR).unwrap();
+    let target = rt.accessibility_frame().unwrap().focus_target(id).unwrap();
+    for (key, edit) in [
+        (Key::ArrowUp, EditKey::Up),
+        (Key::ArrowDown, EditKey::Down),
+        (Key::Home, EditKey::Home),
+        (Key::End, EditKey::End),
+    ] {
+        let shifted = KeyPress::new(
+            key,
+            Modifiers {
+                shift: true,
+                ..Modifiers::default()
+            },
+        );
+        let fallback = Event::Edit {
+            key: edit,
+            extend: true,
+            by_word: false,
+        };
+        let handled = rt.accessibility_key(&target, &shifted, fallback).unwrap();
+        draw(&mut rt);
+        assert_eq!(hour(&rt), initial);
+        assert_eq!(rt.focused(), Some(HOUR));
+        assert!(!handled);
+    }
+    projected_key(&mut rt, HOUR, Key::ArrowUp, edit(EditKey::Up));
+    assert_eq!(hour(&rt), initial - 1.);
+    projected_key(&mut rt, HOUR, Key::ArrowDown, edit(EditKey::Down));
+    assert_eq!(hour(&rt), initial);
+}
