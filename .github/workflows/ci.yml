@@ -20,7 +20,7 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - name: Test headless framework crates with line coverage gate (>= 95%)
         run: >-
-          cargo llvm-cov --locked
+          python3 scripts/check-coverage.py --locked
           -p surface
           -p ui-runtime
           -p surface-app
@@ -33,6 +33,13 @@ jobs:
           -p surface-material
           --features ui-runtime/debug,surface-app/devtools,surface-app/bridge
           --fail-under-lines 95
+      - name: Publish native coverage and scope
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: surface-native-coverage
+          path: ${{ runner.temp }}/coverage
+          if-no-files-found: warn
       - name: Test remaining workspace crates with all features
         run: >-
           cargo test --locked --all-features

@@ -1,5 +1,20 @@
 # Framework verification
 
+## Native coverage scope
+
+CI keeps the 95% aggregate line gate for the selected headless packages.
+The `surface-native-coverage` artifact contains LLVM's `llvm.json` and a
+`scope.json` inventory of workspace sources, package selection, native
+target, compiler, requested features and commit. The inventory labels
+test-only modules, helpers and files with test markers. It keeps every
+mapped line in the gate. Missing mappings have a reason and no percentage.
+
+The platform and GPU crates run in separate tests. The native coverage
+number gives no measurement of browser JavaScript, shaders, hardware
+presentation or GPU output. Keep software browser, native window and
+physical adapter evidence separate. See `scripts/check-gpu.sh` for the
+hardware pass.
+
 ## Real-device verification (reach cu-agent)
 
 Surface owns the UI framework and decides what to verify. Generic macOS
