@@ -49,6 +49,7 @@ mod split_pane;
 mod touch_scroll;
 #[cfg(feature = "devtools")]
 pub mod trace;
+mod view_lifetime;
 mod virtual_list;
 mod window_focus;
 pub use accessibility::{
@@ -108,6 +109,7 @@ use surface::{
     Color, ComputedDom, DisplayList, DomError, ExtendedDisplayList, FillContour, LayoutEngine,
     LayoutError, MicroDom, Node, NodeId, PaintTransform, Rect, Role, TextAlignment, TextMeasurer,
 };
+pub use view_lifetime::ViewLifetime;
 pub use virtual_list::{
     VirtualList, VirtualListEvent, VirtualListOptions, VirtualListState, VirtualWindow,
 };
@@ -220,6 +222,7 @@ pub struct View<M> {
 /// they cost one pointer in a view that sets none of them. This keeps
 /// `View` small: an application builds many views on the stack.
 struct Rare<M> {
+    lifetime: Option<Rc<()>>,
     text_input_paint: Option<editor_paint::Binding>,
     single_line_text_horizontal_bounds: Option<String>,
     multiline_text_viewport: Option<(String, TextAlignment)>,
@@ -240,6 +243,7 @@ struct Rare<M> {
 impl<M> Default for Rare<M> {
     fn default() -> Self {
         Self {
+            lifetime: None,
             text_input_paint: None,
             single_line_text_horizontal_bounds: None,
             multiline_text_viewport: None,
@@ -1990,6 +1994,8 @@ pub enum AppError {
     InvalidRange(String),
 }
 struct Binding<M> {
+    // Own the marker for exactly as long as this binding is installed.
+    _lifetime: Option<Rc<()>>,
     activate: Option<M>,
     focus_after_activation: Option<String>,
     suppress_repeated_activation: bool,
@@ -2764,6 +2770,7 @@ impl<A: Application> Runtime<A> {
             bindings.insert(
                 id,
                 Binding {
+                    _lifetime: rare.lifetime,
                     activate: view.activate,
                     focus_after_activation: view.focus_after_activation,
                     suppress_repeated_activation: view.suppress_repeated_activation,
