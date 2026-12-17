@@ -31,6 +31,7 @@ struct App {
     disabled: bool,
     second_button: bool,
     size: (f32, f32),
+    touch_pan: bool,
     follows_width: bool,
     role: Role,
     modal: bool,
@@ -49,6 +50,7 @@ impl Default for App {
             disabled: false,
             second_button: false,
             size: (240., 60.),
+            touch_pan: false,
             follows_width: false,
             role: Role::Button,
             modal: false,
@@ -156,6 +158,11 @@ impl Application for App {
         .children(row.into_iter().chain(second).chain([View::new(
             Node::new(Role::Group, "").styled(Style::column().height(Length::Px(240.))),
         )]));
+        let scroll = if self.touch_pan {
+            scroll.vertical_touch_scroll()
+        } else {
+            scroll
+        };
         let modal = self.modal.then(|| {
             View::new(
                 Node::new(Role::Dialog, "Dialog")
@@ -792,6 +799,7 @@ fn a_held_touch_waits_before_the_ripple_and_a_mouse_does_not() {
     assert!(early.rect().width < bounds.width);
     assert_eq!(wave(&frame(&mut runtime, 1375.)).unwrap().rect(), bounds);
     touch_up(&mut runtime);
+    frame(&mut runtime, 1400.);
     assert!(wave(&frame(&mut runtime, 1600.)).is_none());
     assert_eq!(runtime.app().taps, 1);
 
@@ -802,7 +810,11 @@ fn a_held_touch_waits_before_the_ripple_and_a_mouse_does_not() {
 
 #[test]
 fn a_touch_scroll_inside_the_delay_shows_no_ripple() {
-    let mut runtime = Runtime::new(App::default()).unwrap();
+    let mut runtime = Runtime::new(App {
+        touch_pan: true,
+        ..App::default()
+    })
+    .unwrap();
     runtime.set_scrollbar_visibility(ScrollbarVisibility::Never);
     frame(&mut runtime, 0.);
     let before = row(&runtime);
@@ -829,9 +841,11 @@ fn a_touch_tap_shorter_than_the_delay_starts_its_ripple_at_release() {
     assert!(wave(&frame(&mut runtime, 1000.)).is_none());
     runtime.set_time(1050.);
     touch_up(&mut runtime);
-    assert!(
-        wave(&draw(&mut runtime)).is_none(),
-        "the first sample is clear"
+    let released = draw(&mut runtime);
+    assert_eq!(
+        wave(&released).unwrap().color().3,
+        26,
+        "a release shows at once, as for a coalesced tap"
     );
     assert_eq!(wave(&frame(&mut runtime, 1125.)).unwrap().color().3, 26);
     assert!(wave(&frame(&mut runtime, 1500.)).is_none());

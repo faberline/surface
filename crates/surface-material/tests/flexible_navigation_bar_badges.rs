@@ -185,7 +185,8 @@ fn badged_medium_wave_is_bounded_and_canceled_press_does_not_dispatch() {
         }
         app.set_time(1.);
         app.render_extended(700., 500., &mut Fonts).unwrap();
-        app.set_time(101.);
+        // A touch ripple starts 150 ms after the first frame.
+        app.set_time(if touch { 251. } else { 101. });
         let wave = app.render_extended(700., 500., &mut Fonts).unwrap();
         let face = rect(&app, "inbox-indicator");
         assert!(wave.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255 && path.points().iter().all(|p| p[0] >= face.x - 0.01 && p[0] <= face.x + face.width + 0.01 && p[1] >= face.y - 0.01 && p[1] <= face.y + face.height + 0.01))));

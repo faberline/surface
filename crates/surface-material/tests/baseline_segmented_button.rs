@@ -649,7 +649,8 @@ fn touch_accepts_target_slack_and_cancellation_clears_the_wave() {
     assert!(hit.contains(x, y) && !face.contains(x, y));
     runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
     draw(&mut runtime);
-    runtime.set_time(50.);
+    // A touch ripple starts 150 ms after the first frame.
+    runtime.set_time(200.);
     let held = draw(&mut runtime);
     let wave = held
         .ops()

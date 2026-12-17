@@ -164,7 +164,8 @@ fn rail_destinations_accept_bounded_waves_and_cancel() {
             }
             r.set_time(1.);
             r.render_extended(600., 500., &mut Metrics).unwrap();
-            r.set_time(101.);
+            // A touch ripple starts 150 ms after the first frame.
+            r.set_time(if touch { 251. } else { 101. });
             let frame = r.render_extended(600., 500., &mut Metrics).unwrap();
             let face = bounds(&r, "ordinary-indicator");
             assert!(frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3>0 && path.color().3<255 && path.points().iter().all(|p| p[0]>=face.x-0.01 && p[0]<=face.x+face.width+0.01 && p[1]>=face.y-0.01 && p[1]<=face.y+face.height+0.01))), "mode={mode} touch={touch} hit={hit:?} face={face:?}");
