@@ -112,8 +112,7 @@ impl Application for App {
                 Some(("Undo", Message::Undo)),
                 Some(("Dismiss notice", Message::Close)),
             );
-            self.swipe
-                .attach(view, |drag, width| Message::Drag(drag, width))
+            self.swipe.attach(view, Message::Drag)
         });
         View::new(
             Node::new(Role::Window, "Test").styled(Style::column().width(Length::Percent(1.))),
