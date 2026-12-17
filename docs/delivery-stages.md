@@ -9,12 +9,14 @@ source. Publish a GitHub source release from the merge commit after
 both hosted CI jobs pass on it. Keep the full framework milestone
 separate from the component release series.
 
-## Current checkpoint: surface@0.1.0 (historical) and main (`0.1.136`)
+## First checkpoint and subsequent source releases
 
 [Milestone](https://github.com/faberline/surface/milestone/1) · [Landing issue #5](https://github.com/faberline/surface/issues/5)
 
-`v0.1.0` was the first working checkpoint. Subsequent `main` releases (currently
-workspace version `0.1.136`) added full Material 3 foundations and component
+`v0.1.0` was the first working checkpoint. See the
+[release history](https://github.com/faberline/surface/releases) for tags
+and the [root manifest](../Cargo.toml) for the workspace version at this
+revision. Subsequent releases added Material 3 foundations and component
 coverage, the Weave/Surface split
 ([decision 0004](decisions/0004-weave-and-surface.md)),
 `surface-material-tokens`, and `surface-material-html` (Light-DOM Web

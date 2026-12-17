@@ -5,7 +5,9 @@ revision (`rev`) or tag from `https://github.com/faberline/surface`.
 
 ## Toolchain and pins
 
-- **Workspace version:** `0.1.136`, Rust edition `2021`.
+- **Workspace version:** see `[workspace.package]` in the
+  [root manifest](../Cargo.toml) at the revision you use. For a released
+  source snapshot, see the [GitHub releases](https://github.com/faberline/surface/releases).
 - **Tested toolchain:** Rust `1.96.1` via rustup (no `rust-version` MSRV is
   enforced yet).
 - **One revision per consumer:** pin every Surface crate in your workspace to
@@ -43,7 +45,7 @@ surface-platform = { git = "https://github.com/faberline/surface", rev = "<commi
 
 ## API stability
 
-Surface is pre-1.0 (`0.1.x`). No semver stability guarantee applies until step
+Surface is pre-1.0. No semver stability guarantee applies until step
 8 of [docs/migration.md](migration.md) lands. Until then:
 
 - **`surface` and `ui-runtime` (imported Core/Jet surface):** pinned by
