@@ -119,10 +119,7 @@ fn hidden_password_paints_dots_and_keeps_the_value_out_of_the_dom() {
     assert!(painted_text(&paint).contains("••••••"));
     assert!(!painted_text(&paint).contains("s3cret"));
     let id = runtime.dom().by_id("field").unwrap();
-    assert_eq!(
-        runtime.dom().get(id).unwrap().text_value(),
-        Some("••••••")
-    );
+    assert_eq!(runtime.dom().get(id).unwrap().text_value(), Some("••••••"));
     assert_eq!(runtime.editor("field").unwrap().value(), "s3cret");
 }
 
@@ -186,10 +183,7 @@ fn a_disabled_hidden_password_is_masked_too() {
         ..App::password("s3cret", PasswordMode::Hidden)
     });
     let id = runtime.dom().by_id("field").unwrap();
-    assert_eq!(
-        runtime.dom().get(id).unwrap().text_value(),
-        Some("••••••")
-    );
+    assert_eq!(runtime.dom().get(id).unwrap().text_value(), Some("••••••"));
 }
 
 #[test]
