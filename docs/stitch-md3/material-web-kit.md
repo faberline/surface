@@ -1,6 +1,6 @@
 # Material Web Kit (40 MD3 Families, Light-DOM Web Components & Weave Dual-Track)
 
-`surface-material-html` currently implements 11 Material 3 HTML component families and zero-dependency Light-DOM Custom Elements (`<surface-*>`) sharing tokens with the canvas library via `surface-material-tokens`, with Phase 1 specs and Phase 2 Stitch visual boards expanded to all 40 Material 3 (M3 Expressive default) families and the `weave-surface` dual-track (`html` + `desktop`) bridge.
+`surface-material-html` has HTML builders for all 40 Material 3 families (11 core families were the first stage) and zero-dependency Light-DOM Custom Elements (`<surface-*>`) sharing tokens with the canvas library via `surface-material-tokens`, with Phase 1 specs and Phase 2 Stitch visual boards expanded to all 40 Material 3 (M3 Expressive default) families and the `weave-surface` dual-track (`html` + `desktop`) bridge.
 
 Canvas component audits remain in the [Surface Design](https://stitch.withgoogle.com/projects/6811023535439388917) Stitch project. The HTML + Light-DOM Web Components and Weave Dual-Track boards live in the [Weave Design](https://stitch.withgoogle.com/projects/7181128358703087547) Stitch project.
 
@@ -25,6 +25,6 @@ Canvas component audits remain in the [Surface Design](https://stitch.withgoogle
 ## Verification
 
 - `surface-material-tokens` parity tests verified all 49 color roles, 30 typography styles, 15 shapes, 6 elevations, motion curves, and 109 Material Symbols against `surface-material` (1,025 tests passed).
-- `surface-material-html` unit and structural validation tests verified all 11 families, escaping, URL sanitization, WCAG 4.5:1 / 3:1 contrast, and CSS freshness (25 tests passed).
-- Headless Chromium E2E tests in `weave` (`examples/surface-showcase`, 6/6 passed) verified `/feedback` (JS-off and JS-on, strict CSP, a11y tree, 320 px / 200% text) and `/demo-platform/console` (all 11 families + Light-DOM Web Components interactions + `#[server]` + True Hydration + zero CSP/console errors).
+- `surface-material-html` unit and structural validation tests verified the 11 core families, escaping, URL sanitization, WCAG 4.5:1 / 3:1 contrast, and CSS freshness (25 tests passed when the 11 core families were built; the 40-family tests are in `crates/surface-material-html/tests/extended_40_families.rs`).
+- Headless Chromium E2E tests in `weave` (`examples/surface-showcase`, 6/6 passed) verified `/feedback` (JS-off and JS-on, strict CSP, a11y tree, 320 px / 200% text) and `/demo-platform/console` (the 11 core families + Light-DOM Web Components interactions + `#[server]` + True Hydration + zero CSP/console errors).
 - Safari, Firefox, real screen reader, and live OS contrast settings did not run.
