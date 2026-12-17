@@ -909,6 +909,7 @@ impl Application for Gallery {
             || self.time_input_demo.visible()
             || self.time_dial_demo.visible()
             || self.time_scroll_demo.visible()
+            || self.snackbar_demo.observes_input()
     }
     fn attach_queue(&mut self, queue: Queue<Message>) {
         self.queue = Some(queue);
@@ -984,6 +985,7 @@ impl Application for Gallery {
         press: Option<FramePress<'_>>,
         hovered: Option<&str>,
     ) -> InputAnimationUpdate {
+        self.snackbar_demo.observe_hold(&frame, &input);
         let fab = self.fab_demo.frame(&frame, &input, pressed, press, hovered);
         let toolbar_fab = self.toolbar_demo.fab_frame(&frame, &input, press, hovered);
         let menu = self.fab_menu_demo.frame(&frame, &input, press, hovered);

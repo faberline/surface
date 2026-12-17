@@ -1,4 +1,4 @@
-use crate::{controls::descendant, DisplayContrast, PaintTransformPainter};
+use crate::{controls::descendant, DisplayContrast, SubtreeTransformPainter};
 use std::{collections::BTreeMap, ops::Range};
 use surface::{
     ComputedDom, DisplayList, ExtendedDisplayList, InteractionState, MicroDom, NodeId,
@@ -63,11 +63,15 @@ pub(crate) fn subtree_range(
 pub(crate) fn extend_subtree_groups(
     dom: &MicroDom,
     layout: &ComputedDom,
-    transforms: &[(NodeId, PaintTransformPainter)],
+    transforms: &[(NodeId, SubtreeTransformPainter)],
     groups: &mut Vec<(Range<usize>, PaintGroupEffect)>,
 ) {
     for (root, paint) in transforms {
-        let Some(effect) = group_effect(layout.viewport, None, paint()) else {
+        let bounds = layout
+            .nodes
+            .get(root.index())
+            .map_or(layout.viewport, |node| node.bounds);
+        let Some(effect) = group_effect(layout.viewport, None, paint(bounds)) else {
             continue;
         };
         let Some(range) = subtree_range(dom, layout, *root) else {
@@ -207,8 +211,8 @@ mod tests {
             radius: 0.,
             opacity: 0.5,
         };
-        let transforms: Vec<(_, PaintTransformPainter)> =
-            vec![(group, Box::new(move || Some(transform)))];
+        let transforms: Vec<(_, SubtreeTransformPainter)> =
+            vec![(group, Box::new(move |_| Some(transform)))];
         let sibling_effect = (3..4, PaintGroupEffect::Opacity(0.25));
         let mut groups = vec![sibling_effect.clone()];
         extend_subtree_groups(&dom, &layout, &transforms, &mut groups);

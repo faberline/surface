@@ -1,9 +1,9 @@
 use std::time::Duration;
 use surface::{Align, Insets, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, HorizontalDrag, View};
 use surface_material::{
-    shape::LayoutDirection, SnackbarDuration, SnackbarId, SnackbarMotion, SnackbarOptions,
-    SnackbarQueue, Theme,
+    shape::LayoutDirection, snackbar_is_held, SnackbarDuration, SnackbarId, SnackbarMotion,
+    SnackbarOptions, SnackbarQueue, SnackbarSwipe, Theme,
 };
 
 use crate::Message;
@@ -20,6 +20,7 @@ pub enum SnackbarEvent {
     TextScale,
     Act(SnackbarId),
     Dismiss(SnackbarId),
+    Drag(SnackbarId, HorizontalDrag, f32),
 }
 
 #[derive(Clone, Copy)]
@@ -69,6 +70,7 @@ pub(crate) struct SnackbarDemo {
     queue: SnackbarQueue<Sample>,
     now: Duration,
     motion: SnackbarMotion,
+    swipe: SnackbarSwipe,
     presented: Option<(SnackbarId, Sample)>,
     panel_height: Option<f32>,
     retiring_from: Option<f32>,
@@ -104,6 +106,7 @@ impl SnackbarDemo {
             Some((id, _)) if self.presented.is_none_or(|(previous, _)| id != previous) => {
                 self.presented = current;
                 self.motion = SnackbarMotion::default();
+                self.swipe = SnackbarSwipe::new();
                 self.panel_height = None;
                 self.retiring_from = None;
             }
@@ -138,8 +141,36 @@ impl SnackbarDemo {
                     self.dismissed = self.dismissed.saturating_add(1);
                 }
             }
+            SnackbarEvent::Drag(id, drag, width) => {
+                if self.current().is_some_and(|(current, _)| current == id)
+                    && self.swipe.apply(drag, width)
+                    && self.queue.dismiss(id, self.now).is_some()
+                {
+                    self.dismissed = self.dismissed.saturating_add(1);
+                }
+            }
         }
         self.sync_presentation();
+    }
+
+    pub(crate) fn observes_input(&self) -> bool {
+        self.presented.is_some()
+    }
+
+    /// Pause the timeout while the user holds the message. Call this before
+    /// [`Self::frame`], which expires due messages.
+    pub(crate) fn observe_hold(&mut self, frame: &AnimationFrame<'_>, input: &FrameInput<'_>) {
+        let Some((id, _)) = self.current() else {
+            return;
+        };
+        if let Some(now) = frame
+            .now_ms
+            .and_then(|ms| Duration::try_from_secs_f64(ms / 1000.).ok())
+        {
+            self.now = self.now.max(now);
+        }
+        let held = snackbar_is_held(frame, input, &Self::view_id(id));
+        self.queue.set_paused(id, held, self.now);
     }
 
     pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
@@ -273,6 +304,9 @@ impl SnackbarDemo {
             },
             move || Message::Snackbar(SnackbarEvent::Dismiss(id)),
         );
+        let snackbar = self.swipe.attach(snackbar, move |drag, width| {
+            Message::Snackbar(SnackbarEvent::Drag(id, drag, width))
+        });
         let progress = self.motion.progress();
         let (snackbar, bottom) = if let Some(start) = self.retiring_from {
             let hidden = -(self.panel_height.unwrap_or(68.) + 12.);
@@ -317,5 +351,72 @@ impl SnackbarDemo {
             "rtl": self.rtl,
             "text_scale": text_scale,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Gallery;
+    use surface::{Rect, TextMeasurer};
+    use surface_app::{Application, Event, Runtime};
+
+    struct Fonts;
+
+    impl TextMeasurer for Fonts {
+        fn measure(&mut self, text: &str, size: f32, _: Option<f32>) -> (f32, f32) {
+            (text.chars().count() as f32 * size * 0.5, size * 1.33)
+        }
+    }
+
+    fn frame(runtime: &mut Runtime<Gallery>, time: f64) {
+        runtime.set_time(time);
+        runtime.render(960., 800., &mut Fonts).unwrap();
+    }
+
+    /// A settled text message and its panel bounds.
+    fn shown() -> (Runtime<Gallery>, Rect) {
+        let mut app = Gallery::default();
+        app.update(Message::Snackbar(SnackbarEvent::ShowText));
+        let mut runtime = Runtime::new(app).unwrap();
+        for time in [0., 100., 500., 1000.] {
+            frame(&mut runtime, time);
+        }
+        let node = runtime.dom().by_id("gallery-snackbar-1").unwrap();
+        let bounds = runtime.computed().unwrap().nodes[node.index()].bounds;
+        (runtime, bounds)
+    }
+
+    #[test]
+    fn a_hovered_message_keeps_its_time() {
+        let (mut runtime, bounds) = shown();
+        runtime
+            .dispatch(Event::PointerMove {
+                x: bounds.x + bounds.width / 2.,
+                y: bounds.y + bounds.height / 2.,
+            })
+            .unwrap();
+        frame(&mut runtime, 1100.);
+        frame(&mut runtime, 60_000.);
+        assert_eq!(runtime.app().snackbar_demo.expired, 0);
+        runtime
+            .dispatch(Event::PointerMove { x: 1., y: 1. })
+            .unwrap();
+        frame(&mut runtime, 60_100.);
+        frame(&mut runtime, 120_000.);
+        assert_eq!(runtime.app().snackbar_demo.expired, 1);
+    }
+
+    #[test]
+    fn a_swipe_dismisses_the_message() {
+        let (mut runtime, bounds) = shown();
+        let y = bounds.y + bounds.height / 2.;
+        let x = bounds.x + 8.;
+        runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+        let end = x + bounds.width * 0.75;
+        runtime.dispatch(Event::PointerMove { x: end, y }).unwrap();
+        frame(&mut runtime, 1100.);
+        runtime.dispatch(Event::PointerUp { x: end, y }).unwrap();
+        assert_eq!(runtime.app().snackbar_demo.dismissed, 1);
     }
 }
