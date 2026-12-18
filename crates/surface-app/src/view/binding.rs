@@ -8,6 +8,7 @@ use super::{
 use crate::captured_drag;
 use crate::context;
 use crate::controls;
+use crate::editing;
 use crate::editor_paint;
 use crate::gesture_input;
 use crate::nested_touch_route;
@@ -36,6 +37,8 @@ pub(crate) struct Binding<M> {
     pub(crate) disabled_menu_tab_stop: Option<bool>,
     pub(crate) input: Option<Rc<dyn Fn(String) -> M>>,
     pub(crate) text_options: TextOptions,
+    /// The value of a hidden password. Its DOM node holds dots.
+    pub(crate) protected_value: Option<Box<str>>,
     pub(crate) caret_at_end_on_value_change: bool,
     pub(crate) single_line_vertical_placement: SingleLineVerticalPlacement,
     pub(crate) single_line_text_alignment: TextAlignment,
@@ -209,6 +212,14 @@ impl<M> View<M> {
                     node.stable_id().unwrap_or(node.name()).to_owned(),
                 ));
             }
+            let protected_value: Option<Box<str>> = node
+                .input_hints()
+                .is_some_and(|hints| hints.password == surface::PasswordMode::Hidden)
+                .then(|| node.text_value().unwrap_or_default().into());
+            let node = match &protected_value {
+                Some(value) => node.text(editing::mask(value)),
+                None => node,
+            };
             let id = if let Some(parent) = parent {
                 dom.append(parent, node)?
             } else {
@@ -235,6 +246,7 @@ impl<M> View<M> {
                     disabled_menu_tab_stop,
                     input: view.input,
                     text_options: view.text_options,
+                    protected_value,
                     caret_at_end_on_value_change: rare.caret_at_end_on_value_change,
                     single_line_vertical_placement: view.single_line_vertical_placement,
                     single_line_text_alignment: view.single_line_text_alignment,

@@ -63,8 +63,11 @@ impl<A: Application> Runtime<A> {
     /// consumes the press. During IME composition, the field keeps its keys.
     pub fn key(&mut self, press: &KeyPress) -> Result<bool, AppError> {
         #[cfg(feature = "devtools")]
-        if let Some(recorder) = self.replay.as_mut() {
-            recorder.record_key(press);
+        {
+            let private = self.focused_is_password();
+            if let Some(recorder) = self.replay.as_mut() {
+                recorder.record_key(press, private);
+            }
         }
         #[cfg(feature = "devtools")]
         let span = self.trace_input("Key", None, None, None);
@@ -433,8 +436,11 @@ impl<A: Application> Runtime<A> {
     }
     pub fn dispatch(&mut self, event: Event) -> Result<bool, AppError> {
         #[cfg(feature = "devtools")]
-        if let Some(recorder) = self.replay.as_mut() {
-            recorder.record_event(&event);
+        {
+            let private = self.focused_is_password();
+            if let Some(recorder) = self.replay.as_mut() {
+                recorder.record_event(&event, private);
+            }
         }
         self.dispatch_with(event, Self::dispatch_observed_event)
     }
@@ -496,6 +502,7 @@ impl<A: Application> Runtime<A> {
         let suppress_touch_activation = policy == frame_input::PointerPolicy::SuppressActivation;
         match event {
             Event::PointerDown { x, y } => {
+                let clicks = std::mem::take(&mut self.click_count);
                 if self.has_captured_drag() || self.has_slider_pair_capture() {
                     self.cancel_pointer()?;
                 }
@@ -593,7 +600,7 @@ impl<A: Application> Runtime<A> {
                     if self.start_range_drag() {
                         return self.range_pointer(x, y, false);
                     }
-                    self.place_text_cursor(x, y, false);
+                    self.place_text_cursor(x, y, false, clicks);
                 }
                 Ok(true)
             }
@@ -756,7 +763,7 @@ impl<A: Application> Runtime<A> {
                 if self.range_drag.is_some() {
                     return self.range_pointer(x, y, false);
                 }
-                self.place_text_cursor(x, y, true);
+                self.place_text_cursor(x, y, true, 1);
                 Ok(changed || scrollbar_hover_changed || self.text_drag.is_some())
             }
             Event::PointerLeave => {

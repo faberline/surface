@@ -6,6 +6,7 @@ mod application;
 #[cfg(feature = "bridge")]
 mod bridge;
 mod captured_drag;
+mod caret_blink;
 mod cell_grid_fit;
 mod color_spring;
 mod context;

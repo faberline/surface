@@ -402,6 +402,52 @@ impl TextEditor {
     }
 }
 
+/// A hidden password draws one dot for each grapheme. Line breaks stay.
+pub(crate) fn mask(value: &str) -> String {
+    value
+        .graphemes(true)
+        .map(|part| if part.contains('\n') { "\n" } else { "•" })
+        .collect()
+}
+
+/// The offset in [`mask`] of an offset in the value.
+pub(crate) fn masked_index(value: &str, index: usize) -> usize {
+    mask(&value[..boundary(value, index)]).len()
+}
+
+/// The offset in the value of an offset in [`mask`].
+pub(crate) fn unmasked_index(value: &str, index: usize) -> usize {
+    let mut masked = 0;
+    for (byte, part) in value.grapheme_indices(true) {
+        if masked >= index {
+            return byte;
+        }
+        masked += mask(part).len();
+    }
+    value.len()
+}
+
+/// The word (UAX #29) or, from three clicks, the line that holds `index`.
+pub(crate) fn unit_at(text: &str, mut index: usize, clicks: u8) -> Range<usize> {
+    index = index.min(text.len());
+    if clicks >= 3 {
+        let start = text[..index].rfind('\n').map_or(0, |i| i + 1);
+        let end = text[index..].find('\n').map_or(text.len(), |i| index + i);
+        return start..end;
+    }
+    // A press past the end of a line picks the last word of that line.
+    if index == text.len() || text[index..].starts_with(['\r', '\n']) {
+        match text[..index].grapheme_indices(true).next_back() {
+            Some((start, part)) if !part.contains('\n') => index = start,
+            _ => return index..index,
+        }
+    }
+    text.split_word_bound_indices()
+        .map(|(start, part)| start..start + part.len())
+        .find(|range| range.contains(&index))
+        .unwrap_or(index..index)
+}
+
 /// Browser selections use UTF-16 code units; runtime selections use UTF-8 bytes.
 pub fn utf16_to_utf8(text: &str, index: usize) -> usize {
     let mut units = 0;

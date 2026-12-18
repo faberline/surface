@@ -4,6 +4,7 @@ mod render;
 use crate::accessibility;
 use crate::app_requests;
 use crate::captured_drag;
+use crate::caret_blink;
 use crate::controls;
 #[cfg(feature = "devtools")]
 use crate::devtools_input;
@@ -80,6 +81,11 @@ pub struct Runtime<A: Application> {
     pub(crate) pending_multiline_caret_reveal: Option<String>,
     pub(crate) ime_area: Option<surface::Rect>,
     pub(crate) text_drag: Option<String>,
+    /// The click count and the first word or line of a multi-click drag.
+    pub(crate) text_drag_unit: Option<(u8, std::ops::Range<usize>)>,
+    /// The click count of the next primary press.
+    pub(crate) click_count: u8,
+    pub(crate) caret_blink: caret_blink::CaretBlink,
     pub(crate) scopes: Vec<controls::FocusScope>,
     /// Monotonic token updated whenever `scopes` changes (or on `Runtime::new`).
     pub(crate) scope_epoch: u64,
@@ -162,6 +168,9 @@ impl<A: Application> Runtime<A> {
             pending_multiline_caret_reveal: None,
             ime_area: None,
             text_drag: None,
+            text_drag_unit: None,
+            click_count: 0,
+            caret_blink: Default::default(),
             scopes: Vec::new(),
             scope_epoch: dispatch_context::next_scope_epoch(),
             range_drag: None,

@@ -43,8 +43,9 @@ impl TextLayout {
         }
         Rect::new(0., 0., 1., self.line_height)
     }
-    pub fn hit(&self, x: f32, y: f32) -> usize {
-        let Some(c) = self.clusters.iter().min_by(|a, b| {
+    /// The cluster under a point, or the nearest one.
+    pub fn cluster_at(&self, x: f32, y: f32) -> Option<&TextCluster> {
+        self.clusters.iter().min_by(|a, b| {
             let distance = |r: Rect| {
                 let dy = if y < r.y {
                     r.y - y
@@ -63,7 +64,10 @@ impl TextLayout {
                 dy * 10000. + dx
             };
             distance(a.bounds).total_cmp(&distance(b.bounds))
-        }) else {
+        })
+    }
+    pub fn hit(&self, x: f32, y: f32) -> usize {
+        let Some(c) = self.cluster_at(x, y) else {
             return 0;
         };
         let left = x < c.bounds.x + c.bounds.width / 2.;
