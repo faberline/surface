@@ -31,6 +31,7 @@ struct App {
     disabled: bool,
     second_button: bool,
     size: (f32, f32),
+    touch_pan: bool,
     follows_width: bool,
     role: Role,
     modal: bool,
@@ -49,6 +50,7 @@ impl Default for App {
             disabled: false,
             second_button: false,
             size: (240., 60.),
+            touch_pan: false,
             follows_width: false,
             role: Role::Button,
             modal: false,
@@ -156,6 +158,11 @@ impl Application for App {
         .children(row.into_iter().chain(second).chain([View::new(
             Node::new(Role::Group, "").styled(Style::column().height(Length::Px(240.))),
         )]));
+        let scroll = if self.touch_pan {
+            scroll.vertical_touch_scroll()
+        } else {
+            scroll
+        };
         let modal = self.modal.then(|| {
             View::new(
                 Node::new(Role::Dialog, "Dialog")
@@ -758,5 +765,102 @@ fn fast_repeated_pointer_and_keyboard_presses_settle_cleanly() {
     }
     assert_eq!(runtime.app().taps, 6);
     assert!(wave(&frame(&mut runtime, 580. + 225. + 150.)).is_none());
+    assert!(!runtime.needs_frame());
+}
+
+fn touch(runtime: &mut Runtime<App>, event: Event) {
+    runtime.dispatch_touch(event).unwrap();
+}
+
+fn touch_down(runtime: &mut Runtime<App>) {
+    touch(runtime, Event::PointerDown { x: 24., y: 28. });
+}
+
+fn touch_up(runtime: &mut Runtime<App>) {
+    touch(runtime, Event::PointerUp { x: 24., y: 28. });
+}
+
+#[test]
+fn a_held_touch_waits_before_the_ripple_and_a_mouse_does_not() {
+    let mut runtime = Runtime::new(App::default()).unwrap();
+    frame(&mut runtime, 0.);
+    let bounds = row(&runtime);
+    touch_down(&mut runtime);
+    for time in [1000., 1075., 1149.] {
+        let waiting = frame(&mut runtime, time);
+        assert!(wave(&waiting).is_none(), "no wave at {time}");
+        assert!(!steady_press(&waiting), "no press tint at {time}");
+        assert!(runtime.needs_frame());
+    }
+    assert!(wave(&frame(&mut runtime, 1150.)).is_none());
+    let growing = frame(&mut runtime, 1225.);
+    let early = wave(&growing).unwrap();
+    assert_eq!(early.color().3, 26);
+    assert!(early.rect().width < bounds.width);
+    assert_eq!(wave(&frame(&mut runtime, 1375.)).unwrap().rect(), bounds);
+    touch_up(&mut runtime);
+    frame(&mut runtime, 1400.);
+    assert!(wave(&frame(&mut runtime, 1600.)).is_none());
+    assert_eq!(runtime.app().taps, 1);
+
+    down(&mut runtime);
+    frame(&mut runtime, 2000.);
+    assert!(wave(&frame(&mut runtime, 2075.)).is_some());
+}
+
+#[test]
+fn a_touch_scroll_inside_the_delay_shows_no_ripple() {
+    let mut runtime = Runtime::new(App {
+        touch_pan: true,
+        ..App::default()
+    })
+    .unwrap();
+    runtime.set_scrollbar_visibility(ScrollbarVisibility::Never);
+    frame(&mut runtime, 0.);
+    let before = row(&runtime);
+    touch_down(&mut runtime);
+    assert!(wave(&frame(&mut runtime, 1000.)).is_none());
+    runtime.set_time(1100.);
+    touch(&mut runtime, Event::PointerMove { x: 24., y: -2. });
+    for time in [1100., 1150., 1225., 1400.] {
+        let scrolled = frame(&mut runtime, time);
+        assert!(wave(&scrolled).is_none(), "no wave at {time}");
+        assert!(!steady_press(&scrolled), "no press tint at {time}");
+    }
+    assert!(row(&runtime).y < before.y, "the contact scrolled");
+    touch(&mut runtime, Event::PointerUp { x: 24., y: -2. });
+    assert!(wave(&frame(&mut runtime, 1500.)).is_none());
+    assert_eq!(runtime.app().taps, 0);
+}
+
+#[test]
+fn a_touch_tap_shorter_than_the_delay_starts_its_ripple_at_release() {
+    let mut runtime = Runtime::new(App::default()).unwrap();
+    frame(&mut runtime, 0.);
+    touch_down(&mut runtime);
+    assert!(wave(&frame(&mut runtime, 1000.)).is_none());
+    runtime.set_time(1050.);
+    touch_up(&mut runtime);
+    let released = draw(&mut runtime);
+    assert_eq!(
+        wave(&released).unwrap().color().3,
+        26,
+        "a release shows at once, as for a coalesced tap"
+    );
+    assert_eq!(wave(&frame(&mut runtime, 1125.)).unwrap().color().3, 26);
+    assert!(wave(&frame(&mut runtime, 1500.)).is_none());
+    assert_eq!(runtime.app().taps, 1);
+    assert!(!runtime.needs_frame());
+}
+
+#[test]
+fn reduced_motion_touch_keeps_the_static_feedback_from_the_first_frame() {
+    let mut runtime = Runtime::new(App::default()).unwrap();
+    runtime.set_reduced_motion(true);
+    frame(&mut runtime, 0.);
+    touch_down(&mut runtime);
+    let held = frame(&mut runtime, 1000.);
+    assert!(steady_press(&held));
+    assert!(wave(&held).is_none());
     assert!(!runtime.needs_frame());
 }

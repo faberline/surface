@@ -319,7 +319,9 @@ async fn contacts(env: &Env, tab: &Tab) -> Result<Value> {
 
     touch(tab, "touchStart", Some(origin)).await?;
     pressed(tab, Some(ROW)).await?;
-    tick(tab, 436).await?;
+    // A touch ripple starts 150 ms after the first frame.
+    tab.settle().await?;
+    tick(tab, 586).await?;
     let held = capture(env, tab, "before-touch-cancel").await?;
     check!(
         distance(sample(&held, origin)?, surface) >= 15,
@@ -338,7 +340,7 @@ async fn contacts(env: &Env, tab: &Tab) -> Result<Value> {
     move_to(tab, origin).await?;
     tab.mouse_down().await?;
     pressed(tab, Some(ROW)).await?;
-    tick(tab, 500).await?;
+    tick(tab, 650).await?;
     let held = capture(env, tab, "before-outside-release").await?;
     check!(
         distance(sample(&held, origin)?, surface) >= 15,
@@ -419,7 +421,8 @@ async fn media(env: &Env, tab: &Tab) -> Result<Value> {
     let photo = sample(&rest, origin)?;
     touch(tab, "touchStart", Some(origin)).await?;
     pressed(tab, Some(POSTER)).await?;
-    tick(tab, 46).await?;
+    tab.settle().await?;
+    tick(tab, 196).await?;
     let early = capture(env, tab, "media-off-center").await?;
     let tinted = sample(&early, origin)?;
     check!(
@@ -439,9 +442,9 @@ async fn media(env: &Env, tab: &Tab) -> Result<Value> {
         json!(POSTER),
         "the touch gives the actual selection row focus"
     );
-    tick(tab, 301).await?;
+    tick(tab, 451).await?;
     let live = capture(env, tab, "media-focus").await?;
-    tick(tab, 401).await?;
+    tick(tab, 551).await?;
     let clear = capture(env, tab, "media-focus-settled").await?;
     let lip = [x + 10., y + (artwork[1] - y) / 2.];
     let focus = [x + w * 0.5, y + 1.5];
@@ -537,7 +540,7 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     touch(tab, "touchStart", Some(origin)).await?;
     pressed(tab, Some(POSTER)).await?;
     let first = capture(env, tab, "compact-first").await?;
-    tick(tab, 39).await?;
+    tick(tab, 189).await?;
     let early = capture(env, tab, "compact-dark-rtl").await?;
     let before_origin = sample(&first, origin)?;
     let after_origin = sample(&early, origin)?;
@@ -552,7 +555,7 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
         far_before,
         "RTL does not mirror the origin to the opposite side"
     );
-    tick(tab, 225).await?;
+    tick(tab, 375).await?;
     let full = capture(env, tab, "compact-expanded").await?;
     check!(
         distance(sample(&full, far)?, far_before) >= 15,

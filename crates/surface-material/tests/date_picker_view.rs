@@ -394,7 +394,8 @@ fn forced_calendar_preserves_dates_focus_and_accepted_ripple() {
     runtime
         .render_extended(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
         .unwrap();
-    runtime.set_time(100.);
+    // A touch ripple starts 150 ms after the first frame.
+    runtime.set_time(250.);
     let frame = runtime
         .render_extended(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
         .unwrap();
@@ -439,7 +440,8 @@ fn forced_calendar_preserves_dates_focus_and_accepted_ripple() {
     runtime
         .render_extended(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
         .unwrap();
-    runtime.set_time(300.);
+    // A touch ripple starts 150 ms after the first frame.
+    runtime.set_time(450.);
     let wave = runtime
         .render_extended(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
         .unwrap();

@@ -119,7 +119,7 @@ async fn wave(env: &Env, tab: &Tab, id: &str) -> Result<()> {
     tab.mouse_move(4., 52.).await?;
     pin_clock(tab).await?;
     touch_enabled(tab, true).await?;
-    for (label, ms) in [("rest", 0), ("early", 46), ("held", 300), ("cancel", 700)] {
+    for (label, ms) in [("rest", 0), ("early", 196), ("held", 450), ("cancel", 850)] {
         if label == "early" {
             // On Small, start inside the 48 dp target and outside the 40 dp face.
             let start = if width == 40. { x - 1. } else { x + 6. };
@@ -129,6 +129,8 @@ async fn wave(env: &Env, tab: &Tab, id: &str) -> Result<()> {
                 Some((p.canvas[0] + start, p.canvas[1] + y + width / 2.)),
             )
             .await?;
+            // A touch ripple starts 150 ms after the first pressed frame.
+            tab.settle().await?;
         } else if label == "cancel" {
             touch(tab, "touchCancel", None).await?;
         }

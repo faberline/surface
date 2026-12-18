@@ -12,7 +12,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     rc::Rc,
 };
-use surface::{NodeId, Role};
+use surface::{ChoiceRole, NodeId, Role};
 use surface_app::{
     AccessibilityActivationTarget, AccessibilityFocusTarget, AccessibilityFrame,
     AccessibilityFrameId, EditKey, Event, Key, KeyPress, Modifiers,
@@ -165,6 +165,24 @@ impl WebAccessibility {
                 else {
                     return;
                 };
+                // A key on a combobox with an active option acts on the option.
+                let id = if name == "keydown" {
+                    element
+                        .get_attribute(ACTIVE)
+                        .and_then(|option| document.get_element_by_id(&option))
+                        .and_then(|option| option.get_attribute("data-surface-node"))
+                        .and_then(|option| option.parse().ok())
+                        .map_or((id, element.clone()), |option| {
+                            let element = targets
+                                .borrow()
+                                .get(&option)
+                                .map_or(element.clone(), |target| target.element.clone());
+                            (option, element)
+                        })
+                } else {
+                    (id, element.clone())
+                };
+                let (id, element) = id;
                 let action = {
                     let targets = targets.borrow();
                     let Some(target) = targets.get(&id).filter(|target| target.element == element)
@@ -352,8 +370,21 @@ impl WebAccessibility {
             .publish(frame, &statuses, same_generation)?;
         self.assertive_status
             .publish(frame, &assertive, same_generation)?;
+        // While a listbox is open, DOM focus stays on its combobox, which
+        // names the focused option.
+        let active = frame.active_combobox();
+        for (index, target) in self.targets.borrow().iter() {
+            match active.filter(|(combobox, _)| combobox.index() == *index) {
+                Some((_, option)) => target
+                    .element
+                    .set_attribute(ACTIVE, &self.ids.in_tree(&choice_id(option)))?,
+                None => target.element.remove_attribute(ACTIVE)?,
+            }
+        }
         if keep_focus {
-            let destination = focused
+            let destination = active
+                .map(|(combobox, _)| combobox)
+                .or(focused)
                 .and_then(|id| {
                     self.targets
                         .borrow()
@@ -394,6 +425,12 @@ impl Drop for WebAccessibility {
     }
 }
 
+const ACTIVE: &str = "aria-activedescendant";
+
+fn choice_id(id: NodeId) -> String {
+    format!("surface-accessibility-choice-{}", id.index())
+}
+
 fn collect_visible<M>(
     frame: &AccessibilityFrame<'_, M>,
     id: NodeId,
@@ -427,9 +464,12 @@ fn project<M>(
     targets: &mut BTreeMap<usize, Target>,
 ) -> Result<Element, JsValue> {
     let source = frame.node(id).expect("visible nodes belong to the frame");
+    // A combobox reports its value as its content. Its painted text is not
+    // projected.
+    let combobox = source.node.accessibility_choice_role() == Some(ChoiceRole::ComboBox);
     let children: Vec<_> = frame
         .children(id)
-        .filter(|id| visible.contains(id))
+        .filter(|id| !combobox && visible.contains(id))
         .collect();
     let (element, image_description) = semantics::element(
         document,
@@ -477,6 +517,18 @@ fn project<M>(
         } else if source.node.name().trim().is_empty() {
             element.set_attribute("aria-label", &panel.fallback_label)?;
         }
+    }
+    if matches!(
+        source.node.accessibility_choice_role(),
+        Some(ChoiceRole::ListBox | ChoiceRole::Option)
+    ) {
+        element.set_id(&ids.in_tree(&choice_id(id)));
+    }
+    if let Some(listbox) = frame
+        .controlled_listbox(id)
+        .filter(|listbox| visible.contains(listbox))
+    {
+        element.set_attribute("aria-controls", &ids.in_tree(&choice_id(listbox)))?;
     }
     // The referenced text stays hidden as a standalone item. Project the
     // selected value first so it precedes any authored hint.

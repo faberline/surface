@@ -27,6 +27,7 @@ An action without Close leaves 8 dp at the trailing edge.
 | [Action](https://stitch.withgoogle.com/projects/6811023535439388917?node-id=5026214289793554382) | One action and a separate Close button. |
 | [Keyboard dismissal](https://stitch.withgoogle.com/projects/6811023535439388917?node-id=8254924138642857186) | Shortcut, dismissal, and focus after closing. |
 | [Persistence](https://stitch.withgoogle.com/projects/6811023535439388917?node-id=2688342945974790377) | Timed feedback and the message that waits for a response. |
+| [Pause, swipe and ripple delay](https://stitch.withgoogle.com/projects/6811023535439388917?node-id=e2042e6b11fb43828ec69f3220c5222a) | Hover, focus and touch hold pause; swipe to dismiss; the 150 ms touch ripple delay. Design only, not audited against a render. |
 
 ## Findings
 
