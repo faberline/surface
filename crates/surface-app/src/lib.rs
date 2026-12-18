@@ -628,8 +628,8 @@ impl<M> View<M> {
         self.protect_composition_on_press = true;
         self
     }
-    /// Ignore held Enter or Space repeats for this control's default press.
-    /// Focused key handlers and scoped shortcuts take precedence. Text
+    /// Ignore held Enter repeats for this control's default press. A held
+    /// Space acts once on every control, on release. Focused key handlers and scoped shortcuts take precedence. Text
     /// inputs keep their normal key behavior.
     pub fn suppress_repeated_activation(mut self) -> Self {
         self.suppress_repeated_activation = true;
@@ -3363,19 +3363,57 @@ impl<A: Application> Runtime<A> {
         result
     }
 
-    /// Notify the runtime of a logical key release. A host also sends
-    /// `Event::Blur` when it loses input focus and may miss a release.
+    /// Notify the runtime of a logical key release. A held Space activates
+    /// its control here. A host also sends `Event::Blur` when it loses input
+    /// focus and may miss a release.
     pub fn key_released(&mut self, key: &Key) {
         let _ = self.release_key(key);
     }
 
     /// Notify the runtime of a logical key release and report whether it
     /// released a held keyboard press or ripple that needs a redraw.
+    /// Use [`Runtime::try_release_key`] to see an activation error.
     pub fn release_key(&mut self, key: &Key) -> bool {
+        match self.try_release_key(key) {
+            Ok(released) => released,
+            Err(_error) => {
+                #[cfg(feature = "devtools")]
+                log::error!(target: "surface_app", "activation on key release failed: {_error}");
+                true
+            }
+        }
+    }
+
+    /// Like [`Runtime::release_key`]. A held Space activates its control
+    /// here, unless focus, the focus scope or the control changed since the
+    /// press.
+    pub fn try_release_key(&mut self, key: &Key) -> Result<bool, AppError> {
         if *key == Key::Space {
             self.slider_space_owner = None;
         }
-        self.release_keyboard_press(key)
+        let pending = self
+            .keyboard_press
+            .as_ref()
+            .filter(|press| {
+                *key == Key::Space
+                    && press.activate_on_release
+                    && press.scope_epoch == self.scope_epoch
+            })
+            .map(|press| press.owner.clone());
+        let released = self.release_keyboard_press(key);
+        if let Some(owner) = pending {
+            let current = self.focused.as_deref() == Some(owner.as_str())
+                && !self.has_pending_composition()
+                && self
+                    .dom
+                    .by_id(&owner)
+                    .is_some_and(|id| self.in_scope(id) && self.focus_eligible(id));
+            if current {
+                self.keyboard_focus_visible = true;
+                self.activate(&owner)?;
+            }
+        }
+        Ok(released)
     }
 
     fn retain_slider_space_focus(&mut self) {
@@ -3461,7 +3499,9 @@ impl<A: Application> Runtime<A> {
                 && !self.has_pending_composition()
                 && self.in_scope(id)
                 && self.bindings.get(&id).is_some_and(|binding| {
-                    binding.suppress_repeated_activation && binding.activate.is_some()
+                    // Space acts on release, so its repeats never act.
+                    (binding.suppress_repeated_activation || press.key == Key::Space)
+                        && binding.activate.is_some()
                 })
                 && self
                     .dom
@@ -3619,6 +3659,14 @@ impl<A: Application> Runtime<A> {
         // it first, so a later rebuild cannot pull focus back to it.
         self.settle_focus_request(true);
         self.apply_text_selection_requests();
+        // This press replaces one that waits for the release of Space.
+        if self
+            .keyboard_press
+            .as_ref()
+            .is_some_and(|press| press.activate_on_release && press.owner == stable_id)
+        {
+            self.release_keyboard_press(&Key::Space);
+        }
         let result = self.activate_id(stable_id);
         self.end_keyboard_scroll_focus(scroll_focus);
         #[cfg(feature = "devtools")]
@@ -3947,6 +3995,14 @@ impl<A: Application> Runtime<A> {
                     .is_some_and(Binding::disabled_menu_focus)
                 {
                     return Ok(false);
+                }
+                // A held Space activates on release (`try_release_key`).
+                if let Some(press) = self.keyboard_press.as_mut().filter(|press| {
+                    press.key == press_ripple::KeyboardPressKey::Space
+                        && self.focused.as_deref() == Some(press.owner.as_str())
+                }) {
+                    press.activate_on_release = true;
+                    return Ok(true);
                 }
                 if let Some(id) = self.focused.clone() {
                     let activated = self.activate_id(&id)?;

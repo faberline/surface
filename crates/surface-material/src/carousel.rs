@@ -235,6 +235,7 @@ impl Theme {
             if !item.disabled {
                 target = target
                     .on_press(on_input(CarouselInput::GoTo(index)))
+                    .suppress_repeated_activation()
                     .accessible_activation()
                     .protect_composition_on_press();
             }
@@ -728,6 +729,7 @@ impl Theme {
             card
         } else {
             card.on_press(item.on_activate)
+                .suppress_repeated_activation()
                 .accessible_activation()
                 .protect_composition_on_press()
                 .cursor(CursorStyle::Pointer)

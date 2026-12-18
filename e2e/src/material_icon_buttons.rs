@@ -452,15 +452,18 @@ async fn keyboard(env: &Env, tab: &Tab, wide: &Wide) -> Result<Keyboard> {
             "windowsVirtualKeyCode":32,"text":" ","unmodifiedText":" ","autoRepeat":repeat}),
         )
         .await?;
-        ready(
-            tab,
-            "d.requests === 2 && d.checked && d.last === 'icon-button-demo-toggle'",
-        )
-        .await?;
+        // Space activates on key up (#448): holding it changes nothing.
+        tab.settle().await?;
+        ready(tab, "d.requests === 1 && !d.checked").await?;
     }
     tab.cdp(
         "Input.dispatchKeyEvent",
         json!({"type":"keyUp","key":" ","code":"Space","windowsVirtualKeyCode":32}),
+    )
+    .await?;
+    ready(
+        tab,
+        "d.requests === 2 && d.checked && d.last === 'icon-button-demo-toggle'",
     )
     .await?;
     let events = tab.eval("window.iconTestKeys").await?;

@@ -434,7 +434,10 @@ async fn paint(
     )
 }
 
-async fn held_space(tab: &Tab, expected: Selection) -> Result<Value> {
+/// Hold Space through a first press and two repeats, then release it. The
+/// menu stays at `before` while Space is held and moves to `expected` on key
+/// up (#448).
+async fn held_space(tab: &Tab, before: Selection, expected: Selection) -> Result<Value> {
     let key = crate::keys::key("Space")?;
     for repeat in [false, true, true] {
         tab.cdp(
@@ -446,7 +449,8 @@ async fn held_space(tab: &Tab, expected: Selection) -> Result<Value> {
             }),
         )
         .await?;
-        expect(tab, expected, true).await?;
+        tab.settle().await?;
+        expect(tab, before, true).await?;
     }
     tab.cdp(
         "Input.dispatchKeyEvent",
@@ -464,7 +468,7 @@ async fn standard(env: &Env, tab: &Tab) -> Result<Value> {
     let initial = expect(tab, INITIAL, true).await?;
     let initial_roles = semantics(tab, INITIAL).await?;
     let original_name_corners = radii(tab, NAME).await?;
-    let reselect = held_space(tab, INITIAL).await?;
+    let reselect = held_space(tab, INITIAL, INITIAL).await?;
     focused(tab, RECENT).await?;
     for event in ["keyDown", "keyUp"] {
         tab.cdp(
@@ -563,7 +567,7 @@ async fn vibrant(env: &Env, tab: &Tab) -> Result<Value> {
     let disabled = expect(tab, DENSE, true).await?;
     tab.press("ArrowUp").await?;
     focused(tab, SIZE).await?;
-    let keyboard = held_space(tab, SIZE_ON).await?;
+    let keyboard = held_space(tab, DENSE, SIZE_ON).await?;
     focused(tab, SIZE).await?;
 
     let (x, y) = point(tab, &format!("{KIND}-leading")).await?;

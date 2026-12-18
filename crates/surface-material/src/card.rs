@@ -293,6 +293,7 @@ impl Theme {
                 },
             ) if !options.disabled => card
                 .on_press(message)
+                .suppress_repeated_activation()
                 .accessible_activation()
                 .protect_composition_on_press()
                 .cursor(CursorStyle::Pointer),

@@ -21,6 +21,10 @@ impl KeyboardPressKey {
 pub(crate) struct KeyboardPress {
     pub(crate) key: KeyboardPressKey,
     pub(crate) owner: String,
+    /// `Event::Activate` arrived for this held Space.
+    pub(crate) activate_on_release: bool,
+    /// The focus scopes at key down.
+    pub(crate) scope_epoch: u64,
 }
 
 const GROW_MS: f64 = 225.;
@@ -231,6 +235,8 @@ impl<A: Application> Runtime<A> {
         self.keyboard_press = Some(KeyboardPress {
             key,
             owner: stable_id.clone(),
+            activate_on_release: false,
+            scope_epoch: self.scope_epoch,
         });
         if let Some(mut contact) = ripple {
             contact.keyboard = true;

@@ -548,6 +548,7 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
         let value = self.emit.clone();
         wheel
             .on_press((self.emit)(TimeScrollEvent::Input(TimeInputEvent::Confirm)))
+            .suppress_repeated_activation()
             .on_vertical_scroll(move |scroll| {
                 Some(VerticalScrollResponse {
                     consumed: scroll.delta,
