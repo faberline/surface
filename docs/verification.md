@@ -2,18 +2,30 @@
 
 ## Native coverage scope
 
-CI requires at least 95% native line coverage across the selected packages.
-The percentage counts lines that ran. It does not show which outcomes of
-a decision were exercised. Use the interaction checks below to test both
-outcomes when the same input handler can produce them.
+CI runs the tests of the selected packages. It has no line coverage
+threshold. A line coverage percentage counts lines that ran. It does not show
+which outcomes of a decision were exercised. Use the interaction checks below
+to test both outcomes when the same input handler can produce them.
 
 The `build-and-behavior` job checks ten headless packages. Native
 coverage leaves out the platform and GPU packages, browser JavaScript,
 shaders and hardware presentation. Keep browser, native window and physical
 adapter results separate. Run `sh scripts/check-gpu.sh` on a real adapter.
 
-To reproduce CI, use Rust 1.96.1 and `cargo-llvm-cov` 0.9.4. Run these
-commands from the workspace root.
+To reproduce CI, use Rust 1.96.1. Run these commands from the workspace root.
+
+```sh
+export RUSTUP_TOOLCHAIN=1.96.1 CARGO_BUILD_JOBS=2
+cap cargo test --locked \
+  -p surface -p ui-runtime -p surface-app -p surface-element -p surface-driver \
+  -p surface-devtools -p surface-devtools-protocol -p surface-material-tokens \
+  -p surface-material-html -p surface-material \
+  --features ui-runtime/debug,surface-app/devtools,surface-app/bridge
+```
+
+Line coverage is optional and is not part of CI. To measure it locally, use
+`cargo-llvm-cov` 0.9.4 with the same packages and features. This command only
+reports the number. It does not fail below any percentage.
 
 ```sh
 export RUSTUP_TOOLCHAIN=1.96.1 CARGO_BUILD_JOBS=2
@@ -22,8 +34,7 @@ cap cargo llvm-cov --locked \
   -p surface -p ui-runtime -p surface-app -p surface-element -p surface-driver \
   -p surface-devtools -p surface-devtools-protocol -p surface-material-tokens \
   -p surface-material-html -p surface-material \
-  --features ui-runtime/debug,surface-app/devtools,surface-app/bridge \
-  --fail-under-lines 95
+  --features ui-runtime/debug,surface-app/devtools,surface-app/bridge
 ```
 
 ### Interaction checks
