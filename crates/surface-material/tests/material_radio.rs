@@ -531,6 +531,8 @@ fn controlled_activation_honors_projected_space_and_suppresses_repeat() {
             .unwrap());
         render(&mut runtime, &mut text, 600., 20.);
     }
+    runtime.key_released(&Key::Space);
+    render(&mut runtime, &mut text, 600., 20.);
     assert_eq!(runtime.app().requests, [0]);
     assert_eq!(runtime.app().selected, None);
     let frame = runtime.accessibility_frame().unwrap();

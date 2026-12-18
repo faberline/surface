@@ -285,7 +285,7 @@ impl Theme {
             14.,
         )])]);
         let view = match message {
-            Some(message) => view.on_press(message),
+            Some(message) => view.on_press(message).suppress_repeated_activation(),
             None => view,
         };
         if disabled {
@@ -466,7 +466,8 @@ impl Theme {
                 .styled(touch),
         )
         .children([View::new(face).children([glyph]), focus])
-        .on_press(message);
+        .on_press(message)
+        .suppress_repeated_activation();
         if !disabled {
             view = view.cursor(CursorStyle::Pointer);
         }
@@ -715,6 +716,7 @@ impl Theme {
             label(text, self.on_container, 16.),
         ])
         .on_press(message)
+        .suppress_repeated_activation()
     }
     pub fn radio<M>(&self, id: &str, text: &str, state: ChoiceState, message: M) -> View<M> {
         let ring = if state.disabled {
@@ -766,6 +768,7 @@ impl Theme {
             label(text, label_color, 16.),
         ])
         .on_press(message)
+        .suppress_repeated_activation()
     }
     pub fn radio_group<M>(
         &self,
@@ -831,6 +834,7 @@ impl Theme {
             label(text, self.on_container, 16.),
         ])
         .on_press(message)
+        .suppress_repeated_activation()
     }
     fn selection_style(&self) -> Style {
         let visual_row = self.density.scale_height(
@@ -920,6 +924,7 @@ impl Theme {
         )
         .children(children)
         .on_press(message)
+        .suppress_repeated_activation()
     }
 
     fn choice<M>(
@@ -960,6 +965,7 @@ impl Theme {
         )
         .children([label(text, foreground, 14.)])
         .on_press(message)
+        .suppress_repeated_activation()
     }
     pub fn tab<M>(&self, id: &str, text: &str, state: ChoiceState, message: M) -> View<M> {
         let foreground = if state.disabled {
@@ -1004,6 +1010,7 @@ impl Theme {
         )
         .children(children)
         .on_press(message)
+        .suppress_repeated_activation()
     }
     pub fn tabs<M>(
         &self,
@@ -1190,6 +1197,7 @@ impl Theme {
             view
         } else {
             view.on_press(item.message)
+                .suppress_repeated_activation()
                 .accessible_activation()
                 .cursor(CursorStyle::Pointer)
         }
@@ -1241,6 +1249,7 @@ impl Theme {
         )
         .children([indicator, nav_label(name, label_color)])
         .on_press(message)
+        .suppress_repeated_activation()
     }
 
     /// Build a bottom navigation destination with a 24 dp vector icon.
@@ -1368,6 +1377,7 @@ impl Theme {
             nav_label(label, label_color).without_interaction(None),
         ])
         .on_press(message)
+        .suppress_repeated_activation()
         .accessible_activation()
     }
 
@@ -1566,6 +1576,7 @@ impl Theme {
             view
         } else {
             view.on_press(item.message)
+                .suppress_repeated_activation()
                 .accessible_activation()
                 .cursor(CursorStyle::Pointer)
         }
@@ -1647,6 +1658,7 @@ impl Theme {
         )
         .children([indicator, nav_label(name, label_color)])
         .on_press(message)
+        .suppress_repeated_activation()
     }
 
     /// Build a compact rail destination with a 24 dp vector icon.
@@ -1713,6 +1725,7 @@ impl Theme {
         )
         .children([label(icon, color, 24.), label(name, color, 14.)])
         .on_press(message)
+        .suppress_repeated_activation()
     }
     pub fn navigation_drawer<M>(
         &self,
@@ -1801,7 +1814,8 @@ impl Theme {
                                     .foreground(self.on_container),
                             ),
                     )
-                    .on_press(message),
+                    .on_press(message)
+                    .suppress_repeated_activation(),
                 );
             }
         }
@@ -1828,6 +1842,7 @@ impl Theme {
         )
         .children(children)
         .on_press(message)
+        .suppress_repeated_activation()
     }
     pub fn slider<M>(
         &self,
@@ -2230,6 +2245,7 @@ impl Theme {
             14.,
         )])
         .on_press(message)
+        .suppress_repeated_activation()
     }
     pub fn menu_item_with<M>(
         &self,
@@ -2292,6 +2308,7 @@ impl Theme {
         )
         .children(children)
         .on_press(message)
+        .suppress_repeated_activation()
     }
     pub fn menu_at<M>(
         &self,
@@ -2523,7 +2540,8 @@ impl Theme {
                         ),
                 )
                 .children([label("×", self.colors.on_surface_variant, 24.)])
-                .on_press(clear),
+                .on_press(clear)
+                .suppress_repeated_activation(),
             );
         }
         let bar_height = self.density.scale_height(
@@ -2595,6 +2613,7 @@ impl Theme {
         )
         .children(children)
         .on_press(message)
+        .suppress_repeated_activation()
         .accessible_activation()
     }
     fn card_style(&self, kind: CardKind, disabled: bool) -> Style {

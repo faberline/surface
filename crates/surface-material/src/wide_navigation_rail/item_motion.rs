@@ -152,6 +152,7 @@ impl Theme {
                 ),
             )
             .on_press(item.message)
+            .suppress_repeated_activation()
             .accessible_activation();
         if item.state.disabled {
             view

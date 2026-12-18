@@ -508,7 +508,8 @@ fn controlled_toggle_is_one_named_action_with_one_description_and_distinct_art()
     assert_eq!(runtime.focused(), Some(ID));
     for key in [Key::Space, Key::Enter] {
         press(&mut runtime, key.clone(), false);
-        press(&mut runtime, key, true);
+        press(&mut runtime, key.clone(), true);
+        runtime.key_released(&key);
     }
     assert_eq!(runtime.app().requests, 2);
     paint(&mut runtime);

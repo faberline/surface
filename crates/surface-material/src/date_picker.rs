@@ -743,6 +743,7 @@ pub(crate) fn button<M>(node: Node, message: Option<M>) -> View<M> {
     );
     if let Some(message) = message {
         view.on_press(message)
+            .suppress_repeated_activation()
             .accessible_activation()
             .cursor(CursorStyle::Pointer)
     } else {

@@ -349,3 +349,33 @@ fn text_typed_into_a_password_field_is_not_recorded() {
     assert!(!jsonl.contains("密碼"), "{jsonl}");
     assert!(!jsonl.contains("\"q\""), "{jsonl}");
 }
+
+// Issue #448: Space activates on release, and the recording keeps it.
+#[test]
+fn a_space_activation_on_release_replays() {
+    let mut runtime = Runtime::new(DemoApp::normal()).unwrap();
+    runtime.attach_replay(ReplayRecorder::new("DemoApp", (320., 240.), 1.0));
+    let mut metrics = FixedMetrics;
+    runtime.set_time(0.);
+    runtime.render_extended(320., 240., &mut metrics).unwrap();
+    for _ in 0..2 {
+        runtime
+            .dispatch(surface_app::Event::FocusNext { reverse: false })
+            .unwrap();
+    }
+    assert_eq!(runtime.focused(), Some("toggle"));
+    assert!(!runtime
+        .key(&KeyPress::new(Key::Space, Modifiers::default()))
+        .unwrap());
+    runtime.dispatch(Event::Activate).unwrap();
+    assert!(!runtime.app().toggled);
+    runtime.key_released(&Key::Space);
+    assert!(runtime.app().toggled);
+    runtime.set_time(500.);
+    runtime.render_extended(320., 240., &mut metrics).unwrap();
+    let expected = runtime.export_dom().unwrap();
+    let jsonl = runtime.detach_replay().unwrap().finish(&runtime).unwrap();
+
+    let export = run(DemoApp::normal(), &jsonl, &mut metrics).unwrap();
+    assert_eq!(serde_json::to_string_pretty(&export).unwrap(), expected);
+}

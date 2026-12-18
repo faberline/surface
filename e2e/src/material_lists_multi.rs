@@ -222,8 +222,13 @@ async fn semantics(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     )
 }
 
+/// Hold `name` through a first press and two repeats, then release it.
+/// Enter toggles once on key down. Space toggles once on key up (#448), so
+/// nothing changes while it is held.
 async fn held_activation(tab: &Tab, name: &str, ids: &[&str], activations: u8) -> Result<()> {
     let key = crate::keys::key(name)?;
+    let on_key_down = name == "Enter";
+    let before = data(tab).await?;
     for repeat in [false, true, true] {
         tab.cdp(
             "Input.dispatchKeyEvent",
@@ -234,15 +239,25 @@ async fn held_activation(tab: &Tab, name: &str, ids: &[&str], activations: u8) -
             }),
         )
         .await?;
-        if repeat {
+        if on_key_down && !repeat {
+            selection(tab, ids, activations).await?;
+        } else {
             tab.settle().await?;
             let current = data(tab).await?;
+            let expected = if on_key_down {
+                ids_json(ids)
+            } else {
+                before["selected_ids"].clone()
+            };
+            let count = if on_key_down {
+                json!(activations)
+            } else {
+                before["activations"].clone()
+            };
             check!(
-                current["selected_ids"] == json!(ids) && current["activations"] == activations,
+                current["selected_ids"] == expected && current["activations"] == count,
                 "holding {name} does not send another row toggle: {current}"
             );
-        } else {
-            selection(tab, ids, activations).await?;
         }
     }
     tab.cdp(
@@ -252,6 +267,10 @@ async fn held_activation(tab: &Tab, name: &str, ids: &[&str], activations: u8) -
     )
     .await?;
     selection(tab, ids, activations).await
+}
+
+fn ids_json(ids: &[&str]) -> Value {
+    json!(ids)
 }
 
 async fn keyboard(tab: &Tab) -> Result<Value> {

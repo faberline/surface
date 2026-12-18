@@ -212,6 +212,7 @@ fn control<M>(
             .state_layer_alphas(20, 26, 26),
     )
     .on_press(message)
+    .suppress_repeated_activation()
     .accessible_activation()
     .cursor(CursorStyle::Pointer);
     match options.restore_focus_to {
