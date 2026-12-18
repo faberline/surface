@@ -14,8 +14,9 @@ Follow these steps in this order for each change.
    covers the work before you open a new one.
 2. Update `docs/` for the planned change: architecture, specs, usage, and
    the reason for an important decision.
-3. Update the design in the Stitch project "Surface Design" when the change
-   is visible.
+3. Update the design in the Claude Design canvas "Surface Design"
+   (https://claude.ai/artifact/9KWLe6EAppxzNHexgVgeTZ) when the change is
+   visible. The old Stitch project stays as reference and gets no new screens.
 4. Then use TDD. Write the tests and run them. They must fail because the
    behavior is missing. Commit them, then write the code that makes them
    pass. Do not weaken a test to make it pass.
