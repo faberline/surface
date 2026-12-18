@@ -165,6 +165,9 @@ async fn dark_rtl(tab: &Tab) -> Result<()> {
 }
 
 pub(super) async fn rtl(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
+    // Reduced motion keeps the caret solid. A blinking caret would make the
+    // pixel reads below depend on the time of the screenshot.
+    media(tab, false, false).await?;
     route(tab, url).await?;
     dark_rtl(tab).await?;
     resize(tab, 320, 400).await?;
