@@ -36,23 +36,23 @@ const fn role(size: f32, line_height: f32, letter_spacing: f32, weight: u16) -> 
     TypeStyle::new(size, line_height, letter_spacing, weight)
 }
 
-pub const DISPLAY_LARGE: TypeStyle = role(57., 64., -0.2, WEIGHT_REGULAR);
+pub const DISPLAY_LARGE: TypeStyle = role(57., 64., -0.25, WEIGHT_REGULAR);
 pub const DISPLAY_MEDIUM: TypeStyle = role(45., 52., 0., WEIGHT_REGULAR);
 pub const DISPLAY_SMALL: TypeStyle = role(36., 44., 0., WEIGHT_REGULAR);
 pub const HEADLINE_LARGE: TypeStyle = role(32., 40., 0., WEIGHT_REGULAR);
 pub const HEADLINE_MEDIUM: TypeStyle = role(28., 36., 0., WEIGHT_REGULAR);
 pub const HEADLINE_SMALL: TypeStyle = role(24., 32., 0., WEIGHT_REGULAR);
 pub const TITLE_LARGE: TypeStyle = role(22., 28., 0., WEIGHT_REGULAR);
-pub const TITLE_MEDIUM: TypeStyle = role(16., 24., 0.2, WEIGHT_MEDIUM);
+pub const TITLE_MEDIUM: TypeStyle = role(16., 24., 0.15, WEIGHT_MEDIUM);
 pub const TITLE_SMALL: TypeStyle = role(14., 20., 0.1, WEIGHT_MEDIUM);
 pub const BODY_LARGE: TypeStyle = role(16., 24., 0.5, WEIGHT_REGULAR);
-pub const BODY_MEDIUM: TypeStyle = role(14., 20., 0.2, WEIGHT_REGULAR);
+pub const BODY_MEDIUM: TypeStyle = role(14., 20., 0.25, WEIGHT_REGULAR);
 pub const BODY_SMALL: TypeStyle = role(12., 16., 0.4, WEIGHT_REGULAR);
 pub const LABEL_LARGE: TypeStyle = role(14., 20., 0.1, WEIGHT_MEDIUM);
 pub const LABEL_MEDIUM: TypeStyle = role(12., 16., 0.5, WEIGHT_MEDIUM);
 pub const LABEL_SMALL: TypeStyle = role(11., 16., 0.5, WEIGHT_MEDIUM);
 
-pub const DISPLAY_LARGE_EMPHASIZED: TypeStyle = role(57., 64., 0., WEIGHT_MEDIUM);
+pub const DISPLAY_LARGE_EMPHASIZED: TypeStyle = role(57., 64., -0.25, WEIGHT_MEDIUM);
 pub const DISPLAY_MEDIUM_EMPHASIZED: TypeStyle = role(45., 52., 0., WEIGHT_MEDIUM);
 pub const DISPLAY_SMALL_EMPHASIZED: TypeStyle = role(36., 44., 0., WEIGHT_MEDIUM);
 pub const HEADLINE_LARGE_EMPHASIZED: TypeStyle = role(32., 40., 0., WEIGHT_MEDIUM);
@@ -61,7 +61,7 @@ pub const HEADLINE_SMALL_EMPHASIZED: TypeStyle = role(24., 32., 0., WEIGHT_MEDIU
 pub const TITLE_LARGE_EMPHASIZED: TypeStyle = role(22., 28., 0., WEIGHT_MEDIUM);
 pub const TITLE_MEDIUM_EMPHASIZED: TypeStyle = role(16., 24., 0.15, WEIGHT_BOLD);
 pub const TITLE_SMALL_EMPHASIZED: TypeStyle = role(14., 20., 0.1, WEIGHT_BOLD);
-pub const BODY_LARGE_EMPHASIZED: TypeStyle = role(16., 24., 0.15, WEIGHT_MEDIUM);
+pub const BODY_LARGE_EMPHASIZED: TypeStyle = role(16., 24., 0.5, WEIGHT_MEDIUM);
 pub const BODY_MEDIUM_EMPHASIZED: TypeStyle = role(14., 20., 0.25, WEIGHT_MEDIUM);
 pub const BODY_SMALL_EMPHASIZED: TypeStyle = role(12., 16., 0.4, WEIGHT_MEDIUM);
 pub const LABEL_LARGE_EMPHASIZED: TypeStyle = role(14., 20., 0.1, WEIGHT_BOLD);

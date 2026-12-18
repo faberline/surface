@@ -1146,7 +1146,8 @@ impl Node {
         self
     }
 
-    pub(crate) fn uses_parent_state_layer(&self) -> bool {
+    /// Whether this node paints its state layer from its direct control parent.
+    pub fn uses_parent_state_layer(&self) -> bool {
         self.interaction_paint_flags & Self::STATE_LAYER_FROM_PARENT != 0
     }
 
@@ -1449,6 +1450,13 @@ impl Node {
 
     pub(crate) fn resolved_press_state_layer_ink(&self) -> Color {
         self.press_state_layer_ink.unwrap_or(self.style.state_layer)
+    }
+
+    /// The hover, focus and press alphas set with [`Node::state_layer_alphas`].
+    /// `None` means the node uses the framework default (20, 0, 31), which is
+    /// not an MD3 value. Material builders always set their own.
+    pub fn explicit_state_layer_alphas(&self) -> Option<[u8; 3]> {
+        self.state_layer_alphas
     }
 
     pub(crate) fn resolved_state_layer_alphas(&self) -> [u8; 3] {
