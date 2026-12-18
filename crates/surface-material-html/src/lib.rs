@@ -1,6 +1,7 @@
 //! Material 3 semantic Light-DOM HTML components, HTML renderer, CSS tokens,
 //! and progressive-enhancement Custom Elements for Surface.
 
+pub mod atlas;
 pub mod button;
 pub mod button_group;
 pub mod card;
@@ -41,6 +42,10 @@ pub mod validate;
 
 pub use surface_material_tokens::{Density, MotionScheme, TargetMode};
 
+pub use atlas::{
+    atlas_css, policy_box, spec_grid, suite_bar, PolicyBox, SpecGrid, SpecItem, SuiteBar,
+    SuiteBarItem, SuiteBarLangToggle, ATLAS_CSS,
+};
 pub use button::{
     baseline_button, button, BaselineButtonOptions, ButtonAction, ButtonAppearance, ButtonIcon,
     ButtonOptions, ButtonShape, ButtonSize, SubmitAction,

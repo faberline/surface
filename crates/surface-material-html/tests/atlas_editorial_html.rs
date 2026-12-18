@@ -63,18 +63,16 @@ fn suite_bar_without_lang_toggle_omits_lang_link() {
 #[test]
 fn suite_bar_escapes_xss_in_text_and_attributes_and_rejects_unsafe_hrefs() {
     let bar = SuiteBar::new("Nav \"<script>alert(1)</script>\"")
-        .item(
-            "<b>Guides</b> & 'Tips'",
-            "/guides?q=<script>&x=\"1\"",
-            true,
-        )
+        .item("<b>Guides</b> & 'Tips'", "/guides?q=<script>&x=\"1\"", true)
         .with_lang_toggle(SuiteBarLangToggle::new(
             "<img onerror=alert(1)>",
             "/zh?a=1&b='2'",
             Some("zh\" onload=\"alert(1)"),
         ));
 
-    let node = bar.to_node::<Plain>().expect("safe relative URLs escape cleanly");
+    let node = bar
+        .to_node::<Plain>()
+        .expect("safe relative URLs escape cleanly");
     validate_tree(&node).expect("escaped SuiteBar must pass validation");
     let html = render_node(&node);
 
@@ -102,15 +100,23 @@ fn suite_bar_escapes_xss_in_text_and_attributes_and_rejects_unsafe_hrefs() {
     let js_item = SuiteBar::new("Nav").item("Evil", "javascript:alert(1)", false);
     assert!(js_item.to_node::<Plain>().is_none());
 
-    let data_lang = SuiteBar::new("Nav")
-        .item("Home", "/", true)
-        .lang_toggle("EN", "data:text/html,<script>alert(1)</script>", None);
+    let data_lang = SuiteBar::new("Nav").item("Home", "/", true).lang_toggle(
+        "EN",
+        "data:text/html,<script>alert(1)</script>",
+        None,
+    );
     assert!(data_lang.to_node::<Plain>().is_none());
 
     // Blank aria_label, empty items, or blank labels must be rejected.
-    assert!(SuiteBar::new("   ").item("Home", "/", true).to_node::<Plain>().is_none());
+    assert!(SuiteBar::new("   ")
+        .item("Home", "/", true)
+        .to_node::<Plain>()
+        .is_none());
     assert!(SuiteBar::new("Nav").to_node::<Plain>().is_none());
-    assert!(SuiteBar::new("Nav").item(" ", "/", true).to_node::<Plain>().is_none());
+    assert!(SuiteBar::new("Nav")
+        .item(" ", "/", true)
+        .to_node::<Plain>()
+        .is_none());
     assert!(SuiteBar::new("Nav")
         .item("Home", "/", true)
         .lang_toggle("  ", "/en", None)
@@ -170,7 +176,10 @@ fn spec_grid_escapes_xss_and_rejects_invalid_inputs() {
 
     // Empty grid or blank fields must be rejected.
     assert!(SpecGrid::new().to_node::<Plain>().is_none());
-    assert!(SpecGrid::new().item(" ", "val").to_node::<Plain>().is_none());
+    assert!(SpecGrid::new()
+        .item(" ", "val")
+        .to_node::<Plain>()
+        .is_none());
     assert!(SpecGrid::new().item("key", "").to_node::<Plain>().is_none());
     assert!(SpecGrid::new()
         .aria_label("   ")
@@ -202,7 +211,9 @@ fn policy_box_renders_aside_callout_with_verified_date_and_rules() {
     );
 
     assert!(
-        html.starts_with("<aside class=\"vc-policy-box\" aria-label=\"Timed Entry &amp; Queue Rules\">"),
+        html.starts_with(
+            "<aside class=\"vc-policy-box\" aria-label=\"Timed Entry &amp; Queue Rules\">"
+        ),
         "{html}"
     );
     assert!(
@@ -255,9 +266,15 @@ fn policy_box_supports_custom_verified_label_escapes_xss_and_rejects_blanks() {
     );
     assert!(html.contains("已查核: 2026-12-18&quot;"), "{html}");
 
-    assert!(PolicyBox::new("", "body", "2026-12-18").to_node::<Plain>().is_none());
-    assert!(PolicyBox::new("title", "   ", "2026-12-18").to_node::<Plain>().is_none());
-    assert!(PolicyBox::new("title", "body", "").to_node::<Plain>().is_none());
+    assert!(PolicyBox::new("", "body", "2026-12-18")
+        .to_node::<Plain>()
+        .is_none());
+    assert!(PolicyBox::new("title", "   ", "2026-12-18")
+        .to_node::<Plain>()
+        .is_none());
+    assert!(PolicyBox::new("title", "body", "")
+        .to_node::<Plain>()
+        .is_none());
     assert!(PolicyBox::new("title", "body", "2026-12-18")
         .verified_label(" ")
         .to_node::<Plain>()
@@ -292,17 +309,26 @@ fn atlas_css_is_scoped_custom_property_based_and_csp_safe() {
         ".vc-policy-box__body",
         ".vc-policy-box__rules",
     ] {
-        assert!(css.contains(selector), "atlas_css missing selector {selector}");
+        assert!(
+            css.contains(selector),
+            "atlas_css missing selector {selector}"
+        );
     }
 
-    assert!(css.contains("--vc-"), "atlas_css must use --vc-* custom properties");
+    assert!(
+        css.contains("--vc-"),
+        "atlas_css must use --vc-* custom properties"
+    );
     assert!(
         css.contains("prefers-reduced-motion"),
         "atlas_css must respect prefers-reduced-motion"
     );
     assert!(!css.contains("url("), "atlas_css must stay CSP-safe");
     assert!(!css.contains("expression("), "atlas_css must stay CSP-safe");
-    assert!(!css.contains("@import"), "atlas_css must stay self-contained");
+    assert!(
+        !css.contains("@import"),
+        "atlas_css must stay self-contained"
+    );
 }
 
 #[test]
