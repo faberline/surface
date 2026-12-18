@@ -89,6 +89,8 @@ One set of controls drives both versions.
 | Control | Values for Button | HTML version | WebGPU version |
 | --- | --- | --- | --- |
 | Variant | Elevated, Filled, Tonal, Outlined, Text | `ButtonAppearance` of the HTML crate | `ButtonAppearance` of the canvas crate |
+| Size | Extra small, Small, Medium, Large, Extra large | `ButtonSize` of the HTML crate | `ButtonSize` of the canvas crate |
+| Shape | Round, Square | `ButtonShape` of the HTML crate | `ButtonShape` of the canvas crate |
 | Density | 0, -1, -2, -3 | `data-sm-density` on the preview container | `Theme::with_density` |
 | Theme | Light, dark | CSS `color-scheme` on the preview container | `Theme::light()` or `Theme::dark()` |
 | Disabled | On, off | `ButtonOptions::disabled` | `ButtonOptions::disabled` |
@@ -98,11 +100,13 @@ The HTML crate and the canvas crate have separate types with the same names
 [canvas button](../crates/surface-material/src/button.rs)). The site maps one
 control value to both.
 
-**Proposed:** the site build writes the HTML preview for each pair of variant
-and disabled. A small page script shows one of them and sets density and theme
-on the container. The same script sends all four values to the wasm preview.
-Reason: the browser builds no HTML strings, and the HTML side does not wait for
-wasm.
+**Proposed:** the site build writes the HTML preview for each combination of
+variant, size, shape and disabled: 5 × 5 × 2 × 2 = 100 for Button. A small page
+script shows one of them and sets density and theme on the container. The same
+script sends all six values to the wasm preview.
+Reason: we keep this at 100 because one button is a few hundred bytes of markup
+(an estimate, not measured), the browser builds no HTML strings and repeats no
+class names of the crate, and the HTML side does not wait for wasm.
 Alternative: render the HTML again in wasm on each change. It needs less
 prepared markup, but the HTML controls then stop working when wasm does not
 load.
