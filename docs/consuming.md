@@ -21,6 +21,23 @@ revision (`rev`) or tag from `https://github.com/faberline/surface`.
   Host web frameworks (such as `faberline/weave`) that embed a Surface canvas
   must pin the same exact `wasm-bindgen` version.
 
+## Upgrading to v0.1.138
+
+Custom hosts should forward both key presses and key releases. Call
+`Runtime::key_released` or `Runtime::try_release_key` when a key goes up.
+Space activates a control on release if it still has focus in the same
+scope. A view that manages its own selection can opt into
+`View::translate_command_keys()` for Command shortcuts under an input method.
+
+For a reactive adapter, keep a view's effects alive while its bindings are
+installed. Check `ViewLifetime::is_alive()` after replacing the view before
+disposing its scope. See [input and rendering](architecture.md).
+
+When serving the HTML components, deploy the generated Material CSS and
+the custom element script from the same revision. The stylesheet includes
+the package version, so its content hash changes on upgrade. Use the asset
+URLs reported by the new build.
+
 ## Which crates to add
 
 Pick the set that matches your target (see
