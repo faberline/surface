@@ -29,6 +29,8 @@ the same Rust runtime on desktop and WebGPU. Static drawings alone do not
 prove an interactive component. Provide a browsable component gallery and
 tests for keyboard/pointer behavior, focus and overlay handling, state,
 rendering, and both themes.
+A component documentation website is also planned, not built: see
+[docs site](docs-site.md). It does not replace the gallery or these tests.
 
 ## Chinese text and IME
 

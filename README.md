@@ -205,6 +205,7 @@ See [verification](docs/verification.md#real-device-verification-reach-cu-agent)
 
 See [architecture](docs/architecture.md), [migration](docs/migration.md),
 and [remaining work](docs/roadmap.md).
+A component documentation website is [planned](docs/docs-site.md), not built.
 
 ## Origin and license
 
