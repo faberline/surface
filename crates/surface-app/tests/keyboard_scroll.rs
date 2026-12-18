@@ -846,3 +846,90 @@ fn keyboard_scroll_without_an_id_is_an_error() {
         assert!(matches!(Runtime::new(app), Err(AppError::MissingId(_))));
     }
 }
+
+#[test]
+fn a_failed_frame_invalidates_presented_sessions_but_retries_plain_scroll_keys() {
+    for (app, expected) in [
+        (App::new(Owner::Panel), 100.),
+        (App::with_session(Owner::Panel), 0.),
+    ] {
+        let mut rt = start(app);
+        focus(&mut rt, PANEL);
+        assert!(key(&mut rt, EditKey::PageDown));
+        if let Some(session) = rt.app().session.as_ref() {
+            rt.queue()
+                .scroll_page(PANEL, LOG, session, ScrollPage::Latest);
+        }
+        assert!(rt.render(f32::NAN, 400., &mut Metrics).is_err());
+        assert_eq!(offset(&rt, LOG), 0.);
+        assert_eq!(rt.focused(), Some(PANEL));
+        render(&mut rt);
+        assert_eq!(offset(&rt, LOG), expected);
+        assert_eq!(press(&mut rt, EditKey::PageDown), expected + 100.);
+    }
+}
+
+#[test]
+fn a_manual_position_takes_precedence_over_following_before_the_next_key() {
+    use surface_app::ScrollTarget;
+    let mut app = App::with_session(Owner::Log);
+    app.stick = true;
+    let mut rt = start(app);
+    focus(&mut rt, LOG);
+    assert_eq!(offset(&rt, LOG), 500.);
+    assert!(key(&mut rt, EditKey::PageDown));
+    assert!(rt.scroll_to(LOG, ScrollTarget::Offset { x: 0., y: 75. }));
+    rt.apply(Message::Rows(40)).unwrap();
+    render(&mut rt);
+    assert_eq!(offset(&rt, LOG), 175.);
+    assert_eq!(press(&mut rt, EditKey::End), 700.);
+}
+
+#[test]
+fn moving_to_a_session_between_input_and_layout_discards_the_plain_page() {
+    for owner in [Owner::Log, Owner::Panel] {
+        let mut rt = start(App::new(owner));
+        let id = rt.app().owner_id();
+        focus(&mut rt, id);
+        assert!(key(&mut rt, EditKey::PageDown));
+        rt.apply(Message::NewSession).unwrap();
+        assert!(!key(&mut rt, EditKey::PageDown));
+        render(&mut rt);
+        assert_eq!(offset(&rt, LOG), 0.);
+        assert_eq!(press(&mut rt, EditKey::PageDown), 100.);
+    }
+}
+
+#[test]
+fn a_session_without_an_enabled_scroll_binding_cannot_move_the_log() {
+    let mut rt = start(App::with_session(Owner::None));
+    focus(&mut rt, LOG);
+    assert!(!key(&mut rt, EditKey::PageDown));
+    rt.apply(Message::Page(ScrollPage::Latest)).unwrap();
+    render(&mut rt);
+    assert_eq!(offset(&rt, LOG), 0.);
+    rt.apply(Message::SetOwner(Owner::Log)).unwrap();
+    render(&mut rt);
+    assert_eq!(press(&mut rt, EditKey::PageDown), 100.);
+}
+
+#[test]
+fn a_dialog_blocks_queued_background_pages_until_it_closes() {
+    let mut rt = start(App::with_session(Owner::Panel));
+    let session = rt.app().session.clone().unwrap();
+    rt.apply(Message::Modal(true)).unwrap();
+    render(&mut rt);
+    rt.queue()
+        .scroll_page(PANEL, LOG, &session, ScrollPage::Latest);
+    render(&mut rt);
+    assert_eq!(offset(&rt, LOG), 0.);
+    rt.queue()
+        .scroll_page(PANEL, LOG, &session, ScrollPage::PageDown);
+    rt.apply(Message::Modal(false)).unwrap();
+    render(&mut rt);
+    assert_eq!(offset(&rt, LOG), 0.);
+    rt.queue()
+        .scroll_page(PANEL, LOG, &session, ScrollPage::PageDown);
+    render(&mut rt);
+    assert_eq!(offset(&rt, LOG), 100.);
+}

@@ -17,6 +17,10 @@ struct App {
     remove_viewer_on_zoom: bool,
     modal: bool,
     replace_on_zoom: bool,
+    rename_after_input: bool,
+    disable_viewer: bool,
+    decline_zoom: bool,
+    open_after_zoom: Option<usize>,
     unclipped: bool,
     short_viewer: bool,
     clipped_viewer: bool,
@@ -28,7 +32,12 @@ impl Application for App {
 
     fn update(&mut self, message: Message) {
         match message {
-            Message::Zoom(input) => self.zoom.push(input),
+            Message::Zoom(input) => {
+                self.zoom.push(input);
+                if self.open_after_zoom == Some(self.zoom.len()) {
+                    self.modal = true;
+                }
+            }
             Message::Scroll(input) => self.wheel.push(input),
             Message::ParentWheel(delta) => self.parent_wheel.push(delta),
         }
@@ -39,6 +48,8 @@ impl Application for App {
             Node::new(Role::Group, "spacer").styled(Style::column().height(Length::Px(20.))),
         );
         let viewer_height = if self.short_viewer { 25. } else { 200. };
+        let changed = self.rename_after_input && !(self.zoom.is_empty() && self.wheel.is_empty());
+        let decline = self.decline_zoom;
         let viewer = (!self.remove_viewer_on_zoom || self.zoom.is_empty()).then(|| {
             View::new(
                 Node::new(
@@ -49,14 +60,15 @@ impl Application for App {
                     },
                     "viewer",
                 )
-                .id("viewer")
+                .id(if changed { "replacement" } else { "viewer" })
+                .disabled(self.disable_viewer)
                 .styled(
                     Style::column()
                         .height(Length::Px(viewer_height))
                         .clip(self.clipped_viewer),
                 ),
             )
-            .on_magnify(|input| Some(Message::Zoom(input)))
+            .on_magnify(move |input| (!decline).then_some(Message::Zoom(input)))
             .on_scroll_input(|input| input.modifiers.meta.then_some(Message::Scroll(input)))
         });
         let tail = self.short_viewer.then(|| {
@@ -370,4 +382,152 @@ fn a_changed_role_with_the_same_id_cannot_take_over_a_pinch() {
     );
     assert!(rt.dispatch_magnify(sample).unwrap());
     assert_eq!(rt.app().zoom.len(), 2);
+}
+
+const PINCH: MagnifyInput = MagnifyInput {
+    phase: GesturePhase::Moved,
+    position: (30., 45.),
+    delta: 0.25,
+};
+
+#[test]
+fn magnification_requires_a_live_enabled_handler_that_accepts_the_event() {
+    for app in [
+        App {
+            disable_viewer: true,
+            ..App::default()
+        },
+        App {
+            decline_zoom: true,
+            ..App::default()
+        },
+    ] {
+        let mut rt = runtime(app);
+        assert!(!rt.dispatch_magnify(PINCH).unwrap());
+        assert!(!rt.dispatch_magnify(PINCH).unwrap());
+        assert!(rt.app().zoom.is_empty());
+    }
+    let mut rt = runtime(App::default());
+    rt.pointer_geometry_changed().unwrap();
+    assert!(!rt.dispatch_magnify(PINCH).unwrap());
+    render(&mut rt);
+    assert!(rt.dispatch_magnify(PINCH).unwrap());
+    assert_eq!(rt.app().zoom.len(), 1);
+}
+
+#[test]
+fn closing_or_waiting_for_an_update_prevents_pinch_replay() {
+    for close in [true, false] {
+        let mut rt = runtime(App::default());
+        assert!(rt.dispatch_magnify(PINCH).unwrap());
+        assert!(rt.dispatch_magnify(PINCH).unwrap());
+        if close {
+            rt.queue().close();
+        } else {
+            rt.queue().post(Message::ParentWheel(30.));
+        }
+        render(&mut rt);
+        assert_eq!(rt.app().zoom.len(), 1);
+        if !close {
+            rt.flush().unwrap();
+            render(&mut rt);
+            assert_eq!(rt.app().parent_wheel, [30.]);
+            assert_eq!(rt.app().zoom.len(), 1);
+        }
+    }
+}
+
+#[test]
+fn changing_the_modal_scope_ends_the_pinch_at_the_changing_sample() {
+    for open_after in [1, 2] {
+        let mut rt = runtime(App {
+            open_after_zoom: Some(open_after),
+            ..App::default()
+        });
+        assert!(rt.dispatch_magnify(PINCH).unwrap());
+        for _ in 0..2 {
+            assert_eq!(rt.dispatch_magnify(PINCH).unwrap(), open_after == 2);
+        }
+        render(&mut rt);
+        assert!(rt.app().modal);
+        assert_eq!(rt.app().zoom.len(), open_after);
+        assert!(rt.dispatch_magnify(PINCH).unwrap());
+        assert_eq!(rt.app().zoom.len(), open_after + 1);
+    }
+}
+
+#[test]
+fn an_identical_viewer_with_a_different_id_cannot_inherit_zoom_or_command_wheel() {
+    for zoom in [true, false] {
+        let mut rt = runtime(App {
+            rename_after_input: true,
+            unclipped: true,
+            ..App::default()
+        });
+        let send = |rt: &mut Runtime<App>| {
+            if zoom {
+                rt.dispatch_magnify(PINCH).unwrap()
+            } else {
+                rt.dispatch_scroll_input(ScrollInput {
+                    position: PINCH.position,
+                    delta: (0., 1.),
+                    modifiers: Modifiers {
+                        meta: true,
+                        ..Modifiers::default()
+                    },
+                })
+                .unwrap()
+            }
+        };
+        assert!(send(&mut rt));
+        assert!(send(&mut rt));
+        render(&mut rt);
+        assert!(rt.dom().by_id("replacement").is_some());
+        assert_eq!(rt.app().zoom.len() + rt.app().wheel.len(), 1);
+        assert!(send(&mut rt));
+        assert_eq!(rt.app().zoom.len() + rt.app().wheel.len(), 2);
+    }
+}
+
+#[test]
+fn a_wheel_burst_ends_when_a_moving_pointer_leaves_the_only_viewer() {
+    let mut rt = runtime(App {
+        unclipped: true,
+        ..App::default()
+    });
+    for position in [PINCH.position, (250., 60.), PINCH.position] {
+        assert!(rt
+            .dispatch_scroll_input(ScrollInput {
+                position,
+                delta: (0., 10.),
+                modifiers: Modifiers {
+                    meta: true,
+                    ..Modifiers::default()
+                }
+            })
+            .unwrap());
+    }
+    render(&mut rt);
+    assert_eq!(rt.app().wheel.len(), 1);
+}
+
+#[test]
+fn a_declined_diagonal_or_horizontal_gesture_does_not_transfer_a_vertical_delta() {
+    for delta in [(2., 0.), (3., 30.)] {
+        let mut rt = runtime(App {
+            clipped_viewer: true,
+            ..App::default()
+        });
+        assert!(rt
+            .dispatch_scroll_input(ScrollInput {
+                position: PINCH.position,
+                delta,
+                modifiers: Modifiers::default()
+            })
+            .unwrap());
+        assert!(!rt.scroll_input_used());
+        render(&mut rt);
+        assert!(rt.app().parent_wheel.is_empty());
+        assert_eq!(rt.scroll_metrics("scroller").unwrap().offset, (0., 0.));
+    }
 }

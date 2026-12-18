@@ -7,12 +7,29 @@ enum Msg {
     Tap,
     Replace,
     Relocate,
+    Change(Binding),
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+enum Binding {
+    #[default]
+    Original,
+    WrongSession,
+    SelfTarget,
+    Missing,
+    DifferentRole,
+    WheelOwner,
+    ChildDisabled,
+    ChildUnclipped,
+    OtherTarget,
+    ShortContent,
 }
 struct App {
     session: HorizontalDragSession,
     events: Vec<HorizontalDrag>,
     taps: usize,
     relocated: bool,
+    binding: Binding,
 }
 impl Application for App {
     type Message = Msg;
@@ -22,23 +39,32 @@ impl Application for App {
             Msg::Tap => self.taps += 1,
             Msg::Replace => self.session = HorizontalDragSession::new(),
             Msg::Relocate => self.relocated = true,
+            Msg::Change(binding) => self.binding = binding,
         }
     }
     fn view(&self) -> View<Msg> {
+        let content_height = if matches!(self.binding, Binding::ShortContent) {
+            60.
+        } else {
+            300.
+        };
         let button = View::new(
             Node::new(Role::Button, "Tap")
                 .id("button")
-                .styled(Style::column().height(Length::Px(300.))),
+                .styled(Style::column().height(Length::Px(content_height))),
         )
         .on_press(Msg::Tap);
         let mut button = Some(button);
         let child = View::new(
-            Node::new(Role::Group, "").id("content").styled(
-                Style::column()
-                    .width(Length::Px(180.))
-                    .height(Length::Px(100.))
-                    .clip(true),
-            ),
+            Node::new(Role::Group, "")
+                .id("content")
+                .disabled(matches!(self.binding, Binding::ChildDisabled))
+                .styled(
+                    Style::column()
+                        .width(Length::Px(180.))
+                        .height(Length::Px(100.))
+                        .clip(!matches!(self.binding, Binding::ChildUnclipped)),
+                ),
         )
         .children(if self.relocated {
             vec![View::new(
@@ -47,8 +73,34 @@ impl Application for App {
         } else {
             vec![button.take().unwrap()]
         });
+        let child = if matches!(self.binding, Binding::WheelOwner) {
+            child.on_vertical_scroll(|scroll| {
+                Some(surface_app::VerticalScrollResponse {
+                    consumed: scroll.delta,
+                    message: Msg::Tap,
+                })
+            })
+        } else {
+            child
+        };
+        let target = match self.binding {
+            Binding::SelfTarget => "panel",
+            Binding::Missing => "missing",
+            Binding::OtherTarget => "button",
+            _ => "content",
+        };
+        let session = if matches!(self.binding, Binding::WrongSession) {
+            HorizontalDragSession::new()
+        } else {
+            self.session.clone()
+        };
+        let role = if matches!(self.binding, Binding::DifferentRole) {
+            Role::Main
+        } else {
+            Role::Group
+        };
         View::new(
-            Node::new(Role::Group, "").id("panel").styled(
+            Node::new(role, "").id("panel").styled(
                 Style::column()
                     .width(Length::Px(180.))
                     .height(Length::Px(100.)),
@@ -59,7 +111,7 @@ impl Application for App {
         } else {
             vec![child]
         })
-        .horizontal_drag_vertical_touch(self.session.clone(), "content")
+        .horizontal_drag_vertical_touch(session, target)
         .on_horizontal_drag(self.session.clone(), Msg::Drag)
     }
 }
@@ -78,6 +130,7 @@ fn new() -> Runtime<App> {
         events: vec![],
         taps: 0,
         relocated: false,
+        binding: Binding::Original,
     })
     .unwrap();
     draw(&mut rt);
@@ -199,4 +252,59 @@ fn moved_hit_does_not_keep_scrolling_previous_child() {
     assert_eq!(offset(&rt), 40.);
     assert!(rt.app().events.is_empty());
     assert_eq!(rt.app().taps, 0);
+}
+
+#[test]
+fn an_unusable_scroll_target_leaves_the_horizontal_drag_available() {
+    for binding in [
+        Binding::WrongSession,
+        Binding::SelfTarget,
+        Binding::Missing,
+        Binding::WheelOwner,
+        Binding::ChildDisabled,
+        Binding::ChildUnclipped,
+        Binding::ShortContent,
+    ] {
+        let mut rt = new();
+        rt.apply(Msg::Change(binding)).unwrap();
+        draw(&mut rt);
+        down(&mut rt);
+        assert!(!rt.has_touch_scroll_capture(), "{binding:?}");
+        up(&mut rt, 110., 80.);
+        assert!(
+            matches!(
+                rt.app().events.as_slice(),
+                [HorizontalDrag::End { delta_x: 70., .. }]
+            ),
+            "{binding:?}"
+        );
+        assert_eq!(rt.app().taps, 0);
+    }
+}
+
+#[test]
+fn changing_the_drag_binding_or_child_during_a_pan_cannot_finish_as_a_tap() {
+    for binding in [
+        Binding::OtherTarget,
+        Binding::DifferentRole,
+        Binding::WheelOwner,
+        Binding::ChildDisabled,
+        Binding::ChildUnclipped,
+    ] {
+        let mut rt = new();
+        down(&mut rt);
+        mv(&mut rt, 40., 60.);
+        draw(&mut rt);
+        assert_eq!(offset(&rt), 20.);
+        rt.apply(Msg::Change(binding)).unwrap();
+        draw(&mut rt);
+        let after = rt.scroll_metrics("content");
+        mv(&mut rt, 40., 20.);
+        up(&mut rt, 40., 10.);
+        draw(&mut rt);
+        assert_eq!(rt.scroll_metrics("content"), after, "{binding:?}");
+        assert_eq!(rt.app().taps, 0, "{binding:?}");
+        assert!(rt.app().events.is_empty(), "{binding:?}");
+        assert!(!rt.has_touch_scroll_capture());
+    }
 }

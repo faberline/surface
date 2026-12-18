@@ -25,6 +25,9 @@ struct App {
     nested: bool,
     disabled: bool,
     modal_open: bool,
+    modal_scroller: bool,
+    open_after: Option<usize>,
+    scale: Option<f32>,
     move_inner_after_wheel: bool,
     observed: Vec<(&'static str, VerticalScroll)>,
 }
@@ -75,8 +78,17 @@ impl Application for App {
         match message {
             Message::Quiet => {}
             Message::OpenModal => self.modal_open = true,
-            Message::Observed(id, scroll) => self.observed.push((id, scroll)),
+            Message::Observed(id, scroll) => {
+                self.observed.push((id, scroll));
+                if self.open_after == Some(self.observed.len()) {
+                    self.modal_open = true;
+                }
+            }
         }
+    }
+
+    fn text_scale(&self) -> f32 {
+        self.scale.unwrap_or(1.)
     }
 
     fn view(&self) -> View<Message> {
@@ -93,6 +105,10 @@ impl Application for App {
                 Node::new(Role::Dialog, "Modal")
                     .id("modal")
                     .styled(Style::default().fixed(Default::default())),
+            )
+            .children(
+                self.modal_scroller
+                    .then(|| scroller("sheet", 100., self.hook, false).children(rows("sheet"))),
             )
             .modal(Message::Quiet)
         });
@@ -342,4 +358,124 @@ fn a_pending_app_update_can_replace_the_route_before_replay() {
     assert!(runtime.app().modal_open);
     assert_eq!(runtime.app().observed.len(), 1);
     assert!(!wheel(&mut runtime, 0., 10.));
+}
+
+#[test]
+fn wheel_samples_stay_inside_the_dialog_and_use_the_visible_offset() {
+    let mut rt = runtime(App {
+        modal_open: true,
+        modal_scroller: true,
+        hook: Hook::Partial(4.),
+        ..App::default()
+    });
+    for dy in [24., -9., 7.] {
+        assert!(wheel_input(&mut rt, 0., dy));
+        assert!(rt.scroll_input_used());
+    }
+    assert_eq!(rt.app().observed.len(), 1);
+    render(&mut rt);
+    let samples = rt
+        .app()
+        .observed
+        .iter()
+        .map(|(id, scroll)| (*id, scroll.offset, scroll.delta))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        samples,
+        [("sheet", 0., 24.), ("sheet", 20., -9.), ("sheet", 15., 7.)]
+    );
+    assert_eq!(offset(&rt, "sheet"), (0., 18.));
+    assert_eq!(offset(&rt, "outer"), (0., 0.));
+}
+
+#[test]
+fn opening_a_dialog_during_input_or_replay_ends_the_old_wheel_route() {
+    for open_after in [1, 2] {
+        let mut rt = runtime(App {
+            open_after: Some(open_after),
+            modal_scroller: true,
+            hook: Hook::Partial(2.),
+            ..App::default()
+        });
+        assert!(wheel_input(&mut rt, 0., 10.));
+        assert_eq!(wheel_input(&mut rt, 0., 12.), open_after == 2);
+        assert_eq!(wheel_input(&mut rt, 0., 30.), open_after == 2);
+        render(&mut rt);
+        assert!(rt.app().modal_open);
+        assert_eq!(rt.app().observed.len(), open_after);
+        assert!(rt.app().observed.iter().all(|(id, _)| *id == "outer"));
+        assert_eq!(offset(&rt, "sheet"), (0., 0.));
+        assert!(wheel(&mut rt, 0., 12.));
+        assert_eq!(offset(&rt, "sheet"), (0., 10.));
+        assert_eq!(rt.app().observed.last().unwrap().0, "sheet");
+    }
+}
+
+#[test]
+fn closing_the_window_drops_wheel_samples_waiting_for_a_frame() {
+    let mut rt = runtime(App {
+        hook: Hook::Partial(4.),
+        ..App::default()
+    });
+    assert!(wheel_input(&mut rt, 0., 12.));
+    assert!(wheel_input(&mut rt, 0., 17.));
+    rt.queue().close();
+    render(&mut rt);
+    assert_eq!(rt.app().observed.len(), 1);
+    assert_eq!(offset(&rt, "outer"), (0., 8.));
+}
+
+#[test]
+fn queued_wheels_require_the_same_finite_hit_point_and_reject_overflow() {
+    let mut rt = runtime(App {
+        hook: Hook::Partial(1.),
+        ..App::default()
+    });
+    assert!(wheel_input(&mut rt, 0., 3.));
+    for (x, y) in [
+        (f32::NAN, 30.),
+        (30., f32::INFINITY),
+        (31., 30.),
+        (30., 29.),
+    ] {
+        assert!(!rt
+            .dispatch(Event::Scroll {
+                x,
+                y,
+                delta_x: 0.,
+                delta_y: 100.
+            })
+            .unwrap());
+        assert!(!rt.scroll_input_used());
+    }
+    // The first sample was delivered immediately. Only 32 more fit before render.
+    for _ in 0..32 {
+        assert!(wheel_input(&mut rt, 0., 2.));
+    }
+    assert!(!wheel_input(&mut rt, 0., 100.));
+    render(&mut rt);
+    assert_eq!(rt.app().observed.len(), 33);
+    assert_eq!(offset(&rt, "outer"), (0., 34.));
+    assert!(wheel(&mut rt, 0., 4.));
+    assert_eq!(offset(&rt, "outer"), (0., 37.));
+}
+
+#[test]
+fn a_queued_scroll_position_is_resolved_before_replaying_the_next_delta() {
+    for scale in [0., f32::NAN, 1.5] {
+        for (id, expected) in [("outer", 80.), ("unknown", 8.)] {
+            let mut rt = runtime(App {
+                scale: Some(scale),
+                hook: Hook::Partial(2.),
+                ..App::default()
+            });
+            assert!(wheel_input(&mut rt, 0., 10.));
+            rt.queue()
+                .scroll_to(id, ScrollTarget::Offset { x: 0., y: 80. });
+            assert!(wheel_input(&mut rt, 0., 5.));
+            render(&mut rt);
+            assert_eq!(rt.app().observed[1].1.offset, expected);
+            assert_eq!(offset(&rt, "outer"), (0., expected + 3.));
+        }
+    }
 }

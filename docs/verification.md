@@ -54,6 +54,25 @@ cap python3 -B scripts/check-coverage.py --locked \
 Read the results under `$RUNNER_TEMP/coverage` in CI or `$CARGO_TARGET_DIR/coverage`
 locally. The default local folder is `target/coverage`.
 
+### Interaction checks
+
+For [#435](https://github.com/faberline/surface/issues/435), compare the same
+input sequence before and after a change in state or layout. A focus test
+should check which control owns focus and which rectangles are visible.
+For an invalid field, include its description when the field and description
+fit together. If they do not, keep the field visible.
+
+Drive wheel, touch and pointer events through the runtime. Include a frame
+between events and a sequence without that frame. Check the final scroll
+offset, the control that receives the input and whether a release commits
+the action. In a replacement view, verify that a new control cannot inherit
+an old contact. For a layout change, compare the measured positions with
+the bounds used by the next input event.
+
+An unchanged line count can conceal a missed outcome. When reviewing a
+test, change one relevant decision in an isolated copy. Confirm the test
+fails for the expected reason and passes again with the original code.
+
 ## Real-device verification (reach cu-agent)
 
 Surface owns the UI framework and decides what to verify. Generic macOS
