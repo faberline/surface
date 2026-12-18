@@ -244,7 +244,13 @@ async fn keyboard(tab: &Tab, env: &Env) -> Result<Value> {
                            "windowsVirtualKeyCode":32,"text":" ","autoRepeat":repeat}),
                 )
                 .await?;
-                ready(tab, &query).await?;
+                // Space activates on key up (#448): holding it changes nothing.
+                tab.settle().await?;
+                ready(
+                    tab,
+                    &format!("d.checked[{}] !== true && !d.counts[{}]", js(&id), js(&id)),
+                )
+                .await?;
             }
             tab.cdp(
                 "Input.dispatchKeyEvent",
