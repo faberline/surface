@@ -299,6 +299,57 @@ fn redacted_recording_redacts_text_and_save_uses_create_new_0600() {
     let _ = std::fs::remove_file(&path);
 }
 
+#[test]
+fn text_typed_into_a_password_field_is_not_recorded() {
+    struct Secret(String);
+    impl Application for Secret {
+        type Message = String;
+        fn update(&mut self, value: String) {
+            self.0 = value;
+        }
+        fn view(&self) -> View<String> {
+            View::new(
+                Node::new(Role::TextInput, "Password")
+                    .id("password")
+                    .text(&self.0)
+                    .text_input_hints(
+                        surface::TextInputHints::new().password(surface::PasswordMode::Hidden),
+                    )
+                    .styled(Style {
+                        width: Length::Px(200.),
+                        height: Length::Px(32.),
+                        ..Default::default()
+                    }),
+            )
+            .on_input(|value| value)
+        }
+    }
+    let mut runtime = Runtime::new(Secret(String::new())).unwrap();
+    runtime.attach_replay(ReplayRecorder::new("Secret", (320., 240.), 1.0));
+    runtime.render(320., 240., &mut FixedMetrics).unwrap();
+    runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    runtime.dispatch(Event::Text("hunter2".into())).unwrap();
+    runtime
+        .dispatch(Event::Ime(surface_app::ImeEvent::Commit("密碼".into())))
+        .unwrap();
+    runtime
+        .key(&KeyPress::new(
+            Key::Character("q".into()),
+            Modifiers::default(),
+        ))
+        .unwrap();
+    runtime.render(320., 240., &mut FixedMetrics).unwrap();
+    assert_eq!(runtime.app().0, "hunter2密碼");
+    let recorder = runtime.detach_replay().unwrap();
+    assert!(!recorder.is_complete(), "a composition is left out");
+    let jsonl = format!("{recorder:?}");
+    assert!(!jsonl.contains("hunter2"), "{jsonl}");
+    assert!(!jsonl.contains("密碼"), "{jsonl}");
+    assert!(!jsonl.contains("\"q\""), "{jsonl}");
+}
+
 // Issue #448: Space activates on release, and the recording keeps it.
 #[test]
 fn a_space_activation_on_release_replays() {

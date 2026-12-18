@@ -17,6 +17,58 @@ selection replacement, navigation, undo and redo use the same Rust model.
 Read-only, multiline and grapheme limits are field options. Selection,
 preedit underline and caret use the glyph geometry used for GPU text.
 
+## Password fields and input hints
+
+`surface::TextInputHints` describes a text input. Put it on the input node
+with `Node::text_input_hints`, or on a Material field with
+`TextFieldTheme::with_input_hints`. The default changes nothing.
+
+- `password(PasswordMode::Hidden)` draws one dot for each grapheme, also
+  during composition. `PasswordMode::Shown` draws the value. The app owns
+  the switch between them, for example with a trailing eye button.
+- A password field never copies or cuts, hidden or shown. Paste and typing
+  work. `Runtime::selected_text` returns `None` for it. The rule does not
+  depend on the shown state, so a stray copy cannot leak a revealed secret.
+- While hidden, the runtime keeps the value out of the MicroDOM. The node
+  holds dots, so accessibility, devtools and paint never see the value.
+  `Application::update` still receives it, and `Runtime::editor` still
+  holds it. A replay redacts the text and keys typed into a password field.
+  It leaves a composition out and marks the recording incomplete.
+- macOS accessibility publishes a password input role. The web host edits
+  in an `<input type="password">` (`type="text"` while shown).
+- `input_mode`, `enter_key_hint`, `autocomplete` and `spellcheck` set the
+  attributes of the web host element. Without them, autocomplete stays
+  `off` and spellcheck stays off, as before. The native host does not use
+  them, except that it tells the OS IME about a password.
+
+## Caret blink
+
+The caret of the focused field blinks with a half period of 500 ms. The
+macOS host uses `NSTextInsertionPointBlinkPeriodOn` when the user has set
+it. `Runtime::set_caret_blink_interval` changes it; `None` keeps the caret
+solid. The phase restarts, with the caret visible, after each edit, caret
+move or press. The caret stays solid during composition, with reduced
+motion, and before the host calls `Runtime::set_time`.
+
+A blink does not set `needs_frame`. A host renders again at
+`Runtime::caret_blink_deadline_ms`, on the same clock as `set_time`.
+
+## Double and triple click
+
+A double click selects the word under the pointer. A triple click (or more)
+selects the logical line, which is the whole value in a single-line field.
+A drag after either one extends by the same unit. A hidden password selects
+its whole value, so the word boundaries stay private.
+
+Words follow Unicode UAX #29 (`unicode-segmentation`). Emoji sequences and
+flags stay whole. It has no dictionary: a Han or Hiragana double click
+selects one character. A dictionary segmenter would add a large dependency.
+
+The count comes from `PointerInput::click_count`. A host that sends
+`Event::PointerDown` without raw pointer input calls
+`Runtime::set_click_count` first. A replay does not record the count, so it
+replays a double click as two single clicks. Touch has no double tap.
+
 ## Hosts
 
 The native host enables winit IME only for an editable text field. It sends

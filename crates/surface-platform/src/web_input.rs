@@ -1,20 +1,23 @@
 //! The DOM delivers text and wheel input. Rust owns the value and painted UI.
 mod embed;
+mod field;
 mod function_keys;
 
 use crate::{key_route, web_dom, HostProxy, UserEvent};
+use field::HostField;
 use std::{
     borrow::Cow,
     cell::{Cell, RefCell},
     rc::Rc,
     sync::Arc,
 };
+use surface::PasswordMode;
 use surface_app::{
     utf16_to_utf8, utf8_to_utf16, Application, EditKey, Event, ImeEvent, InputSnapshot, Modifiers,
     Runtime, ScrollInput,
 };
 use wasm_bindgen::{closure::Closure, prelude::wasm_bindgen, JsCast};
-use web_sys::{EventTarget, HtmlTextAreaElement, PointerEvent, WheelEvent};
+use web_sys::{EventTarget, PointerEvent, WheelEvent};
 use winit::{platform::web::WindowExtWebSys, window::Window};
 
 // Use the same fractional CSS offsets as winit's web pointer backend.
@@ -58,7 +61,7 @@ struct Listener {
     callback: Closure<dyn FnMut(web_sys::Event)>,
 }
 pub(crate) struct WebInput<A: Application> {
-    textarea: HtmlTextAreaElement,
+    textarea: HostField,
     runtime: Rc<RefCell<Runtime<A>>>,
     window: Arc<Window>,
     composing: Rc<Cell<bool>>,
@@ -153,7 +156,7 @@ fn raw_bytes_to_host_units(raw: &str, byte: usize) -> usize {
     utf8_to_utf16(raw, byte) - removed
 }
 
-fn host_selection_units(area: &HtmlTextAreaElement) -> (usize, usize) {
+fn host_selection_units(area: &HostField) -> (usize, usize) {
     let start = area.selection_start().ok().flatten().unwrap_or(0) as usize;
     let end = area.selection_end().ok().flatten().unwrap_or(0) as usize;
     if area.selection_direction().ok().flatten().as_deref() == Some("backward") {
@@ -164,7 +167,7 @@ fn host_selection_units(area: &HtmlTextAreaElement) -> (usize, usize) {
 }
 
 fn runtime_selection(
-    area: &HtmlTextAreaElement,
+    area: &HostField,
     raw: &str,
     (anchor, cursor): (usize, usize),
 ) -> Option<(usize, usize)> {
@@ -179,7 +182,7 @@ fn runtime_selection(
 }
 
 fn forward_edit_selection<A: Application>(
-    area: &HtmlTextAreaElement,
+    area: &HostField,
     runtime: &Rc<RefCell<Runtime<A>>>,
     window: &Window,
     units: (usize, usize),
@@ -192,7 +195,7 @@ fn forward_edit_selection<A: Application>(
     }
 }
 fn sync_value<A: Application>(
-    area: &HtmlTextAreaElement,
+    area: &HostField,
     runtime: &Rc<RefCell<Runtime<A>>>,
     mirror: &RefCell<InputMirror>,
 ) {
@@ -206,7 +209,7 @@ fn sync_value<A: Application>(
 }
 
 fn write_host_input(
-    area: &HtmlTextAreaElement,
+    area: &HostField,
     snapshot: &InputSnapshot,
     mirror: &RefCell<InputMirror>,
     force: bool,
@@ -242,7 +245,7 @@ fn write_host_input(
     }
     mirror.borrow_mut().state = Some(EditorState::from_snapshot(snapshot));
 }
-fn place_at_caret(area: &HtmlTextAreaElement, window: &Window, snapshot: &InputSnapshot) {
+fn place_at_caret(area: &HostField, window: &Window, snapshot: &InputSnapshot) {
     if let (Some(caret), Some(canvas)) = (snapshot.caret, window.canvas()) {
         let bounds = canvas.get_bounding_client_rect();
         // Surface draws inside the canvas border.
@@ -262,19 +265,11 @@ impl<A: Application> WebInput<A> {
         embedded: bool,
     ) -> Result<Self, wasm_bindgen::JsValue> {
         let document = web_sys::window().unwrap().document().unwrap();
-        let textarea = document
-            .create_element("textarea")?
-            .dyn_into::<HtmlTextAreaElement>()?;
-        textarea.set_id(&ids.text_input());
-        textarea.set_tab_index(-1);
-        textarea.set_hidden(true);
-        textarea.set_spellcheck(false);
-        textarea.set_attribute("autocomplete", "off")?;
-        textarea.set_attribute("autocapitalize", "off")?;
-        textarea
-            .style()
-            .set_css_text(&crate::host_style::caret_css(0., 0., 24.));
-        document.body().unwrap().append_child(&textarea)?;
+        let textarea = HostField::new(
+            &document,
+            &ids.text_input(),
+            &crate::host_style::caret_css(0., 0., 24.),
+        )?;
         let composing = Rc::new(Cell::new(false));
         let switching = Rc::new(Cell::new(false));
         let press = Rc::new(RefCell::new(crate::press_guard::PressGuard::default()));
@@ -293,7 +288,6 @@ impl<A: Application> WebInput<A> {
             mirror: mirror.clone(),
             listeners: Vec::new(),
         };
-        let target: EventTarget = textarea.clone().unchecked_into();
         if let Some(canvas) = window.canvas() {
             let focus_target = canvas.clone();
             let canvas: EventTarget = canvas.unchecked_into();
@@ -354,7 +348,7 @@ impl<A: Application> WebInput<A> {
             let composing = composing.clone();
             let ignore_input = ignore_input.clone();
             let mirror = mirror.clone();
-            bridge.listen(target.clone(), "beforeinput", move |event| {
+            bridge.listen_field("beforeinput", move |event| {
                 let Some(input) = event.dyn_ref::<web_sys::InputEvent>() else {
                     return;
                 };
@@ -407,7 +401,7 @@ impl<A: Application> WebInput<A> {
             let owner = owner.clone();
             let ignore_input = ignore_input.clone();
             let mirror = mirror.clone();
-            bridge.listen(target.clone(), "compositionstart", move |event| {
+            bridge.listen_field("compositionstart", move |event| {
                 event.stop_propagation();
                 mirror.borrow_mut().state = None;
                 let units = host_selection_units(&area);
@@ -425,7 +419,7 @@ impl<A: Application> WebInput<A> {
             let text = text.clone();
             let composing = composing.clone();
             let owner = owner.clone();
-            bridge.listen(target.clone(), "compositionupdate", move |event| {
+            bridge.listen_field("compositionupdate", move |event| {
                 event.stop_propagation();
                 let Some(event) = event.dyn_ref::<web_sys::CompositionEvent>() else {
                     return;
@@ -455,7 +449,7 @@ impl<A: Application> WebInput<A> {
             let owner = owner.clone();
             let ignore_input = ignore_input.clone();
             let mirror = mirror.clone();
-            bridge.listen(target.clone(), "input", move |event| {
+            bridge.listen_field("input", move |event| {
                 event.stop_propagation();
                 if ignore_input.replace(false) {
                     window.request_redraw();
@@ -522,7 +516,7 @@ impl<A: Application> WebInput<A> {
             let ignore_input = ignore_input.clone();
             let area = textarea.clone();
             let mirror = mirror.clone();
-            bridge.listen(target.clone(), "compositionend", move |event| {
+            bridge.listen_field("compositionend", move |event| {
                 event.stop_propagation();
                 let Some(event) = event.dyn_ref::<web_sys::CompositionEvent>() else {
                     return;
@@ -567,6 +561,15 @@ impl<A: Application> WebInput<A> {
                 }
             })?;
         }
+        // A password never leaves the page through the clipboard, also shown.
+        for name in ["copy", "cut"] {
+            let area = textarea.clone();
+            bridge.listen_field(name, move |event| {
+                if area.is_password() {
+                    event.prevent_default();
+                }
+            })?;
+        }
         for name in ["select", "keyup"] {
             let runtime = runtime.clone();
             let window = window.clone();
@@ -575,7 +578,7 @@ impl<A: Application> WebInput<A> {
             let press = press.clone();
             let switching = switching.clone();
             let mirror = mirror.clone();
-            bridge.listen(target.clone(), name, move |event| {
+            bridge.listen_field(name, move |event| {
                 event.stop_propagation();
                 if composing.get() || switching.get() {
                     return;
@@ -624,7 +627,7 @@ impl<A: Application> WebInput<A> {
             let composing = composing.clone();
             let area = textarea.clone();
             let mirror = mirror.clone();
-            bridge.listen(target.clone(), "keydown", move |event| {
+            bridge.listen_field("keydown", move |event| {
                 event.stop_propagation();
                 let Some(key) = event.dyn_ref::<web_sys::KeyboardEvent>() else {
                     return;
@@ -666,7 +669,7 @@ impl<A: Application> WebInput<A> {
             let composing = composing.clone();
             let switching = switching.clone();
             let press = press.clone();
-            bridge.listen(target, "blur", move |_| {
+            bridge.listen_field("blur", move |_| {
                 if switching.get() {
                     return;
                 }
@@ -723,6 +726,24 @@ impl<A: Application> WebInput<A> {
         }
         Ok(bridge)
     }
+    /// Listen on both text elements. Only the active one gets events.
+    fn listen_field(
+        &mut self,
+        name: &'static str,
+        callback: impl FnMut(web_sys::Event) + 'static,
+    ) -> Result<(), wasm_bindgen::JsValue> {
+        let callback = Rc::new(RefCell::new(callback));
+        for element in self.textarea.elements() {
+            let callback = callback.clone();
+            self.listen(element.unchecked_into(), name, move |event| {
+                // A listener that moves focus can fire a second one inside it.
+                if let Ok(mut callback) = callback.try_borrow_mut() {
+                    callback(event);
+                }
+            })?;
+        }
+        Ok(())
+    }
     fn listen(
         &mut self,
         target: EventTarget,
@@ -756,7 +777,7 @@ impl<A: Application> WebInput<A> {
         web_sys::window()
             .and_then(|w| w.document())
             .and_then(|d| d.active_element())
-            .is_some_and(|e| e == *self.textarea.as_ref())
+            .is_some_and(|e| e == *self.textarea.element())
     }
     pub fn owns_focus(&self) -> bool {
         self.switching.get() || self.focused()
@@ -764,7 +785,15 @@ impl<A: Application> WebInput<A> {
     pub fn sync(&self) {
         let snapshot = self.runtime.borrow().input_snapshot();
         let field = snapshot.as_ref().map(|s| s.id.clone());
-        if self.mirror.borrow().field != field {
+        let hints = self.runtime.borrow().focused_input_hints();
+        let password = match field {
+            Some(_) => hints
+                .as_ref()
+                .is_some_and(|hints| hints.password != PasswordMode::Off),
+            // Keep the element until a field needs the other one.
+            None => self.textarea.is_password(),
+        };
+        if self.mirror.borrow().field != field || self.textarea.is_password() != password {
             self.switching.set(true);
             if field.is_some() && self.focused() {
                 // End the old browser composition before reusing this host.
@@ -773,6 +802,7 @@ impl<A: Application> WebInput<A> {
                 let _ = self.textarea.blur();
             }
             self.composing.set(false);
+            self.textarea.set_password(password);
             *self.mirror.borrow_mut() = InputMirror { field, state: None };
             self.switching.set(false);
         }
@@ -793,6 +823,7 @@ impl<A: Application> WebInput<A> {
             }
             return;
         };
+        self.textarea.set_hints(hints.as_ref());
         self.textarea.set_read_only(snapshot.read_only);
         let _ = self.textarea.set_attribute("aria-label", &snapshot.label);
         place_at_caret(&self.textarea, &self.window, &snapshot);
@@ -814,7 +845,7 @@ impl<A: Application> WebInput<A> {
         }
         if needs_focus {
             self.switching.set(true);
-            let _ = web_dom::focus(&self.textarea);
+            let _ = web_dom::focus(&self.textarea.element());
             if mirror_value {
                 // The browser can reset its selection when focus returns from
                 // a canvas press. Restore the Surface caret before yielding.

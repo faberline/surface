@@ -3,8 +3,8 @@
 use std::num::NonZeroU16;
 
 use surface::{
-    Color, FillContour, FontFamily, Length, MeasuredGroupLayout, Node, Rect, Role, Style,
-    TextAlignment, TextMeasurer, TextScaling, TextStyle,
+    Color, FillContour, FontFamily, Length, MeasuredGroupLayout, Node, PasswordMode, Rect, Role,
+    Style, TextAlignment, TextInputHints, TextMeasurer, TextScaling, TextStyle,
 };
 use surface_app::{
     CursorStyle, DisplayContrast, Key, KeyPress, SystemColorPair, TextInputBoundaryMotion,
@@ -112,6 +112,7 @@ pub struct TextFieldTheme<'a> {
     error_indicator_name: Option<&'a str>,
     caret_at_end_on_value_change: bool,
     value_font: Option<&'a FontFamily>,
+    input_hints: Option<&'a TextInputHints>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -152,6 +153,7 @@ impl Theme {
             error_indicator_name: None,
             caret_at_end_on_value_change: false,
             value_font: None,
+            input_hints: None,
         }
     }
 
@@ -316,6 +318,12 @@ impl<'a> TextFieldTheme<'a> {
     /// the new text.
     pub fn caret_at_end_on_value_change(mut self) -> Self {
         self.caret_at_end_on_value_change = true;
+        self
+    }
+
+    /// Make the field a password, or choose the web soft keyboard.
+    pub fn with_input_hints(mut self, hints: &'a TextInputHints) -> Self {
+        self.input_hints = Some(hints);
         self
     }
 
@@ -553,10 +561,21 @@ impl<'a> TextFieldTheme<'a> {
         };
         let has_value_box = multiline.is_some() || field_adornments.has_slots();
         let hint = visible_text(options.placeholder);
+        let hidden = self
+            .input_hints
+            .is_some_and(|hints| hints.password == PasswordMode::Hidden);
+        let dots: String = if hidden {
+            options.value.graphemes(true).map(|_| "•").collect()
+        } else {
+            String::new()
+        };
         let disabled_text = if !disabled {
             None
         } else if !options.value.is_empty() {
-            Some((DisabledText::Value, options.value))
+            Some((
+                DisabledText::Value,
+                if hidden { &dots } else { options.value },
+            ))
         } else {
             hint.map(|hint| (DisabledText::Hint, hint))
         };
@@ -581,6 +600,9 @@ impl<'a> TextFieldTheme<'a> {
                         field_ink.unwrap_or(rgba.on_surface)
                     }),
             );
+        if let Some(hints) = self.input_hints {
+            input = input.text_input_hints(hints.clone());
+        }
         if value_font.is_some() {
             input = input.placeholder_uses_default_font();
         }

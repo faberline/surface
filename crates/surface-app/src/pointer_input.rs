@@ -116,6 +116,9 @@ impl<A: Application> Runtime<A> {
 
     fn try_pointer_down(&mut self, input: PointerInput) -> Result<bool, AppError> {
         let (x, y) = input.position;
+        if input.button == Some(PointerButton::Primary) {
+            self.click_count = input.click_count;
+        }
         let hit = self.raw_hit(x, y);
         if self.protects_pointer_composition(hit) {
             return Ok(false);
