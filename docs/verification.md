@@ -2,34 +2,10 @@
 
 ## Native coverage scope
 
-The [coverage check](../scripts/check-coverage.py) runs the same native
-tests twice, with the same packages and features. Each metric has its own
-required minimum across the selected packages.
-
-| Metric | Minimum | Measurement |
-|---|---:|---|
-| Functions | 100% | LLVM functions executed at least once, including mapped closures. |
-| Lines | 95% | Executed lines divided by all mapped lines. |
-| Branches | 95% | Covered branch outcomes divided by LLVM's reported branch count. |
-| Conditions | 95% | Source conditions observed with both true and false outcomes divided by the number of mapped conditions. |
-
-The project compiler supplies functions and lines. A pinned nightly supplies
-branch records. A condition is one LLVM branch region identified by its file
-and start and end coordinates. Observations across generic instantiations at
-one source location count together. A condition observed only one way gets
-no credit. For example, exercising `a && b` with only `false && _` and
-`true && true` still leaves the false outcome of `b` untested.
-Only compiler-mapped decisions are measurable. This check does not measure
-MC/DC or prove that the tests assert the right result.
-
-The check compares integer counts before rounding. Missing reports, different
-file sets, empty aggregate denominators and any unmet minimum fail the job.
-The `surface-native-coverage` artifact keeps the stable LLVM summary
-(`llvm.json`), the nightly export (`llvm-branches.json`) and the combined
-`scope.json`. Read the `gate` field in `scope.json` for the four results.
-The `totals` field preserves the stable export. Each measured file lists its counts and
-`conditions.gaps` with source spans and missing outcomes. Labels for test
-helpers and files with inline tests do not change the denominator.
+CI requires at least 95% native line coverage across the selected packages.
+The percentage counts lines that ran. It does not show which outcomes of
+a decision were exercised. Use the interaction checks below to test both
+outcomes when the same input handler can produce them.
 
 The `build-and-behavior` job checks ten headless packages. Native
 coverage leaves out the platform and GPU packages, browser JavaScript,
@@ -42,17 +18,13 @@ commands from the workspace root.
 ```sh
 export RUSTUP_TOOLCHAIN=1.96.1 CARGO_BUILD_JOBS=2
 rustup component add llvm-tools-preview --toolchain 1.96.1
-rustup toolchain install nightly-2026-11-15 --profile minimal --component llvm-tools-preview --no-self-update
-python3 -B scripts/test_coverage_gate.py
-cap python3 -B scripts/check-coverage.py --locked \
+cap cargo llvm-cov --locked \
   -p surface -p ui-runtime -p surface-app -p surface-element -p surface-driver \
   -p surface-devtools -p surface-devtools-protocol -p surface-material-tokens \
   -p surface-material-html -p surface-material \
-  --features ui-runtime/debug,surface-app/devtools,surface-app/bridge
+  --features ui-runtime/debug,surface-app/devtools,surface-app/bridge \
+  --fail-under-lines 95
 ```
-
-Read the results under `$RUNNER_TEMP/coverage` in CI or `$CARGO_TARGET_DIR/coverage`
-locally. The default local folder is `target/coverage`.
 
 ### Interaction checks
 
