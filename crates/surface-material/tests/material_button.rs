@@ -426,7 +426,8 @@ fn one_named_action_preserves_the_callers_checked_state_until_a_model_update() {
     tab(&mut runtime, ID);
     for key in [Key::Enter, Key::Space] {
         projected_key(&mut runtime, key.clone(), false);
-        projected_key(&mut runtime, key, true);
+        projected_key(&mut runtime, key.clone(), true);
+        runtime.key_released(&key);
     }
     assert_eq!(runtime.app().requests, 2);
     assert_eq!(runtime.app().options.checked, Some(false));

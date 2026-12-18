@@ -23,13 +23,14 @@ use crate::press_ripple;
 use crate::replay;
 use crate::scroll_control;
 use crate::scrollbar;
+use crate::touch_fling;
 #[cfg(feature = "devtools")]
 use crate::trace;
 use crate::view::binding::PreparedView;
 use crate::window_focus;
 use crate::{
     AccessibilityPress, AppError, Appearance, Application, Binding, CloseDecision, DisplayContrast,
-    Modifiers, Queue, TextEditor,
+    HostPreferences, Modifiers, Queue, TextEditor,
 };
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
@@ -63,6 +64,8 @@ pub struct Runtime<A: Application> {
     pub(crate) press_ripple: press_ripple::PressRipple,
     pub(crate) touch: Option<frame_input::ActiveTouch>,
     pub(crate) nested_abort: Option<nested_touch_route::Route>,
+    pub(crate) touch_fling: Option<touch_fling::Fling>,
+    pub(crate) overscroll: Option<touch_fling::Overscroll>,
     pub(crate) touch_cancelled: bool,
     pub(crate) scroll: BTreeMap<String, (f32, f32)>,
     pub(crate) scroll_state: scroll_control::State,
@@ -95,6 +98,8 @@ pub struct Runtime<A: Application> {
     view_reads_viewport: std::cell::Cell<bool>,
     appearance: Option<Appearance>,
     appearance_rebuild_pending: bool,
+    host_preferences: HostPreferences,
+    host_preferences_rebuild_pending: bool,
     display_contrast: DisplayContrast,
     pub(crate) animation_rebuild_pending: bool,
     pub(crate) animation_request_next: bool,
@@ -142,6 +147,8 @@ impl<A: Application> Runtime<A> {
             press_ripple: press_ripple::PressRipple::default(),
             touch: None,
             nested_abort: None,
+            touch_fling: None,
+            overscroll: None,
             touch_cancelled: false,
             scroll: BTreeMap::new(),
             scroll_state: scroll_control::State::default(),
@@ -170,6 +177,8 @@ impl<A: Application> Runtime<A> {
             view_reads_viewport: std::cell::Cell::new(false),
             appearance: None,
             appearance_rebuild_pending: false,
+            host_preferences: HostPreferences::default(),
+            host_preferences_rebuild_pending: false,
             display_contrast: DisplayContrast::Normal,
             animation_rebuild_pending: false,
             animation_request_next: false,
@@ -283,6 +292,32 @@ impl<A: Application> Runtime<A> {
         self.rebuild()?;
         self.appearance_rebuild_pending = false;
         Ok(true)
+    }
+
+    /// Report the host's preferences. Return true when the view was rebuilt
+    /// and a new frame is needed. Repeating the reported value does no work.
+    ///
+    /// If the new view fails validation, the previous view stays and the
+    /// rebuild is tried again on the next call.
+    pub fn host_preferences_changed(
+        &mut self,
+        preferences: HostPreferences,
+    ) -> Result<bool, AppError> {
+        if self.host_preferences != preferences {
+            self.host_preferences = preferences;
+            self.host_preferences_rebuild_pending |= self.app.host_preferences_changed(preferences);
+        }
+        if !self.host_preferences_rebuild_pending {
+            return Ok(false);
+        }
+        self.rebuild()?;
+        self.host_preferences_rebuild_pending = false;
+        Ok(true)
+    }
+
+    /// The last report of the host. Empty until a host reports.
+    pub fn host_preferences(&self) -> HostPreferences {
+        self.host_preferences
     }
 
     /// The most recently accepted host preference, even for an app that

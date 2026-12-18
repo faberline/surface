@@ -640,7 +640,7 @@ fn one_stable_switch_exposes_author_owned_value_and_one_action_per_key_or_ax_pre
         let focused = frame
             .focus_target(runtime.dom().by_id(ID).unwrap())
             .unwrap();
-        let press = KeyPress::new(key, Modifiers::default());
+        let press = KeyPress::new(key.clone(), Modifiers::default());
         assert!(runtime
             .accessibility_key(&focused, &press, Event::Activate)
             .unwrap());
@@ -653,6 +653,8 @@ fn one_stable_switch_exposes_author_owned_value_and_one_action_per_key_or_ax_pre
         assert!(runtime
             .accessibility_key(&focused, &press.with_repeat(true), Event::Activate)
             .unwrap());
+        runtime.key_released(&key);
+        paint(&mut runtime, &mut text, 17.);
         assert_eq!(node(&runtime, ID).is_checked(), Some(false));
     }
     assert_eq!(runtime.app().messages, [true, true]);

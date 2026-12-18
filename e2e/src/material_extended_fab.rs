@@ -1347,7 +1347,8 @@ pub(super) async fn run_ripple(env: &Env, chrome: &Chrome, url: &str) -> Result<
     .await?;
     // Draw the first pressed frame before advancing the ripple clock.
     advance(&tab, 0).await?;
-    advance(&tab, 46).await?;
+    // A touch ripple starts 150 ms after that frame.
+    advance(&tab, 196).await?;
     let early = Image::capture(env, &tab, "ripple-compact-dark-rtl-200-early").await?;
     let early_pixels = [
         early.sample(near[0], near[1])?,
@@ -1360,7 +1361,7 @@ pub(super) async fn run_ripple(env: &Env, chrome: &Chrome, url: &str) -> Result<
             && distance(early_pixels[2], before[2]) <= 4,
         "the early ripple changes only its near probe and stays inside the rounded corner"
     );
-    advance(&tab, 300).await?;
+    advance(&tab, 450).await?;
     let held = Image::capture(env, &tab, "ripple-compact-dark-rtl-200-held").await?;
     let held_pixels = [
         held.sample(near[0], near[1])?,

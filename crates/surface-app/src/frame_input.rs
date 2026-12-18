@@ -87,6 +87,13 @@ impl PressObservation {
         self.discard_if_unused();
     }
 
+    /// The accepted press came from a touch contact.
+    fn mark_ripple_touch(&mut self) {
+        if let Some(ripple) = self.current.as_mut().and_then(|p| p.ripple.as_mut()) {
+            ripple.touch = true;
+        }
+    }
+
     pub(crate) fn clear_ripple(&mut self) {
         if let Some(press) = &mut self.current {
             press.ripple = None;
@@ -271,6 +278,7 @@ impl<A: Application> Runtime<A> {
             Event::PointerDown { .. } => {
                 // A new physical contact must not inherit deferred compensation.
                 self.nested_abort = None;
+                self.stop_touch_motion();
                 if self.touch.is_some() {
                     self.cancel_pointer()?;
                 }
@@ -287,6 +295,7 @@ impl<A: Application> Runtime<A> {
                     PointerPolicy::Normal
                 };
                 let changed = self.dispatch_event(event, policy)?;
+                self.press_observation.mark_ripple_touch();
                 self.touch = Some(ActiveTouch {
                     generation: std::rc::Rc::new(()),
                     contact: TouchContact {
@@ -402,6 +411,7 @@ impl<A: Application> Runtime<A> {
                     if let Some(changed) =
                         self.advance_touch_scroll(scroll, (x - origin.0, y - origin.1))?
                     {
+                        self.release_touch_scroll(scroll);
                         return Ok(changed || self.app.observes_frame_input());
                     }
                 }

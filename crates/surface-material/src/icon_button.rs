@@ -702,6 +702,9 @@ mod tests {
                 // An ordinary Space falls through to the platform's activation event.
                 assert!(!rt.key(&space).unwrap());
                 assert!(rt.dispatch(Event::Activate).unwrap());
+                // Space activates on release (#448).
+                assert_eq!(rt.app().requests, 1);
+                rt.key_released(&Key::Space);
                 assert_eq!(rt.app().requests, 2);
             }
         }

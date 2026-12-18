@@ -386,6 +386,7 @@ fn manual_radio_entry_projection_and_keyboard_match_material() {
     projected_key(&mut runtime, Key::Enter, false);
     projected_key(&mut runtime, Key::Enter, true);
     projected_key(&mut runtime, Key::Space, false);
+    runtime.key_released(&Key::Space);
     assert_eq!(runtime.app().requests, [0, 0, 0]);
     assert!(runtime.app().selection[2]);
     draw(&mut runtime);
@@ -649,7 +650,8 @@ fn touch_accepts_target_slack_and_cancellation_clears_the_wave() {
     assert!(hit.contains(x, y) && !face.contains(x, y));
     runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
     draw(&mut runtime);
-    runtime.set_time(50.);
+    // A touch ripple starts 150 ms after the first frame.
+    runtime.set_time(200.);
     let held = draw(&mut runtime);
     let wave = held
         .ops()
@@ -852,6 +854,7 @@ fn clearable_radio_can_select_clear_and_keep_real_accessible_activation() {
     );
     tab(&mut runtime, false, "walk");
     projected_key(&mut runtime, Key::Space, false);
+    runtime.key_released(&Key::Space);
     assert!(runtime.app().selection[0]);
     draw(&mut runtime);
     projected_key(&mut runtime, Key::Enter, false);

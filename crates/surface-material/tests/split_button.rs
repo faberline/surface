@@ -963,7 +963,8 @@ fn each_half_has_real_accepted_ripple_cancel_and_reduced_motion() {
                 app.dispatch(Event::PointerDown { x, y }).unwrap();
             }
             paint(&mut app, 1.);
-            let wave = paint(&mut app, 101.);
+            // A touch ripple starts 150 ms after the first frame.
+            let wave = paint(&mut app, if touch { 251. } else { 101. });
             let face = rect(&app, &format!("split-{side}-face"));
             assert!(wave.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255 && path.points().iter().all(|p| p[0] >= face.x - 0.01 && p[0] <= face.x + face.width + 0.01 && p[1] >= face.y - 0.01 && p[1] <= face.y + face.height + 0.01))));
             assert!(app.cancel_pointer().unwrap());

@@ -287,6 +287,8 @@ fn controlled_mixed_requests_checked_once_without_key_repeat_and_keeps_focus() {
                 .unwrap());
             paint(&mut runtime, &mut text, 2.);
         }
+        runtime.key_released(&key);
+        paint(&mut runtime, &mut text, 2.);
     }
     let frame = runtime.accessibility_frame().unwrap();
     let target = frame

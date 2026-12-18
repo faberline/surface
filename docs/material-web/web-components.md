@@ -107,3 +107,16 @@ Pure structural or passive components (`divider`, `badge`, `banner`, `fab`,
 `extended_fab`, `top_app_bar`, `nav_bar`, `nav_rail`, `app_scaffold`,
 `progress_indicator`, `loading_indicator`) likewise require no custom element
 controller.
+
+## Browser tests for `surface-elements.js` in CI (issue #446)
+
+`scripts/elements-js-probe.mjs` drives Chrome over CDP with trusted key and
+mouse input. It loads `surface-elements.js` and `surface-material.css` and fails
+(exit 1) when an element check fails. It also compares the computed style of
+the HTML slider, the wavy progress and the time picker with the Canvas sizes,
+in light and dark.
+
+- CI runs it in the `browser-e2e` job, after `setup-chrome`, with `CHROME` set
+  to that Chrome binary.
+- `scripts/check.sh` runs it when `CHROME` is set or the macOS Chrome app
+  exists. Otherwise it prints `did not run`. A skipped probe is not evidence.

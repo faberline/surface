@@ -5,6 +5,25 @@ Use short, plain sentences in user-facing reports.
 Surface is a standalone Rust MicroDOM application framework.
 See `README.md` and `docs/architecture.md`.
 
+## Order of each change
+
+Follow these steps in this order for each change.
+
+1. Open a GitHub issue first. It states the goal, the scope and the
+   acceptance criteria that a test can check. Look for an open issue that
+   covers the work before you open a new one.
+2. Update `docs/` for the planned change: architecture, specs, usage, and
+   the reason for an important decision.
+3. Update the design in the Stitch project "Surface Design" when the change
+   is visible.
+4. Then use TDD. Write the tests and run them. They must fail because the
+   behavior is missing. Commit them, then write the code that makes them
+   pass. Do not weaken a test to make it pass.
+
+- A bug fix starts with a test that shows the bug.
+- A change with no effect on behavior (docs, comments, format) needs no new
+  test.
+
 ## Layers
 
 - Keep semantic state, layout and display lists independent of platform APIs.

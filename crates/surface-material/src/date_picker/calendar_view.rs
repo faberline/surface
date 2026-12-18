@@ -777,6 +777,7 @@ impl<M: Clone + 'static> Picker<'_, '_, M> {
             self.row(
                 Node::new(Role::Button, name)
                     .id(self.id("month"))
+                    .state_layer_alphas(20, 26, 26)
                     .styled(style),
             ),
         )
@@ -789,9 +790,13 @@ impl<M: Clone + 'static> Picker<'_, '_, M> {
         .cursor(CursorStyle::Pointer);
         let toggle = (self.emit)(DatePickerEvent::SetMode(mode));
         let title_control = if show_year {
-            title_control.on_press(toggle)
+            title_control
+                .on_press(toggle)
+                .suppress_repeated_activation()
         } else {
-            title_control.on_press_then_focus(toggle, self.id(&format!("year-{:04}", month.year())))
+            title_control
+                .on_press_then_focus(toggle, self.id(&format!("year-{:04}", month.year())))
+                .suppress_repeated_activation()
         };
         let status = View::new(
             Node::new(Role::Status, title)

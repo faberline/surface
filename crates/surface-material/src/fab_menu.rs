@@ -640,6 +640,7 @@ impl MenuContext<'_> {
         } else {
             button
                 .on_press(item.on_press)
+                .suppress_repeated_activation()
                 .accessible_activation()
                 .accessibility_scroll_into_view()
                 .cursor(CursorStyle::Pointer)

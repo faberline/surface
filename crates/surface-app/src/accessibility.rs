@@ -13,8 +13,8 @@ use std::{
     sync::LazyLock,
 };
 use surface::{
-    scroll_extent, AdjustableValue, ComputedDom, ComputedNode, MicroDom, Node, NodeId, RangeValue,
-    Rect, Role,
+    scroll_extent, AdjustableValue, ChoiceRole, ComputedDom, ComputedNode, MicroDom, Node, NodeId,
+    RangeValue, Rect, Role,
 };
 
 static EMPTY_ROOT: LazyLock<Node> = LazyLock::new(|| Node::new(Role::Group, ""));
@@ -405,6 +405,40 @@ impl<M> AccessibilityFrame<'_, M> {
         self.dom
             .children(id)
             .filter(move |child| in_tree && self.accepts_interaction(*child))
+    }
+
+    /// The open listbox of a combobox. It is a sibling of the combobox.
+    pub fn controlled_listbox(&self, combobox: NodeId) -> Option<NodeId> {
+        let node = self.node(combobox)?.node;
+        if node.accessibility_choice_role() != Some(ChoiceRole::ComboBox)
+            || node.expanded_state() != Some(true)
+        {
+            return None;
+        }
+        self.sibling_with_choice_role(combobox, ChoiceRole::ListBox)
+    }
+
+    /// The combobox and its active option, when focus is on an option of an
+    /// open listbox.
+    pub fn active_combobox(&self) -> Option<(NodeId, NodeId)> {
+        let option = self.focused()?;
+        if self.node(option)?.node.accessibility_choice_role() != Some(ChoiceRole::Option) {
+            return None;
+        }
+        let mut id = self.node(option)?.node.parent()?;
+        while self.node(id)?.node.accessibility_choice_role() != Some(ChoiceRole::ListBox) {
+            id = self.node(id)?.node.parent()?;
+        }
+        let combobox = self.sibling_with_choice_role(id, ChoiceRole::ComboBox)?;
+        (self.controlled_listbox(combobox) == Some(id)).then_some((combobox, option))
+    }
+
+    fn sibling_with_choice_role(&self, id: NodeId, role: ChoiceRole) -> Option<NodeId> {
+        let parent = self.dom.get(id).ok()?.parent()?;
+        self.dom.children(parent).find(|sibling| {
+            self.node(*sibling)
+                .is_some_and(|source| source.node.accessibility_choice_role() == Some(role))
+        })
     }
 
     fn accepts_interaction(&self, id: NodeId) -> bool {

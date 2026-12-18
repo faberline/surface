@@ -877,6 +877,7 @@ pub fn generate_tokens_css() -> String {
             components::date_picker::MIN_VISUAL_HEIGHT,
         ),
         ("time-input-height", components::time_picker::INPUT_HEIGHT),
+        ("time-field-height", components::time_picker::FIELD_HEIGHT),
         (
             "time-input-min-height",
             components::time_picker::MIN_VISUAL_HEIGHT,

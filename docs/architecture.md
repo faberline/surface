@@ -37,6 +37,9 @@ Module ownership in [surface-app](../crates/surface-app/src):
 - `runtime.rs` drains messages and installs prepared views.
   `runtime/dispatch.rs` handles input. `runtime/render.rs` settles geometry
   and builds the display list. A geometry hook can request another frame.
+  The runtime reports host preferences through the application contract.
+  It advances touch momentum before layout and applies overscroll to the
+  paint group using the current frame's bounds.
 
 The optional `ui-runtime` owns component hooks. `surface-element` converts
 its snapshots to views. Applications can also implement `Application`
@@ -179,7 +182,9 @@ match runtime.key_stroke(&stroke, || None)? {
 }
 ```
 
-Call `Runtime::key_released` when a key goes up.
+Call `Runtime::key_released` when a key goes up. Hosts that need to report
+an activation error can call `Runtime::try_release_key` instead. Space
+activates on release only if the control still has focus in the same scope.
 
 The hosts map their platform keys in `surface-platform`, `key_route.rs`.
 The winit path (`native_key`) calls `key_stroke`; `key_input` applies the
@@ -356,6 +361,6 @@ from `CellGrid::text`, still holds the character.
 Product positioning is a proposal: see [decision 0001](decisions/0001-positioning.md).
 
 Material components for HTML pages are implemented in `surface-material-tokens`
-and `surface-material-html` (all 11 Material 3 HTML component families, static
+and `surface-material-html` (HTML builders for all 40 Material 3 families, static
 `@layer surface-material` CSS, and strict CSP-safe Light-DOM Custom Elements):
 see [Material components for HTML pages](material-web.md).

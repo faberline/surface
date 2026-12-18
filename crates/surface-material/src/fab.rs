@@ -175,6 +175,7 @@ pub(super) fn fab_action<M>(
     } else {
         control
             .on_press(action)
+            .suppress_repeated_activation()
             .accessible_activation()
             .protect_composition_on_press()
             .cursor(CursorStyle::Pointer)

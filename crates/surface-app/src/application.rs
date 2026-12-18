@@ -1,7 +1,7 @@
 //! The application contract and the events exchanged with the runtime.
 use crate::{
-    Appearance, DisplayContrast, EditKey, FrameInput, FramePress, ImeEvent, InputAnimationUpdate,
-    LayoutReport, Queue, Shortcut, View,
+    Appearance, DisplayContrast, EditKey, FrameInput, FramePress, HostPreferences, ImeEvent,
+    InputAnimationUpdate, LayoutReport, Queue, Shortcut, View,
 };
 use surface::{ComputedDom, DomError, LayoutError, MicroDom};
 
@@ -130,6 +130,13 @@ pub trait Application: 'static {
     /// ignores the appearance. The runtime does not call the hook again for
     /// a value it already reported. It does not drain the application message queue.
     fn appearance_changed(&mut self, _appearance: Appearance) -> bool {
+        false
+    }
+    /// Receive the user's text size, pointer kind and reading direction. The
+    /// host reports them once when it first knows them and again on each
+    /// change. Return true only when the current view must be rebuilt. To
+    /// follow the text size, also return it from [`Self::text_scale`].
+    fn host_preferences_changed(&mut self, _preferences: HostPreferences) -> bool {
         false
     }
     /// Advance frame-driven application motion.

@@ -60,7 +60,7 @@
     --md-sys-typescale-display-large-font: var(--md-ref-typeface-brand);
     --md-sys-typescale-display-large-size: 3.5625rem;
     --md-sys-typescale-display-large-line-height: 4rem;
-    --md-sys-typescale-display-large-tracking: -0.2px;
+    --md-sys-typescale-display-large-tracking: -0.25px;
     --md-sys-typescale-display-large-weight: 400;
     --md-sys-typescale-display-medium-font: var(--md-ref-typeface-brand);
     --md-sys-typescale-display-medium-size: 2.8125rem;
@@ -95,7 +95,7 @@
     --md-sys-typescale-title-medium-font: var(--md-ref-typeface-plain);
     --md-sys-typescale-title-medium-size: 1rem;
     --md-sys-typescale-title-medium-line-height: 1.5rem;
-    --md-sys-typescale-title-medium-tracking: 0.2px;
+    --md-sys-typescale-title-medium-tracking: 0.15px;
     --md-sys-typescale-title-medium-weight: 500;
     --md-sys-typescale-title-small-font: var(--md-ref-typeface-plain);
     --md-sys-typescale-title-small-size: 0.875rem;
@@ -110,7 +110,7 @@
     --md-sys-typescale-body-medium-font: var(--md-ref-typeface-plain);
     --md-sys-typescale-body-medium-size: 0.875rem;
     --md-sys-typescale-body-medium-line-height: 1.25rem;
-    --md-sys-typescale-body-medium-tracking: 0.2px;
+    --md-sys-typescale-body-medium-tracking: 0.25px;
     --md-sys-typescale-body-medium-weight: 400;
     --md-sys-typescale-body-small-font: var(--md-ref-typeface-plain);
     --md-sys-typescale-body-small-size: 0.75rem;
@@ -360,6 +360,7 @@
     --sm-date-cell-size: 40px;
     --sm-date-cell-min-size: 32px;
     --sm-time-input-height: 56px;
+    --sm-time-field-height: 72px;
     --sm-time-input-min-height: 40px;
     --sm-time-dial-size: 256px;
     --sm-time-dial-min-size: 224px;

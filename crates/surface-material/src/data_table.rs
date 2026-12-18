@@ -529,6 +529,7 @@ impl Theme {
             if let Some(on_activate) = row.on_activate.filter(|_| !row.disabled) {
                 row_view = row_view
                     .on_press(on_activate)
+                    .suppress_repeated_activation()
                     .accessible_activation()
                     .cursor(CursorStyle::Pointer);
             }

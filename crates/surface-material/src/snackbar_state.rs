@@ -44,6 +44,8 @@ struct Entry<T> {
 struct Active<T> {
     entry: Entry<T>,
     deadline: Option<Duration>,
+    /// The time left on a paused timeout. `deadline` is `None` then.
+    remaining: Option<Duration>,
 }
 
 /// Keep at most one visible snackbar. Waiting items appear in insertion order.
@@ -107,7 +109,7 @@ impl<T> SnackbarQueue<T> {
         self.pending.len()
     }
 
-    /// The visible item's deadline, if it has a finite timeout.
+    /// The visible item's deadline, if it has a finite timeout that runs.
     pub fn deadline(&self) -> Option<Duration> {
         self.active.as_ref().and_then(|active| active.deadline)
     }
@@ -138,6 +140,38 @@ impl<T> SnackbarQueue<T> {
         self.finish(now)
     }
 
+    /// Whether the visible item's timeout is paused.
+    pub fn is_paused(&self) -> bool {
+        self.active
+            .as_ref()
+            .is_some_and(|active| active.remaining.is_some())
+    }
+
+    /// Pause or resume the matching visible item's timeout. A resumed item
+    /// keeps the time it had left. Returns true only when the state changes.
+    /// An item with no timeout, or one that is already due, cannot pause.
+    pub fn set_paused(&mut self, id: SnackbarId, paused: bool, now: Duration) -> bool {
+        if self.current().is_none_or(|(current, _)| current != id) || !self.accept_time(now) {
+            return false;
+        }
+        let Some(active) = &mut self.active else {
+            return false;
+        };
+        if paused {
+            let Some(deadline) = active.deadline.filter(|deadline| now < *deadline) else {
+                return false;
+            };
+            active.remaining = Some(deadline - now);
+            active.deadline = None;
+        } else {
+            let Some(remaining) = active.remaining.take() else {
+                return false;
+            };
+            active.deadline = now.checked_add(remaining);
+        }
+        true
+    }
+
     /// Give a visible timed snackbar at least `minimum_remaining` from `now`.
     /// The host can supply a longer reading time for accessibility. Returns
     /// true only when the deadline changes. The timeout can only increase.
@@ -150,11 +184,15 @@ impl<T> SnackbarQueue<T> {
         if self.current().is_none_or(|(current, _)| current != id) || !self.accept_time(now) {
             return false;
         }
-        let Some(deadline) = self
-            .active
-            .as_mut()
-            .and_then(|active| active.deadline.as_mut())
-        else {
+        let Some(active) = &mut self.active else {
+            return false;
+        };
+        if let Some(remaining) = &mut active.remaining {
+            let extended = minimum_remaining > *remaining;
+            *remaining = (*remaining).max(minimum_remaining);
+            return extended;
+        }
+        let Some(deadline) = active.deadline.as_mut() else {
             return false;
         };
         let extended = now.saturating_add(minimum_remaining);
@@ -191,6 +229,7 @@ impl<T> SnackbarQueue<T> {
                         .timeout()
                         .and_then(|timeout| now.checked_add(timeout))
                 },
+                remaining: None,
                 entry,
             });
         }

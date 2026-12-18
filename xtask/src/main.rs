@@ -7,6 +7,7 @@
 //! `provenance` checks docs/provenance.json.
 
 mod apps;
+mod coverage;
 mod dev;
 mod e2e;
 mod manifest;
@@ -34,6 +35,7 @@ Usage:
   cargo xtask web apps
   cargo xtask web e2e [--no-build] [surface-e2e args...]
   cargo xtask provenance
+  cargo xtask coverage
   cargo xtask material-css [--check]
 
 Apps: showcase, material-gallery.
@@ -49,6 +51,8 @@ serve   Serves a built package. Hashed files are cached as immutable.
 e2e     Builds both release packages, the devtools gallery (web and native),
         the compact example and jet-bridge, then runs surface-e2e. Other
         arguments go to surface-e2e; `--help` lists them.
+coverage
+        Checks docs/material-coverage.json: status per track, evidence files and pinned links.
 provenance
         Checks docs/provenance.json against the imported Core files and
         the pinned fonts, after a self-test on a temporary tree.
@@ -77,6 +81,7 @@ fn run(args: Vec<String>) -> Result<()> {
             }
         },
         Some("provenance") if args.next().is_none() => provenance::run(&Workspace::locate()?),
+        Some("coverage") if args.next().is_none() => coverage::run(&Workspace::locate()?),
         Some("material-css") => material_css::run(&Workspace::locate()?, args.collect()),
         None | Some("help" | "--help" | "-h") => {
             print!("{USAGE}");

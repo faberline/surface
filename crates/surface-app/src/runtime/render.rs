@@ -72,6 +72,7 @@ impl<A: Application> Runtime<A> {
             self.replay_wheel_burst(width, height, measurer)?;
             self.replay_magnify_burst(width, height, measurer)?;
             self.animate_application()?;
+            self.advance_touch_motion()?;
         }
         // A frame ends the wait for a commit after an empty preedit.
         let scroll_focus = self.keyboard_scroll_focus();
@@ -258,6 +259,9 @@ impl<A: Application> Runtime<A> {
         }
         for (id, paint) in editor_paint {
             paint.apply(&mut display_dom, id)?;
+        }
+        if P::PAINT_GROUPS {
+            self.extend_overscroll_group(&computed, &mut paint_groups);
         }
         let scrollbars = self.scrollbar_paint(&display_dom, &computed);
         let list = P::compile(

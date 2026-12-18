@@ -526,6 +526,7 @@ impl Theme {
         } else {
             handle
                 .on_press(on_toggle)
+                .suppress_repeated_activation()
                 .accessible_activation()
                 .protect_composition_on_press()
                 .cursor(CursorStyle::Pointer)

@@ -326,7 +326,7 @@ impl<A: Application> Driver<A> {
             }
             KeyOutcome::Composing | KeyOutcome::Consumed | KeyOutcome::Unused => {}
         }
-        self.runtime.key_released(&key);
+        self.runtime.try_release_key(&key)?;
         self.render_frame()?;
         Ok(outcome)
     }

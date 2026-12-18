@@ -34,6 +34,8 @@ pub mod time_picker {
     use crate::{shape, typography::TypeRole};
 
     pub const INPUT_HEIGHT: f32 = 56.;
+    /// Time input field height. Matches Canvas `time_input.rs` (72 dp).
+    pub const FIELD_HEIGHT: f32 = 72.;
     pub const MIN_VISUAL_HEIGHT: f32 = 40.;
     pub const INPUT_WIDTH: f32 = 96.;
     pub const INPUT_CORNER_RADIUS: f32 = shape::RADIUS_SMALL;

@@ -5,19 +5,20 @@ use surface_material::{typography::*, Theme};
 #[test]
 fn type_scale_matches_androidx_tokens() {
     // (role, size, line height, letter spacing, weight) from TypeScaleTokens.kt
-    // in androidx-main. Weights: Regular 400, Medium 500, Bold 700.
+    // in androidx-main (androidx/compose/material3/material3/src/commonMain/
+    // kotlin/androidx/compose/material3/tokens/TypeScaleTokens.kt). Issue #447. Weights: Regular 400, Medium 500, Bold 700.
     let scale: [(&str, TextStyle, f32, f32, f32, u16); 30] = [
-        ("DisplayLarge", DISPLAY_LARGE, 57., 64., -0.2, 400),
+        ("DisplayLarge", DISPLAY_LARGE, 57., 64., -0.25, 400),
         ("DisplayMedium", DISPLAY_MEDIUM, 45., 52., 0., 400),
         ("DisplaySmall", DISPLAY_SMALL, 36., 44., 0., 400),
         ("HeadlineLarge", HEADLINE_LARGE, 32., 40., 0., 400),
         ("HeadlineMedium", HEADLINE_MEDIUM, 28., 36., 0., 400),
         ("HeadlineSmall", HEADLINE_SMALL, 24., 32., 0., 400),
         ("TitleLarge", TITLE_LARGE, 22., 28., 0., 400),
-        ("TitleMedium", TITLE_MEDIUM, 16., 24., 0.2, 500),
+        ("TitleMedium", TITLE_MEDIUM, 16., 24., 0.15, 500),
         ("TitleSmall", TITLE_SMALL, 14., 20., 0.1, 500),
         ("BodyLarge", BODY_LARGE, 16., 24., 0.5, 400),
-        ("BodyMedium", BODY_MEDIUM, 14., 20., 0.2, 400),
+        ("BodyMedium", BODY_MEDIUM, 14., 20., 0.25, 400),
         ("BodySmall", BODY_SMALL, 12., 16., 0.4, 400),
         ("LabelLarge", LABEL_LARGE, 14., 20., 0.1, 500),
         ("LabelMedium", LABEL_MEDIUM, 12., 16., 0.5, 500),
@@ -27,7 +28,7 @@ fn type_scale_matches_androidx_tokens() {
             DISPLAY_LARGE_EMPHASIZED,
             57.,
             64.,
-            0.,
+            -0.25,
             500,
         ),
         (
@@ -99,7 +100,7 @@ fn type_scale_matches_androidx_tokens() {
             BODY_LARGE_EMPHASIZED,
             16.,
             24.,
-            0.15,
+            0.5,
             500,
         ),
         (

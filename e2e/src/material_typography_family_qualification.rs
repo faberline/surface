@@ -23,20 +23,21 @@ const SCROLL: &str = "typography-family-demo-scroll";
 const ARABIC: &str = "typography-family-demo-arabic";
 const TEXT: &str = "Aa 繁體中文 简体中文";
 
+// Values follow androidx TypeScaleTokens.kt (see crates/surface-material/src/typography.rs).
 // (role, size, line height, base tracking/weight, emphasized tracking/weight, Brand)
 type RoleTokens = (&'static str, f64, f64, f64, u64, f64, u64, bool);
 const ROLES: [RoleTokens; 15] = [
-    ("display-large", 57., 64., -0.2, 400, 0., 500, true),
+    ("display-large", 57., 64., -0.25, 400, -0.25, 500, true),
     ("display-medium", 45., 52., 0., 400, 0., 500, true),
     ("display-small", 36., 44., 0., 400, 0., 500, true),
     ("headline-large", 32., 40., 0., 400, 0., 500, true),
     ("headline-medium", 28., 36., 0., 400, 0., 500, true),
     ("headline-small", 24., 32., 0., 400, 0., 500, true),
     ("title-large", 22., 28., 0., 400, 0., 500, true),
-    ("title-medium", 16., 24., 0.2, 500, 0.15, 700, false),
+    ("title-medium", 16., 24., 0.15, 500, 0.15, 700, false),
     ("title-small", 14., 20., 0.1, 500, 0.1, 700, false),
-    ("body-large", 16., 24., 0.5, 400, 0.15, 500, false),
-    ("body-medium", 14., 20., 0.2, 400, 0.25, 500, false),
+    ("body-large", 16., 24., 0.5, 400, 0.5, 500, false),
+    ("body-medium", 14., 20., 0.25, 400, 0.25, 500, false),
     ("body-small", 12., 16., 0.4, 400, 0.4, 500, false),
     ("label-large", 14., 20., 0.1, 500, 0.1, 700, false),
     ("label-medium", 12., 16., 0.5, 500, 0.5, 700, false),

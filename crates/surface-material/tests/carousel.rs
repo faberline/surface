@@ -874,10 +874,11 @@ fn pagination_pointer_and_keyboard_navigation_do_not_activate_items() {
             .unwrap()
             .focus_target(id)
             .unwrap();
-        let press = KeyPress::new(key, Modifiers::default());
+        let press = KeyPress::new(key.clone(), Modifiers::default());
         assert!(runtime
             .accessibility_key(&target, &press, Event::Activate)
             .unwrap());
+        runtime.key_released(&key);
         assert_eq!(runtime.app().pages.last(), Some(&5));
         assert!(runtime.app().activations.is_empty());
     }

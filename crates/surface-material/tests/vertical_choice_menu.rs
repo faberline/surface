@@ -332,6 +332,7 @@ fn independent_checks_stay_open_and_keep_stable_art_and_focus() {
     assert!(runtime
         .accessibility_key(&focus, &space, Some(Event::Activate))
         .unwrap());
+    runtime.key_released(&Key::Space);
     render(&mut runtime, 720., 760.);
     assert!(runtime.app().open);
     assert_eq!(runtime.focused(), Some("check-recent"));

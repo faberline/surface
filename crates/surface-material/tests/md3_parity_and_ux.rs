@@ -822,14 +822,13 @@ fn select_opens_flips_near_bottom_supports_typeahead_checkmark_and_escape_restor
 }
 
 #[test]
-fn material_coverage_json_lists_40_complete_families() {
+fn material_coverage_json_lists_40_families_with_three_tracks() {
+    // The per-track status rules are checked by `cargo xtask coverage`.
     let raw = include_str!("../../../docs/material-coverage.json");
-    assert!(raw.contains("\"complete\": true"));
-    let count = raw.matches("\"status\": \"complete\"").count();
-    assert_eq!(
-        count, 40,
-        "expected 40 complete MD3 families in material-coverage.json"
-    );
+    for track in ["canvas_native", "canvas_web", "html"] {
+        let count = raw.matches(&format!("\"{track}\": {{")).count();
+        assert_eq!(count, 40, "expected 40 `{track}` records");
+    }
     assert!(raw.contains("\"id\": \"banner\""));
     assert!(raw.contains("\"id\": \"table\""));
     assert!(raw.contains("\"id\": \"select\""));

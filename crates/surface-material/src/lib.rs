@@ -68,6 +68,7 @@ mod select;
 pub mod shape;
 mod side_sheet;
 mod snackbar;
+mod snackbar_interaction;
 mod snackbar_motion;
 mod snackbar_state;
 mod split_button;
@@ -268,6 +269,7 @@ pub use side_sheet::{
     SideSheetStyle,
 };
 pub use snackbar::SnackbarOptions;
+pub use snackbar_interaction::{snackbar_is_held, SnackbarSwipe};
 pub use snackbar_motion::SnackbarMotion;
 pub use snackbar_state::{SnackbarDuration, SnackbarId, SnackbarQueue};
 pub use split_button::{
@@ -454,6 +456,13 @@ impl Theme {
     /// pointer, the same as the HTML `@media (pointer: coarse)` rule.
     pub fn with_coarse_pointer(mut self, coarse: bool) -> Self {
         self.coarse_pointer = Some(coarse);
+        self
+    }
+
+    /// Return a copy of this theme that follows the host's report. A setting
+    /// the host did not report stays as it is.
+    pub fn with_host_preferences(mut self, preferences: surface_app::HostPreferences) -> Self {
+        self.coarse_pointer = preferences.coarse_pointer.or(self.coarse_pointer);
         self
     }
 

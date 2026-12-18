@@ -16,10 +16,11 @@ use crate::{
 };
 use std::rc::Rc;
 use std::sync::Arc;
-use surface::{Color, FillContour, Node, PaintTransform, Role, TextAlignment};
+use surface::{Color, FillContour, Node, PaintTransform, Rect, Role, TextAlignment};
 
 pub(crate) type ContourPainter = Box<dyn Fn() -> FillContour>;
 pub(crate) type PaintTransformPainter = Box<dyn Fn() -> Option<PaintTransform>>;
+pub(crate) type SubtreeTransformPainter = Box<dyn Fn(Rect) -> Option<PaintTransform>>;
 
 #[derive(Clone, Copy)]
 pub(crate) enum SingleLineVerticalPlacement {
@@ -117,7 +118,7 @@ pub struct View<M> {
     modal_descendants_only: bool,
     modal_panel_opacity: Option<Box<dyn Fn() -> f32>>,
     modal_panel_transform: Option<PaintTransformPainter>,
-    subtree_transform: Option<PaintTransformPainter>,
+    subtree_transform: Option<SubtreeTransformPainter>,
     rare: Option<Box<Rare<M>>>,
 }
 /// The fields that few views set. A view allocates them on first use, so
@@ -343,9 +344,9 @@ impl<M> View<M> {
         self.protect_composition_on_press = true;
         self
     }
-    /// Ignore held Enter or Space repeats for this control's default press.
-    /// Focused key handlers and scoped shortcuts take precedence. Text
-    /// inputs keep their normal key behavior.
+    /// Ignore held Enter repeats for this control's default press. Space
+    /// activates once on release. Focused key handlers and scoped shortcuts
+    /// take precedence. Text inputs keep their normal key behavior.
     pub fn suppress_repeated_activation(mut self) -> Self {
         self.suppress_repeated_activation = true;
         self

@@ -437,12 +437,13 @@ async fn floating_pill_press(env: &Env, tab: &Tab) -> Result<()> {
     focus_stroke(&start, face, color, false)?;
     let corner = pill_probes(&start, face)?[2];
 
-    advance(tab, 46).await?;
+    // A touch ripple starts 150 ms after the first frame.
+    advance(tab, 196).await?;
     let early = Image::capture(env, tab, "floating-item-contact-early").await?;
     let [near, far, edge] = pill_probes(&early, face)?;
     check!(difference(near, baseline[0]) >= 5 && difference(far, baseline[1]) <= 4 && difference(edge, corner) <= 4,
         "the 46 ms ripple starts at touch contact and leaves the far side and clipped corner unchanged");
-    advance(tab, 300).await?;
+    advance(tab, 450).await?;
     let held = Image::capture(env, tab, "floating-item-contact-held").await?;
     let [near, far, edge] = pill_probes(&held, face)?;
     check!(
@@ -457,7 +458,7 @@ async fn floating_pill_press(env: &Env, tab: &Tab) -> Result<()> {
         json!({"type":"touchCancel","touchPoints":[]}),
     )
     .await?;
-    advance(tab, 500).await?;
+    advance(tab, 650).await?;
     runtime_focus(tab, &button).await?;
     let canceled = Image::capture(env, tab, "floating-item-contact-canceled").await?;
     focus_stroke(&canceled, face, color, false)?;

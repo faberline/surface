@@ -1,7 +1,7 @@
 //! Modal layers, dismissal and focus restoration.
 
 use super::{ModalDismissal, ModalInitialFocus, ModalLayer, View};
-use surface::{Node, PaintTransform};
+use surface::{Node, PaintTransform, Rect};
 
 impl<M> View<M> {
     /// Trap focus in this panel, dismiss on Escape/outside click, then restore focus.
@@ -83,6 +83,16 @@ impl<M> View<M> {
     pub fn paint_subtree_transform(
         mut self,
         transform: impl Fn() -> Option<PaintTransform> + 'static,
+    ) -> Self {
+        self.subtree_transform = Some(Box::new(move |_| transform()));
+        self
+    }
+
+    /// Like [`Self::paint_subtree_transform`]. The painter receives this
+    /// view's measured bounds in the current frame.
+    pub fn paint_subtree_transform_with_bounds(
+        mut self,
+        transform: impl Fn(Rect) -> Option<PaintTransform> + 'static,
     ) -> Self {
         self.subtree_transform = Some(Box::new(transform));
         self

@@ -16,6 +16,7 @@ jobs:
           tool: cargo-llvm-cov@0.9.4
       - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev
       - run: cargo xtask provenance
+      - run: cargo xtask coverage
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - name: Test remaining workspace crates with all features
@@ -92,6 +93,11 @@ jobs:
         id: chrome
         with:
           chrome-version: stable
+      - name: Run surface-elements.js probe (issue 446)
+        env:
+          CHROME: ${{ steps.chrome.outputs.chrome-path }}
+          CHROME_NO_SANDBOX: "1"
+        run: node scripts/elements-js-probe.mjs
       - name: Run surface-e2e
         env:
           SURFACE_CHROME: ${{ steps.chrome.outputs.chrome-path }}

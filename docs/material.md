@@ -1,13 +1,49 @@
 # Material components
 
 This record tracks the Material 3 catalog and its shared foundations.
-The [coverage file](material-coverage.json) records the 37 verified Canvas
-families; Phase 3B expands Canvas to full **40-family parity** with
-`surface-material-html` by adding `Banner`, `DataTable`, and `Select`.
+The [coverage file](material-coverage.json) records 40 families. Each family
+has a status for three tracks: Canvas native, Canvas web and HTML. See
+"Coverage record" below for what each status means. `Banner`, `DataTable`
+and `Select` have tests in the repo but no pinned run evidence yet.
 Shared interaction, density, motion, and keyboard rules across both Canvas
 and HTML live in the [MD3 UX Contract](md3-ux-contract.md). The broader
 completion contract also tracks Chinese text and IME support and the Core
 and Jet migration.
+
+## Coverage record
+
+[`material-coverage.json`](material-coverage.json) has one row for each of the
+40 families. A row has a `tracks` object with three tracks:
+
+- `canvas_native`: the Canvas library on a native window (macOS Metal).
+- `canvas_web`: the Canvas library in a browser (Chrome WebGPU).
+- `html`: `surface-material-html` and its Light-DOM elements.
+
+Each track has a `status`, a list of `evidence` and a `note`.
+
+| Status | Meaning |
+| --- | --- |
+| `complete` | Test files in the repo and a run pinned to a commit (a GitHub tree link with a 40-character SHA). |
+| `partial` | Test files in the repo, but no pinned run, or a run that covers only part of the track. |
+| `declared` | The code exists. The row cites no test file and no pinned run. |
+| `none` | No implementation on this track. |
+
+An `evidence` entry is a repo path that exists, or a pinned GitHub tree link.
+`cargo xtask coverage` checks this in CI (`scripts/check.sh` runs it too). It
+fails when:
+
+- a row links to a file that does not exist (`stitch_audit`, an evidence path,
+  or a relative Markdown link in a text field);
+- an evidence link is not pinned to a commit;
+- a track is `complete` without a repo test file and a pinned run;
+- a family has no `stitch_audit` link, or a track is missing.
+
+The top-level `not_run` list names what no run covers. It currently lists
+Safari, Firefox, live system contrast and Forced Colors, screen-reader speech,
+physical touch, and Windows and Linux hosts. Report these as "did not run".
+The HTML track is `partial` for every family: the repo has structural tests,
+and the Chromium end-to-end runs live in the `weave` repo and are not pinned
+here.
 
 ## Themes and state
 
@@ -46,13 +82,24 @@ exposes the generated color roles. The older fields remain available.
   Under `Auto`, desktop fine pointers use compact visual hit bounds (down to
   `28 dp`) to prevent mis-hits in dense toolbars, settings dialogs, and
   tables, while coarse touch pointers keep a `48 × 48 dp` accessible target.
-  Tell the theme the pointer kind with `Theme::with_coarse_pointer(bool)`.
+  Tell the theme the pointer kind with `Theme::with_coarse_pointer(bool)`,
+  or pass the host's report to `Theme::with_host_preferences`; see
+  [Host preferences](host-preferences.md).
   Without it, `Auto` treats `Density::Standard` as touch-first (`48 dp`) and
   denser scales as fine-pointer layouts. HTML uses
   `@media (pointer: coarse | fine | none)`.
 
 Buttons, choices and tabs use shared runtime state layers. A state layer
-paints translucent color over the component. Focus rings (`3 px` Secondary,
+paints translucent color over the component. Material alphas are hover 8 %
+(`20/255`), focus 10 % (`26/255`) and pressed 10 % (`26/255`). They come from
+the Compose Material 3 state-layer tokens (`StateTokens.kt`: hover 0.08,
+focus 0.10, pressed 0.10) and the material-web `--md-*-state-layer` opacities.
+They are `surface_material_tokens::components::state::{HOVER_ALPHA,
+FOCUS_ALPHA, PRESSED_ALPHA}`. Every Material builder that paints a state
+layer sets these alphas on its node. The `surface` crate default
+(`resolved_state_layer_alphas`: hover 20, focus 0, pressed 31) stays for
+non-Material nodes, because changing it would change their output. Material
+code must not rely on it. Focus rings (`3 px` Secondary,
 `2 px` offset) appear only on keyboard navigation (`:focus-visible` parity)
 and never stay sticky after pointer clicks on non-text controls. Shapes,
 elevation, motion and typography use shared Material foundations described below.
@@ -61,7 +108,7 @@ elevation, motion and typography use shared Material foundations described below
 
 Use `Theme::from_seed` to generate light or dark HCT color roles. `Theme::colors` exposes the result. `surface_material::shape` provides Material 3 corner tokens. `Theme::elevation` returns the ambient and key shadow layers for Levels 0–5. `MotionScheme` provides Standard and Expressive spring presets. Duration and easing use separate tokens.
 
-The runtime resolves hover, focus and press state layers and accepted pointer and keyboard (`Enter`/`Space`) ripples. Keep selection and error state in the application. Disabled controls stay inert and are not the same state as invalid controls. Shared focus and adaptive witnesses check keyboard movement, opener return, viewport changes and compact scrolling. The Material ledger's complete flag covers this catalog only; the broader contract also tracks Chinese text and IME work and the Core and Jet migration.
+The runtime resolves hover, focus and press state layers and accepted pointer and keyboard (`Enter`/`Space`) ripples. Keep selection and error state in the application. Disabled controls stay inert and are not the same state as invalid controls. A held `Enter` or `Space` activates once, and `Space` activates on release; see [Keyboard activation](keyboard.md). Shared focus and adaptive witnesses check keyboard movement, opener return, viewport changes and compact scrolling. The Material ledger's complete flag covers this catalog only; the broader contract also tracks Chinese text and IME work and the Core and Jet migration.
 
 The exact candidate passed 519 browser cases, 55 native screenshot triples and 21 Metal tests. Browser color and Reduce Motion settings are emulated; native color and motion inputs are labeled test injections. These runs do not prove live OS settings, physical touch, or spoken screen-reader output. [Evidence and reproduction details](https://github.com/faberline/surface/tree/719cafc57659641706b71b4b8d63abc6fb40623e/docs/evidence/md3/material-foundations-v01136-local).
 
@@ -127,14 +174,18 @@ Limits in shape support:
 `surface::TextStyle` constants. There are 15 base roles: Display, Headline,
 Title, Body and Label, each in Large, Medium and Small. Each has an
 `_EMPHASIZED` variant. The values come from `TypeScaleTokens.kt` in
-androidx-main. Surface follows androidx-main where it differs from older
-published M3 tables. Three letter spacings differ:
+androidx-main (`compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/`),
+which matches the material-web typescale tokens. Earlier Surface versions
+used three different letter spacings (Display Large -0.2, Title Medium 0.2,
+Body Medium 0.2). They were wrong. Issue #447 fixed them. The tests compare
+all 30 styles with the androidx-main values.
 
-| Role | Older M3 tables | androidx-main (Surface) |
-| --- | --- | --- |
-| `DISPLAY_LARGE` | -0.25 | -0.2 |
-| `BODY_MEDIUM` | 0.25 | 0.2 |
-| `TITLE_MEDIUM` | 0.15 | 0.2 |
+| Role | Letter spacing (dp) |
+| --- | --- |
+| `DISPLAY_LARGE` (and emphasized) | -0.25 |
+| `TITLE_MEDIUM` (and emphasized) | 0.15 |
+| `BODY_MEDIUM` (and emphasized) | 0.25 |
+| `BODY_LARGE_EMPHASIZED` | 0.5 |
 
 | Role | Size / line height | Weight |
 | --- | --- | --- |
@@ -483,6 +534,33 @@ optional focus target on any view kept for exit paint. Remove that view when
 `should_mount(false)` returns false. A replacement message starts its own
 track. The Gallery slides the message from and toward the lower edge and
 settles immediately with Reduce Motion.
+
+### Pause the timer and swipe to dismiss
+
+A timed Snackbar must not leave while the user reads or uses it. Surface
+pauses the timeout while a mouse pointer is over the panel, while focus is on
+one of its controls, or while a touch that started on it is held. The
+remaining time is kept, and the timeout resumes with that time.
+
+The application owns the queue, so it connects the two. In
+`animation_frame_with_press_detail`, call `snackbar_is_held` with the frame,
+the input and the Snackbar ID. Pass the answer to
+`SnackbarQueue::set_paused` before `expire`. A paused item has no
+`deadline`, so the host does not schedule a wake for it. The application
+must opt in to `observes_frame_input`, or pointer movement over the panel
+does not reach it.
+
+A horizontal swipe dismisses a Snackbar, in either direction. Keep one
+`SnackbarSwipe` for each presented message. Wrap the Snackbar view with
+`SnackbarSwipe::attach` and send each drag back to the application. Pass it
+to `SnackbarSwipe::apply` with the reported panel width. `apply` returns
+true when the swipe dismisses. Then do what the Close button and the timeout
+do: call `SnackbarQueue::dismiss` for that ID. The panel follows the
+pointer. A release past half of the width, or a fling of at least 400
+logical pixels per second in the drag direction, dismisses. A shorter or
+cancelled drag puts the panel back at once. The thresholds are the same as
+for the navigation drawer. A tap on the action or Close button still
+activates it.
 
 In the Gallery, Escape closes the current message and restores focus. Use
 the Snackbar action to apply its change. Close and Escape dismiss the message
@@ -3006,6 +3084,14 @@ Custom controls can use `Node::animate_interaction_corners` with
 active interaction corners as the target and uses the current shown corners
 when the target changes during a run.
 
+A ripple from a touch contact starts 150 ms after the contact is first
+drawn. A scroll that claims the contact in that time shows no ripple and no
+press tint. A tap that ends sooner starts the ripple at release, so it still
+shows. Mouse and keyboard ripples start at once. The delay follows
+material-web, so that scrolling a list does not flash its rows. Reduce
+Motion and hosts without a frame clock keep the steady press tint from the
+first frame, with no delay.
+
 For a custom ripple, add `Node::press_ripple(None)` to a named control
 with a press action. Use the style's state layer and the node's press
 alpha to set the ink. Pass the stable ID of a passive raster leaf to
@@ -3043,14 +3129,48 @@ reversal and Reduce Motion. Browser preferences are emulated, and the
 native test injects Reduce Motion. Neither proves an operating system
 preference notification.
 
+## Select accessibility
+
+`Theme::select` is exposed as a combobox with a listbox, on macOS and on the
+web. Keyboard and pointer behavior are the same as before, and the base
+roles stay `Button`, `Menu` and `MenuItem`. The accessibility projection
+reads an opt-in choice role instead:
+
+| Node | Exposed as | State |
+| --- | --- | --- |
+| Trigger | combobox, named by the field label | value = selected label, expanded, controls the open listbox |
+| Popup | listbox, named by the field label | |
+| Option | option | selected, disabled |
+
+While the list is open, Surface focus is on the active option. On macOS the
+accessibility focus is that option. On the web, DOM focus stays on the
+combobox and `aria-activedescendant` names the active option, as the WAI-ARIA
+select-only combobox pattern does. Keys pressed on the combobox act on the
+active option.
+
+A custom control opts in with `Node::combobox_semantics`,
+`Node::listbox_semantics` and `Node::option_semantics`. The listbox must be a
+sibling of the combobox. New choice roles are flags, not new `Role` variants,
+so code that matches on `Role` keeps compiling.
+
 ## Tabs
 
 Keep one selected stable ID and one `TabBarMotion` per bar in the app.
 Pass them to `Theme::tab_bar` with a unique bar ID and named items.
 Each item has its own stable tab and panel ID and sends one selection
 message. The app sets the selected ID when it accepts the message.
-Set `TabActivation::Manual` for panels that take time to open. Automatic
-activation loads the panel when arrow navigation moves focus.
+`TabActivation::Manual` is the default: arrow keys move focus, and `Enter`
+or `Space` selects. Use `TabActivation::Automatic` only when every panel can
+be shown at once; it selects when arrow navigation moves focus.
+
+The default stays `Manual` for three reasons:
+
+- WAI-ARIA APG recommends automatic activation only when panels display
+  without noticeable delay. The library cannot know that; the app can.
+- material-web has the same default. Its `md-tabs` selects on arrow focus
+  only with `auto-activate`, which is off by default.
+- A change of default would change what existing apps load and commit on an
+  arrow key.
 
 Use a fixed bar when each equal cell can keep its 48 dp minimum.
 Supply the width that the caller's layout gives the bar. Choose the
@@ -3222,10 +3342,10 @@ Chinese dialog editing, focus trapping/restoration, menus and responsive
 modal bounds. It also reads the live DOM export. The native smoke check
 presents two frames. It does not prove every native interaction or variant.
 
-The [coverage file](material-coverage.json) records the 37 verified baseline
-families and holds a record for each of the 11 foundations; `Banner`,
-`DataTable`, and `Select` expand the catalog to 40/40 families in Phase 3B
-alongside `material-gallery` density/motion controls and token parity tests.
+The [coverage file](material-coverage.json) records 37 families with pinned
+run evidence and holds a record for each of the 11 foundations. `Banner`,
+`DataTable` and `Select` complete the 40 families as `partial` (repo tests
+only), alongside `material-gallery` density/motion controls and token parity tests.
 The current verified evidence is macOS Metal and Chrome with Apple WebGPU. It
 does not prove live operating system settings, physical touch, spoken
 screen-reader output, or Windows and Linux hosts. See

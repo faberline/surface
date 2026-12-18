@@ -28,6 +28,7 @@ mod frame_input;
 mod frame_paint;
 mod gesture_input;
 mod grid_navigation;
+mod host_preferences;
 mod key_stroke;
 mod keys;
 mod layout_report;
@@ -49,6 +50,7 @@ mod slider;
 mod slider_pair;
 mod snapshot;
 mod split_pane;
+mod touch_fling;
 mod touch_scroll;
 #[cfg(feature = "devtools")]
 pub mod trace;
@@ -87,6 +89,7 @@ pub use frame_input::{
     FrameInput, FramePress, FramePressPhase, InputAnimationUpdate, TouchContact,
 };
 pub use gesture_input::{GesturePhase, MagnifyInput, ScrollInput};
+pub use host_preferences::{HostPreferences, TextDirection};
 pub use key_stroke::{KeyOutcome, KeyStroke};
 pub use keys::{Key, KeyPress, Modifiers, Shortcut, TextAction};
 pub use layout_report::{LayoutReport, NodeGeometry};
@@ -111,7 +114,7 @@ pub use split_pane::{SplitAxis, SplitPane, SplitPaneState};
 use view::binding::Binding;
 use view::{
     ContourPainter, KeyFocusInput, KeyFocusNavigationHandler, ModalInitialFocus,
-    PaintTransformPainter, PlaceholderPresentation, SingleLineVerticalPlacement,
+    PlaceholderPresentation, SingleLineVerticalPlacement, SubtreeTransformPainter,
 };
 pub use view::{ModalDismissal, View, ViewLifetime};
 pub use virtual_list::{

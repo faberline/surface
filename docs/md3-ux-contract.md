@@ -241,11 +241,12 @@ All interactive controls share the exact state-layer opacities defined in
     `:focus` for pointer-clickable buttons, segments, tabs, chips, or menu
     items). Clicking a button with a mouse triggers only Pressed (`10%`) +
     corner morph and leaves **no sticky focus ring** after pointer release.
-  - **Canvas**: Focus-ring painting checks the runtime focus modality
-    (`FocusModality::Keyboard` vs `FocusModality::Pointer`). Pointer presses on
-    non-text controls never paint a persistent focus ring after release;
-    pressing `Tab` or arrow keys switches modality to keyboard and displays the
-    ring immediately. Text inputs (`TextField`, `Search`, `ScrollField` edit
+  - **Canvas**: Focus-ring painting checks one flag on the live DOM,
+    `keyboard_focus_visible` (`Dom::set_keyboard_focus_visible` in
+    `crates/surface/src/microdom.rs`; `surface-app` sets it). There is no
+    `FocusModality` type. A pointer press clears the flag, so non-text controls
+    paint no persistent focus ring after release. `Tab`, arrow keys and
+    assistive focus set it again and the ring shows at once. Text inputs (`TextField`, `Search`, `ScrollField` edit
     mode) always show their active focus indicator on pointer click because
     keyboard typing immediately follows.
 

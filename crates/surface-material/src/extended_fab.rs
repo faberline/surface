@@ -149,6 +149,7 @@ impl Theme {
         } else {
             button
                 .on_press(content.on_press)
+                .suppress_repeated_activation()
                 .accessible_activation()
                 .protect_composition_on_press()
                 .cursor(CursorStyle::Pointer)
