@@ -215,3 +215,25 @@ fn the_anchor_is_the_original_slot_and_survives_a_layout_reset() {
     tick(&mut motion, Some(0.), false, true, &ITEMS);
     assert_eq!(motion.anchor(), None);
 }
+
+#[test]
+fn reordered_actions_keep_their_own_pose_and_new_ids_do_not_inherit_it() {
+    let mut motion = FabMenuMotion::new(false);
+    tick(&mut motion, Some(0.), true, false, &ITEMS);
+    tick(&mut motion, Some(120.), true, false, &ITEMS);
+    let start = motion.item(0);
+    let last = motion.item(5);
+    assert_ne!(start, last);
+    let ids = ["nearest", "new", "first"];
+    let changed = tick(&mut motion, Some(120.), true, false, &ids);
+    assert!(changed.rebuild);
+    assert_eq!(motion.item(0), last);
+    assert_eq!(motion.item(2), start);
+    let new = motion.item(1);
+    assert_eq!((new.width, new.opacity), (0., 0.));
+    tick(&mut motion, Some(1200.), true, false, &ids);
+    assert_eq!(motion.visible_items(), 3.);
+    tick(&mut motion, None, false, false, &[]);
+    assert_eq!(motion.visible_items(), 0.);
+    assert!(!motion.items_present());
+}

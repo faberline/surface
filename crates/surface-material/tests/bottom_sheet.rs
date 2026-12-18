@@ -205,6 +205,7 @@ struct ControlledSheet {
     text_scale: f32,
     main_presses: u32,
     covered_presses: u32,
+    colors: Option<surface_app::SystemContrastColors>,
     detached: bool,
     available_width: Option<f32>,
 }
@@ -219,6 +220,7 @@ impl ControlledSheet {
             text_scale: 1.,
             main_presses: 0,
             covered_presses: 0,
+            colors: None,
             detached: false,
             available_width: None,
         }
@@ -318,12 +320,18 @@ impl Application for ControlledSheet {
             on_toggle: ControlledMessage::Toggle,
             on_dismiss: ControlledMessage::Close,
         };
+        if !self.detached && self.colors.is_none() && self.available_width.is_none() {
+            return self.theme.bottom_sheet_layout(options, self.state, content);
+        }
         let placement = if self.detached {
             BottomSheetPlacement::DesktopDetached
         } else {
             BottomSheetPlacement::Attached
         };
         let options = options.with_placement(placement);
+        let options = self
+            .colors
+            .map_or(options, |colors| options.with_system_colors(colors));
         let options = self
             .available_width
             .map_or(options, |width| options.with_available_width(width));
@@ -672,5 +680,33 @@ fn clipped_height_leaves_controls_reachable_and_scrolls_the_wrapped_title() {
         assert!(controlled_bounds(&runtime, "controlled-title").y < title.y);
         assert_eq!(controlled_bounds(&runtime, "controlled-handle"), handle);
         assert_eq!(controlled_bounds(&runtime, "controlled-close"), close);
+    }
+}
+
+#[test]
+fn forced_sheet_keeps_a_visible_boundary_and_a_live_close_action_without_a_width_hint() {
+    let pair = surface_app::SystemColorPair {
+        background: Color::rgb(17, 32, 60),
+        foreground: Color::rgb(233, 222, 255),
+    };
+    for presentation in [
+        BottomSheetPresentation::Standard,
+        BottomSheetPresentation::Modal,
+    ] {
+        let mut app = ControlledSheet::new(presentation);
+        app.colors = Some(surface_app::SystemContrastColors::new(pair, pair, pair));
+        app.available_width = Some(f32::NAN);
+        let mut rt = Runtime::new(app).unwrap();
+        rt.render(800., 640., &mut WrappingMetrics).unwrap();
+        rt.activate("open-sheet").unwrap();
+        rt.render(800., 640., &mut WrappingMetrics).unwrap();
+        let face = rt.dom().get(rt.dom().by_id("controlled").unwrap()).unwrap();
+        assert_eq!(face.style().background, pair.background);
+        assert_eq!(face.style().border_color, pair.foreground);
+        assert_eq!(face.style().border_width, 1.);
+        assert_eq!(controlled_bounds(&rt, "controlled").width, 640.);
+        assert!(rt.activate("controlled-close").unwrap());
+        assert_eq!(rt.app().state, BottomSheetState::Closed);
+        assert_eq!(rt.focused(), Some("open-sheet"));
     }
 }

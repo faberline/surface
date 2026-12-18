@@ -7,8 +7,8 @@
 use surface::{Rect, TextMeasurer, TextStyle};
 use surface_app::{Application, Event, Key, KeyPress, Modifiers, Runtime, View};
 use surface_material::{
-    CommandMenuEntry, CommandMenuItem, Density, MenuAtOptions, MenuTypeahead, SelectMeasurement,
-    SelectOption, SelectOptions, SharedMenuTypeahead, Theme,
+    CommandMenuEntry, CommandMenuItem, Density, MenuAtOptions, MenuTypeahead, MenuTypeaheadItem,
+    SelectMeasurement, SelectOption, SelectOptions, SharedMenuTypeahead, Theme,
 };
 
 struct Metrics;
@@ -44,8 +44,11 @@ enum Kind {
     CommandAtFocusOnly,
     /// `command_menu_at_with_typeahead_state`, caller-owned buffer.
     CommandAtState,
+    /// Full trigger rectangle supplied by a separate view.
+    TriggerOverlay,
     /// `menu_at` with caller-built item views.
     MenuAt,
+    MenuAtState,
     /// `select_with_typeahead`.
     Select,
     /// `select`, focus-only per-ID buffer without a callback.
@@ -124,6 +127,25 @@ impl Application for App {
                     focus,
                     Msg::Dismiss,
                 ),
+                Kind::TriggerOverlay => t.command_menu_overlay_with_typeahead_state(
+                    options
+                        .with_preferred_width(220.)
+                        .with_density(Density::Standard),
+                    surface_material::MenuAnchor::from_rect(
+                        Rect::new(10., 5., 90., 30.),
+                        Rect::new(0., 0., 320., 240.),
+                    ),
+                    entries(),
+                    &self.state,
+                    focus,
+                    Msg::Dismiss,
+                ),
+                Kind::MenuAtState => t.menu_at_with_typeahead_state(
+                    options,
+                    ITEMS.map(|(id, label)| t.menu_item(id, label, false, Msg::Pick(id))),
+                    &self.state,
+                    Msg::Dismiss,
+                ),
                 Kind::MenuAt => t.menu_at_with_options(
                     options,
                     ITEMS.map(|(id, label)| t.menu_item(id, label, false, Msg::Pick(id))),
@@ -189,6 +211,96 @@ fn open(kind: Kind) -> Runtime<App> {
 }
 
 #[test]
+fn shortcuts_do_not_extend_the_typeahead_deadline() {
+    let items = ITEMS.map(|(id, label)| MenuTypeaheadItem {
+        id,
+        label,
+        disabled: false,
+    });
+    let mut search = MenuTypeahead::default().with_timeout_ms(50);
+    assert_eq!(search.timeout_ms(), 50);
+    assert_eq!(search.push_char('D', 100, &items, None), Some("duplicate"));
+    let shift = Modifiers {
+        shift: true,
+        ..Modifiers::default()
+    };
+    for press in [
+        KeyPress::new(
+            Key::Character("c".into()),
+            Modifiers {
+                meta: true,
+                ..Modifiers::default()
+            },
+        ),
+        KeyPress::new(
+            Key::Character("e".into()),
+            Modifiers {
+                alt: true,
+                ..Modifiers::default()
+            },
+        ),
+        KeyPress::new(Key::Home, shift),
+        KeyPress::new(Key::End, shift),
+        KeyPress::new(Key::Character("\n".into()), Modifiers::default()),
+    ] {
+        assert_eq!(search.handle_key(&press, 125, &items, None), None);
+        assert_eq!(search.buffer(), "d");
+    }
+    assert!(search.is_active(150));
+    assert!(!search.is_active(151));
+    assert_eq!(search.push_char('e', 151, &items, None), Some("edit"));
+    assert_eq!(search.push_char('z', 152, &items, None), None);
+    assert_eq!(search.push_char('d', 204, &[], None), None);
+}
+
+#[test]
+fn empty_context_menus_keep_escape_without_a_focus_target() {
+    struct Menu {
+        with_search: bool,
+        open: bool,
+    }
+    impl Application for Menu {
+        type Message = ();
+        fn update(&mut self, _: ()) {
+            self.open = false;
+        }
+        fn view(&self) -> View<()> {
+            let theme = Theme::dark();
+            let menu = self.open.then(|| {
+                let options = MenuAtOptions::new("empty", "Actions", (6., 6.));
+                if self.with_search {
+                    theme.command_menu_at_with_typeahead(
+                        options,
+                        [],
+                        |_| panic!("no entry to focus"),
+                        (),
+                    )
+                } else {
+                    theme.command_menu_at(options, [], ())
+                }
+            });
+            theme.page(menu)
+        }
+    }
+    for with_search in [false, true] {
+        let mut rt = Runtime::new(Menu {
+            with_search,
+            open: true,
+        })
+        .unwrap();
+        rt.render(320., 240., &mut Metrics).unwrap();
+        assert!(rt.dom().by_id("empty").is_some());
+        for key in [Key::Home, Key::End, Key::Character("a".into())] {
+            rt.key(&KeyPress::new(key, Modifiers::default())).unwrap();
+            assert!(rt.app().open);
+        }
+        assert!(rt.dispatch(Event::Cancel).unwrap());
+        assert!(!rt.app().open);
+        assert!(rt.dom().by_id("empty").is_none());
+    }
+}
+
+#[test]
 fn command_menu_at_multi_char_typeahead_survives_rerender() {
     let mut rt = open(Kind::CommandAt);
     key(&mut rt, "d");
@@ -200,6 +312,29 @@ fn command_menu_at_multi_char_typeahead_survives_rerender() {
         "500 ms buffer lost across rebuild"
     );
     assert_eq!(rt.app().focus_messages, 2);
+}
+
+#[test]
+fn a_tall_overlay_uses_the_full_trigger_and_keeps_keyboard_state() {
+    let mut rt = open(Kind::TriggerOverlay);
+    // A point instead of the trigger would leave enough space to open to
+    // its right. Keep the menu below the button and scroll its contents.
+    let expected = Rect::new(10., 39., 220., 193.);
+    assert_eq!(bounds(&rt, "menu"), expected);
+    key(&mut rt, "d");
+    key(&mut rt, "e");
+    assert_eq!(rt.focused(), Some("delete"));
+    assert_eq!(bounds(&rt, "menu"), expected);
+    let escape = surface_app::KeyStroke::new(Some(Key::Escape), Modifiers::default());
+    let outcome = rt.key_stroke(&escape, || None).unwrap();
+    assert!(matches!(
+        outcome,
+        surface_app::KeyOutcome::Dispatch(Event::Cancel)
+    ));
+    rt.dispatch(Event::Cancel).unwrap();
+    rt.render(800., 600., &mut Metrics).unwrap();
+    assert_eq!(rt.focused(), Some("trigger"));
+    assert!(rt.dom().by_id("menu").is_none());
 }
 
 #[test]
@@ -318,4 +453,29 @@ fn menu_at_without_viewport_flips_inside_the_runtime_viewport() {
             "menu did not follow the resize: {r:?}"
         );
     }
+}
+
+#[test]
+fn a_shared_buffer_on_caller_built_items_keeps_the_prefix_and_ignores_shortcuts() {
+    let mut rt = open(Kind::MenuAtState);
+    key(&mut rt, "d");
+    assert_eq!(rt.focused(), Some("duplicate"));
+    rt.key(&KeyPress::new(
+        Key::Character("x".into()),
+        Modifiers {
+            meta: true,
+            ..Modifiers::default()
+        },
+    ))
+    .unwrap();
+    assert_eq!(rt.app().state.borrow().buffer(), "d");
+    rt.wake().unwrap();
+    rt.render(800., 600., &mut Metrics).unwrap();
+    key(&mut rt, "e");
+    assert_eq!(rt.focused(), Some("delete"));
+    assert_eq!(rt.app().state.borrow().buffer(), "de");
+    assert_eq!(rt.app().focus_messages, 0);
+    assert!(rt.app().open);
+    rt.dispatch(Event::Cancel).unwrap();
+    assert_eq!(rt.focused(), Some("trigger"));
 }

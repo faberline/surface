@@ -585,3 +585,98 @@ fn save_flushes_pending_wheel_but_never_accepts_an_unreleased_drag() {
     assert_eq!(input(&mut state, TimeInputEvent::Cancel), Dismiss);
     assert_eq!(state.column(Minute).offset, 9.);
 }
+
+#[test]
+fn invalid_wheel_and_drag_samples_do_not_change_the_draft_or_start_animation() {
+    let mut state = picker(
+        Some(time(8, 45)),
+        ClockFormat::TwelveHour,
+        TimeScrollMode::Scroll,
+    );
+    let before = state.column(Minute);
+    for (delta_y, row_height) in [
+        (f32::NAN, 48.),
+        (0., 48.),
+        (1., f32::INFINITY),
+        (1., 0.),
+        (1., -12.),
+    ] {
+        let request = Event::Wheel {
+            field: Minute,
+            delta_y,
+            row_height,
+            now_ms: Some(10.),
+        };
+        assert_eq!(state.apply(request, false), NoEffect);
+        assert_eq!(state.column(Minute), before);
+    }
+    for (delta_y, height) in [(f32::NAN, 48.), (2., 0.), (2., f32::NAN)] {
+        drag(
+            &mut state,
+            Minute,
+            TimeScrollDrag::Move { delta_y },
+            height,
+            false,
+        );
+        assert_eq!(state.column(Minute), before);
+    }
+    assert!(!state.advance(Some(50.), false).request_next);
+    assert_eq!(state.input().validation().candidate(), Some(time(8, 45)));
+}
+
+#[test]
+fn stale_tap_and_out_of_order_frames_do_not_leave_wheels_in_preview() {
+    let mut state = picker(
+        Some(time(8, 45)),
+        ClockFormat::TwelveHour,
+        TimeScrollMode::Scroll,
+    );
+    drag(
+        &mut state,
+        Minute,
+        TimeScrollDrag::Move { delta_y: -48. },
+        48.,
+        true,
+    );
+    assert_eq!(state.column(Minute).preview, Some(46));
+    drag(
+        &mut state,
+        Minute,
+        TimeScrollDrag::Tap { value: 47 },
+        48.,
+        true,
+    );
+    assert_eq!(state.column(Minute).preview, None);
+    assert_eq!(state.column(Minute).selected, Some(45));
+    wheel(&mut state, Minute, 48., Some(100.));
+    assert_eq!(state.column(Minute).preview, Some(46));
+    assert!(!state.advance(Some(80.), true).request_next);
+    assert_eq!(state.column(Minute).selected, Some(46));
+    assert_eq!(state.column(Minute).preview, None);
+    assert_eq!(state.input().validation().candidate(), Some(time(8, 46)));
+}
+
+#[test]
+fn an_unfit_picker_retains_the_editor_and_a_clockless_wheel_steps_once() {
+    let session = TimeInputSession::new(
+        Some(time(9, 15)),
+        ClockFormat::TwentyFourHour,
+        TimeInputLocale::new("AM", "PM", ":"),
+    );
+    let mut state = TimeScrollState::new(session, TimeScrollMode::Scroll, false);
+    assert_eq!(state.mode(), TimeScrollMode::Input);
+    state.apply(Event::Show(TimeScrollMode::Scroll), true);
+    state.apply(Event::SetScrollFits(false), true);
+    assert_eq!(state.mode(), TimeScrollMode::Input);
+    state.apply(Event::SetScrollFits(true), true);
+    state.apply(Event::Show(TimeScrollMode::Scroll), true);
+    assert_eq!(state.mode(), TimeScrollMode::Scroll);
+    for (delta, expected) in [(1., 16), (-1., 15)] {
+        wheel(&mut state, Minute, delta, None);
+        state.apply(Event::Show(TimeScrollMode::Scroll), true);
+        assert!(!state.advance(None, false).request_next);
+        assert_eq!(state.column(Minute).selected, Some(expected));
+        assert_eq!(state.column(Minute).preview, None);
+        assert!(!state.advance(None, false).rebuild);
+    }
+}

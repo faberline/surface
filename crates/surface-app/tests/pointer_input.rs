@@ -409,3 +409,121 @@ fn removing_captured_node_sends_raw_cancel() {
         }))
     ));
 }
+
+#[test]
+fn a_captured_pointer_uses_the_latest_drawn_rectangle_across_reflow() {
+    #[derive(Default)]
+    struct Reflow(Vec<PointerInput>);
+    impl Application for Reflow {
+        type Message = PointerInput;
+        fn update(&mut self, event: PointerInput) {
+            self.0.push(event);
+        }
+        fn view(&self) -> View<PointerInput> {
+            let width = match self.0.len() {
+                0 => 200.,
+                1 => 100.,
+                _ => 140.,
+            };
+            let area = View::new(
+                Node::new(Role::Group, "Canvas").id("canvas").styled(
+                    Style::column()
+                        .width(Length::Px(width))
+                        .height(Length::Px(80.)),
+                ),
+            )
+            .on_pointer_input(Some);
+            View::new(Node::new(Role::Window, "Viewport").styled(Style::column().padding(12.)))
+                .children([area])
+        }
+    }
+    let mut rt = Runtime::new(Reflow::default()).unwrap();
+    let down = Some(PointerButton::Primary);
+    let mods = Modifiers {
+        alt: true,
+        ..Default::default()
+    };
+    for (draw, phase, button, point, expected) in [
+        (true, PointerPhase::Down, down, (16., 18.), 200.),
+        (true, PointerPhase::Move, None, (200., 20.), 100.),
+        // The view now requests 140px, but the last frame still shows 100px.
+        (false, PointerPhase::Move, None, (201., 21.), 100.),
+        (true, PointerPhase::Up, None, (210., 25.), 140.),
+    ] {
+        if draw {
+            rt.render(224., 120., &mut Metrics).unwrap();
+        }
+        assert!(rt
+            .dispatch_pointer_input(input(phase, button, point, mods, 2))
+            .unwrap());
+        let event = rt.app().0.last().unwrap();
+        assert_eq!(event.phase, phase);
+        assert_eq!(event.position, point);
+        assert_eq!(event.modifiers, mods);
+        assert_eq!(event.button, down);
+        assert_eq!(event.bounds, Rect::new(12., 12., expected, 80.));
+        assert_eq!(
+            event.click_count,
+            if phase == PointerPhase::Down { 2 } else { 0 }
+        );
+    }
+    assert_eq!(rt.app().0.len(), 4);
+    assert!(!rt
+        .try_pointer_input(input(PointerPhase::Cancel, None, (0., 0.), mods, 0))
+        .unwrap());
+}
+
+#[test]
+fn missing_button_information_can_finish_a_contact_without_synthesizing_a_click() {
+    for (start, end) in [
+        (None, Some(PointerButton::Secondary)),
+        (Some(PointerButton::Middle), None),
+        (None, None),
+    ] {
+        let mut rt = Runtime::new(App::default()).unwrap();
+        rt.render(340., 240., &mut Metrics).unwrap();
+        let mut send = |phase, b| {
+            rt.try_pointer_input(input(phase, b, (25., 30.), Modifiers::default(), 1))
+                .unwrap()
+        };
+        assert!(send(PointerPhase::Down, start));
+        assert!(send(PointerPhase::Up, end));
+        assert!(!send(PointerPhase::Cancel, None));
+        let [Msg::Raw(first), Msg::Raw(last)] = rt.app().log.as_slice() else {
+            panic!("expected one raw contact")
+        };
+        assert_eq!((first.phase, first.button), (PointerPhase::Down, start));
+        assert_eq!((last.phase, last.button), (PointerPhase::Up, end.or(start)));
+    }
+}
+
+#[test]
+fn viewport_resize_cancels_capture_once_and_prevents_release_outside_the_new_target() {
+    let mut rt = Runtime::new(App::default()).unwrap();
+    rt.render(340., 240., &mut Metrics).unwrap();
+    let contact = |phase, point| {
+        input(
+            phase,
+            Some(PointerButton::Primary),
+            point,
+            Modifiers::default(),
+            1,
+        )
+    };
+    assert!(rt
+        .dispatch_pointer_input(contact(PointerPhase::Down, (25., 30.)))
+        .unwrap());
+    for width in [300., 280.] {
+        rt.render(width, 240., &mut Metrics).unwrap();
+    }
+    assert!(!rt
+        .try_pointer_input(contact(PointerPhase::Up, (260., 50.)))
+        .unwrap());
+    let [Msg::Raw(press), Msg::Raw(cancel)] = rt.app().log.as_slice() else {
+        panic!("expected a cancelled contact")
+    };
+    assert_eq!(press.phase, PointerPhase::Down);
+    assert_eq!(cancel.phase, PointerPhase::Cancel);
+    assert_eq!(cancel.bounds, press.bounds);
+    assert_eq!(cancel.button, press.button);
+}

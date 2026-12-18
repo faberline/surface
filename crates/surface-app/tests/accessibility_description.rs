@@ -539,3 +539,85 @@ fn devtools_exposes_grid_state_and_text_reference_through_the_existing_methods()
         }
     }
 }
+
+#[test]
+fn a_dialog_uses_only_a_visible_nonempty_enabled_descendant_heading() {
+    #[derive(Clone, Copy, Debug)]
+    enum Dialog {
+        Valid,
+        Text,
+        Blank,
+        Disabled,
+        HiddenHeading,
+        HiddenContainer,
+        Sibling,
+    }
+    impl Application for Dialog {
+        type Message = ();
+        fn update(&mut self, (): ()) {}
+        fn view(&self) -> View<()> {
+            let style = |hidden| {
+                let base = Style::column()
+                    .width(Length::Px(160.))
+                    .height(Length::Px(40.));
+                if hidden {
+                    base.fixed(Insets {
+                        left: Length::Px(-240.),
+                        ..Default::default()
+                    })
+                } else {
+                    base
+                }
+            };
+            let role = if matches!(self, Self::Text) {
+                Role::Text
+            } else {
+                Role::Heading
+            };
+            let title = View::new(
+                Node::new(role, "Title")
+                    .id("title")
+                    .text(if matches!(self, Self::Blank) {
+                        "  "
+                    } else {
+                        "Details"
+                    })
+                    .disabled(matches!(self, Self::Disabled))
+                    .styled(style(matches!(self, Self::HiddenHeading))),
+            );
+            let dialog = View::new(
+                Node::new(Role::Dialog, "Fallback")
+                    .id("dialog")
+                    .dialog_labelled_by_heading("title")
+                    .styled(style(matches!(self, Self::HiddenContainer))),
+            );
+            let root = View::new(Node::new(Role::Window, "Window"));
+            if matches!(self, Self::Sibling) {
+                root.children([title, dialog])
+            } else {
+                root.children([dialog.children([title])])
+            }
+        }
+    }
+    for case in [
+        Dialog::Valid,
+        Dialog::Text,
+        Dialog::Blank,
+        Dialog::Disabled,
+        Dialog::HiddenHeading,
+        Dialog::HiddenContainer,
+        Dialog::Sibling,
+    ] {
+        let mut rt = Runtime::new(case).unwrap();
+        rt.render(320., 200., &mut Metrics).unwrap();
+        let frame = rt.accessibility_frame().unwrap();
+        let dialog = rt.dom().by_id("dialog").unwrap();
+        let title = rt.dom().by_id("title").unwrap();
+        assert_eq!(
+            frame.dialog_heading_target(dialog),
+            matches!(case, Dialog::Valid).then_some(title),
+            "{case:?}"
+        );
+        assert_eq!(frame.node(dialog).unwrap().node.name(), "Fallback");
+    }
+}

@@ -459,3 +459,67 @@ fn overlapping_forced_selection_uses_highlight_text_for_each_clipped_preedit_und
         }
     }
 }
+
+#[test]
+fn invalid_display_overrides_cannot_change_text_geometry_or_authored_state() {
+    let mut dom = MicroDom::new(Node::new(Role::Window, "Editor"));
+    let style = Style::column()
+        .width(Length::Px(160.))
+        .height(Length::Px(44.));
+    let label = dom
+        .append(
+            dom.root(),
+            Node::new(Role::Text, "Label")
+                .text("Name")
+                .styled(style.clone()),
+        )
+        .unwrap();
+    let field = dom
+        .append(
+            dom.root(),
+            Node::new(Role::TextInput, "Name").text("Ada").styled(style),
+        )
+        .unwrap();
+    let snapshot = serde_json::to_vec(&dom.snapshot()).unwrap();
+    let layout = LayoutEngine::default()
+        .compute(&dom, 220., 120., &mut Metrics)
+        .unwrap();
+    let compile = |dom: &MicroDom| DisplayList::compile(dom, &layout, None);
+    let original = compile(&dom);
+    dom.set_presented_text_paint_bounds(label, Rect::new(8., 5., 120., 32.))
+        .unwrap();
+    dom.set_presented_text_input_viewport(field, Rect::new(12., 3., 90., 34.))
+        .unwrap();
+    let displayed = compile(&dom);
+    assert_ne!(displayed, original);
+    for invalid in [
+        Rect::new(f32::NAN, 0., 10., 10.),
+        Rect::new(0., 0., 0., 8.),
+        Rect::new(0., 0., 8., 0.),
+    ] {
+        dom.set_presented_text_paint_bounds(label, invalid).unwrap();
+        dom.set_presented_text_input_viewport(field, invalid)
+            .unwrap();
+    }
+    dom.set_presented_text_input_viewport(field, Rect::new(-1., 0., 8., 10.))
+        .unwrap();
+    dom.set_presented_text_input_top_inset(field, f32::INFINITY)
+        .unwrap();
+    for (offset, width) in [(f32::NAN, 10.), (3., f32::INFINITY), (-1., 10.), (3., 0.)] {
+        dom.set_presented_text_input_horizontal_bounds(field, offset, width)
+            .unwrap();
+    }
+    // Even valid overrides for the wrong role must not touch the display copy.
+    let rect = Rect::new(2., 3., 10., 11.);
+    dom.set_presented_text_paint_bounds(field, rect).unwrap();
+    dom.set_presented_text_input_viewport(label, rect).unwrap();
+    dom.set_presented_text_input_horizontal_bounds(label, 1., 2.)
+        .unwrap();
+    dom.set_presented_text_input_horizontal_inset(label, 5.)
+        .unwrap();
+    dom.set_presented_text_input_top_inset(label, 6.).unwrap();
+    dom.set_presented_text_input_alignment(label, Some(TextAlignment::Right))
+        .unwrap();
+    assert_eq!(compile(&dom), displayed);
+    assert_eq!(serde_json::to_vec(&dom.snapshot()).unwrap(), snapshot);
+}

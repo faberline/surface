@@ -69,9 +69,10 @@ Line numbers are from `origin/main` at `aff5844`.
 | Paint attribution | `surface`: `DisplayList::compile_attributed` returns the list plus a parallel owner list of node ids. `PaintOp` and its JSON stay unchanged. |
 | CLI and MCP client | New binary crate `surface-devtools`. Not xtask, because external apps need it. |
 
-Trace hooks sit in `Runtime` (`crates/surface-app/src/lib.rs`: `flush`,
-`rebuild`, `render`, `dispatch`), not in `Host`. `Host::input` is not the
-only input path. Web text input calls `Runtime::dispatch` directly
+Trace hooks sit in `Runtime`. Within `crates/surface-app/src`,
+`runtime.rs` covers flush and rebuild, `runtime/render.rs` covers frame
+compilation and `runtime/dispatch.rs` covers dispatch.
+Web text input calls `Runtime::dispatch` directly
 (`crates/surface-platform/src/web_input.rs:28`). Cut and reduced-motion
 also bypass it (`keyboard.rs:114`, `motion.rs:65`).
 

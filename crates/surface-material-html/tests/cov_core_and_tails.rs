@@ -802,3 +802,85 @@ fn remaining_error_and_roving_paths_across_extended_families() {
         .is_none()
     );
 }
+
+#[test]
+fn selection_controls_reject_unlabelled_or_unaddressable_form_fields() {
+    for (id, name, label) in [
+        ("bad id", "plan", "Plan"),
+        ("valid", "  ", "Plan"),
+        ("valid", "plan", "\t"),
+    ] {
+        assert!(switch(SwitchOptions::<Plain>::new(id, name, label)).is_none());
+        assert!(radio(RadioOptions::<Plain>::new(id, name, "basic", label)).is_none());
+        assert!(
+            select(SelectOptions::<Plain>::new(id, name, label).option("basic", "Basic")).is_none()
+        );
+        let group = RadioGroupOptions::<Plain>::new(id, name, label)
+            .option(RadioOption::new("basic", "basic", "Basic"));
+        assert!(radio_group(group).is_none());
+    }
+    for (value, label) in [("", "Premium"), ("premium", " ")] {
+        let options = RadioGroupOptions::<Plain>::new("plans", "plan", "Plan")
+            .option(RadioOption::new("basic", "basic", "Basic"))
+            .option(RadioOption::new("premium", value, label));
+        assert!(
+            radio_group(options).is_none(),
+            "a partial group would change the available choices"
+        );
+    }
+}
+
+#[test]
+fn navigation_requires_labelled_landmarks_and_valid_destinations() {
+    for (id, label, child, title) in [
+        ("nav links", "Main", "home", "Home"),
+        ("links", "  ", "home", "Home"),
+        ("links", "Main", "bad link", "Home"),
+        ("links", "Main", "home", " "),
+    ] {
+        let entry = || NavDestination::new(child, title, href("/"), MaterialSymbol::Home);
+        assert!(nav_rail(NavRailOptions::<Plain>::new(id, label).destination(entry())).is_none());
+        let drawer =
+            NavDrawerOptions::<Plain>::new(id, label).section(NavDrawerSection::new([entry()]));
+        assert!(nav_drawer(drawer).is_none());
+    }
+    let tree = app_scaffold(AppScaffoldOptions::<Plain>::new(
+        "content",
+        slot("Main content"),
+    ))
+    .unwrap();
+    validate_tree(&tree).unwrap();
+    let html = render_node(&tree);
+    assert!(html.contains("<main"));
+    assert!(html.contains("Main content"));
+    assert!(!html.contains("sm-scaffold__top-bar"));
+    assert!(!html.contains("sm-scaffold__nav"));
+}
+
+#[test]
+fn blank_feedback_and_incomplete_data_attributes_do_not_render() {
+    assert!(chip(ChipOptions::<Plain>::new("filter", " ")).is_none());
+    assert!(chip_group(ChipGroupOptions::<Plain>::new("filters", " ").chip(slot("One"))).is_none());
+    assert!(banner(BannerOptions::<Plain>::new("banner", "\n ")).is_none());
+    assert!(snackbar(SnackbarOptions::<Plain>::new("bad id", "Saved")).is_none());
+    assert!(badge::<Plain>(BadgeOptions::dot().data("data-", "n")).is_none());
+    let valid = badge::<Plain>(BadgeOptions::dot().data("data-test_1", "v")).unwrap();
+    assert!(render_node(&valid).contains(r#"data-test_1="v""#));
+}
+
+#[test]
+fn equality_detects_changes_to_the_tag_attributes_listener_and_content() {
+    use surface_material_html::Event;
+    let build = |tag, label, action, text| {
+        Element::<TestHost>::new(tag)
+            .attr("aria-label", label)
+            .event(Event::Click, action)
+            .text(text)
+    };
+    let save = build("button", "Save file", "save", "Save");
+    assert_eq!(save, build("button", "Save file", "save", "Save"));
+    assert_ne!(save, build("a", "Save file", "save", "Save"));
+    assert_ne!(save, build("button", "Save copy", "save", "Save"));
+    assert_ne!(save, build("button", "Save file", "save_copy", "Save"));
+    assert_ne!(save, build("button", "Save file", "save", "Save now"));
+}

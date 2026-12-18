@@ -665,3 +665,50 @@ fn system_colors_cover_floating_and_web_keyboard_focus_and_disabled() {
     );
     assert!(node(&a, TRIGGER).is_disabled());
 }
+
+#[test]
+fn dragging_off_a_pill_or_cancelling_a_forced_trigger_never_activates_the_menu() {
+    let mut rt = fixture(Demo {
+        open: true,
+        ..Demo::default()
+    });
+    let face = "item-0-face";
+    let b = bounds(&rt, face);
+    let (x, y) = (b.x + b.width / 2., b.y + b.height / 2.);
+    rt.dispatch(Event::PointerMove { x, y }).unwrap();
+    settle(&mut rt, 64.);
+    assert_eq!(
+        node(&rt, face).box_shadow_layers(),
+        rt.app().theme().elevation(Elevation::Level4)
+    );
+    rt.dispatch(Event::PointerDown { x, y }).unwrap();
+    settle(&mut rt, 128.);
+    assert_eq!(
+        node(&rt, face).box_shadow_layers(),
+        rt.app().theme().elevation(Elevation::Level3)
+    );
+    rt.dispatch(Event::PointerUp { x: 1., y: 1. }).unwrap();
+    settle(&mut rt, 192.);
+    assert!(rt.app().open);
+    assert!(rt.app().activated.is_none());
+
+    let mut rt = Runtime::new(Demo {
+        forced: true,
+        ..Demo::default()
+    })
+    .unwrap();
+    settle(&mut rt, 0.);
+    let b = bounds(&rt, TRIGGER);
+    let (x, y) = (b.x + b.width / 2., b.y + b.height / 2.);
+    rt.dispatch(Event::PointerMove { x, y }).unwrap();
+    paint(&mut rt, 64.);
+    assert!(rt.dom().by_id("fab-menu-trigger-state-layer").is_some());
+    rt.dispatch(Event::PointerDown { x, y }).unwrap();
+    settle(&mut rt, 80.);
+    assert!(rt.dom().by_id("fab-menu-trigger-ripple").is_some());
+    rt.cancel_pointer().unwrap();
+    settle(&mut rt, 160.);
+    assert!(rt.dom().by_id("fab-menu-trigger-ripple").is_none());
+    assert!(!rt.app().open);
+    assert!(rt.app().activated.is_none());
+}

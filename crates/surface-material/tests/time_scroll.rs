@@ -79,9 +79,18 @@ impl App {
         app
     }
 
+    fn picker_viewport(&self) -> Rect {
+        let mut viewport = self.viewport;
+        if self.presentation == TimeInputPresentation::Inline {
+            // Theme::page reserves 28 dp on both sides of the inline content.
+            viewport.width = (viewport.width - 56.).max(0.);
+        }
+        viewport
+    }
+
     fn fits(&self) -> bool {
         time_scroll_layout(
-            self.viewport.width,
+            self.picker_viewport().width,
             self.viewport.height,
             self.scale,
             self.clock,
@@ -177,7 +186,7 @@ impl Application for App {
                     locale: locale(),
                     direction: LayoutDirection::RightToLeft,
                     presentation: self.presentation,
-                    viewport: self.viewport,
+                    viewport: self.picker_viewport(),
                     disabled: self.disabled,
                     restore_focus_to: Some(OPEN),
                 },
@@ -708,4 +717,189 @@ fn system_scroll_keeps_lane_and_adjustable_selection() {
         state(&runtime).input().validation().candidate(),
         Some(time(9, 8))
     );
+}
+
+#[test]
+fn scroll_layout_constrains_typography_and_reflows_controls_on_narrow_screens() {
+    use ClockFormat::{TwelveHour, TwentyFourHour};
+    use TimeInputPresentation::{Inline, Modal};
+    let layout = |w, h, scale| time_scroll_layout(w, h, scale, TwelveHour, Inline);
+    for (w, h, scale) in [
+        (f32::NAN, 600., 1.),
+        (400., f32::INFINITY, 1.),
+        (180., 600., 1.),
+        (800., 900., 4.),
+    ] {
+        assert!(layout(w, h, scale).is_none());
+    }
+    assert_eq!(layout(400., 600., f32::NAN), layout(400., 600., 1.));
+    let scaled = layout(480., 600., 1.4).unwrap();
+    assert!(scaled.row_height > layout(480., 600., 1.).unwrap().row_height);
+    for clock in [TwelveHour, TwentyFourHour] {
+        let plan = time_scroll_layout(240., 600., 1., clock, Inline).unwrap();
+        assert!(plan.inline_toggle_below);
+        assert_eq!(plan.period_below, clock == TwelveHour);
+        assert!(plan.content_width <= 240.);
+        let mut app = App::new(Inline, clock, 1.);
+        app.viewport.width = 240. + 56.;
+        let rt = start(app);
+        let hour = visible_rect(&rt, HOUR);
+        let keyboard = visible_rect(&rt, "picker-use-input");
+        assert!(keyboard.y >= hour.y + hour.height);
+        assert!(keyboard.x >= 28. && keyboard.x + keyboard.width <= 268.);
+        if clock == TwelveHour {
+            let am = visible_rect(&rt, "picker-am");
+            assert!(am.y >= hour.y + hour.height);
+        }
+    }
+    let modal = time_scroll_layout(280., 640., 1., TwelveHour, Modal).unwrap();
+    assert!(modal.period_below);
+    assert!(!modal.inline_toggle_below);
+    let wider = time_scroll_layout(320., 640., 1., TwelveHour, Modal).unwrap();
+    assert!(!wider.period_below);
+}
+
+#[test]
+fn disabled_modal_focuses_cancel_and_never_exposes_an_adjustable_wheel() {
+    let mut app = App::new(TimeInputPresentation::Modal, ClockFormat::TwelveHour, 1.);
+    app.disabled = true;
+    app.forced = true;
+    let mut rt = start(app);
+    open(&mut rt);
+    assert_eq!(rt.focused(), Some("picker-cancel"));
+    for part in [HOUR, MINUTE] {
+        let id = rt.dom().by_id(part).unwrap();
+        assert!(rt
+            .accessibility_frame()
+            .unwrap()
+            .adjustment_target(id)
+            .is_none());
+    }
+    assert!(rt.activate("picker-cancel").unwrap());
+    draw(&mut rt);
+    assert!(rt.app().state.is_none());
+    assert_eq!(rt.app().commits, 0);
+}
+
+#[test]
+fn horizontal_motion_across_a_wheel_cancels_without_accepting_a_neighbor() {
+    let mut rt = start(App::new(
+        TimeInputPresentation::Inline,
+        ClockFormat::TwentyFourHour,
+        1.,
+    ));
+    let wheel = visible_rect(&rt, MINUTE);
+    let x = wheel.x + wheel.width * 0.5;
+    let y = wheel.y + wheel.height * 0.5;
+    rt.dispatch(Event::PointerDown { x, y }).unwrap();
+    rt.dispatch(Event::PointerMove {
+        x: x + 45.,
+        y: y + 18.,
+    })
+    .unwrap();
+    rt.dispatch(Event::PointerUp {
+        x: x + 70.,
+        y: y + 30.,
+    })
+    .unwrap();
+    draw(&mut rt);
+    assert_eq!(state(&rt).column(TimeField::Minute).preview, None);
+    assert_eq!(
+        state(&rt).input().validation().candidate(),
+        Some(time(9, 7))
+    );
+    assert_eq!(rt.app().commits, 0);
+}
+
+#[test]
+fn a_declined_shift_arrow_must_not_adjust_the_wheel_in_the_opposite_direction() {
+    let mut rt = start(App::new(
+        TimeInputPresentation::Inline,
+        ClockFormat::TwentyFourHour,
+        1.,
+    ));
+    projected_focus(&mut rt, HOUR);
+    let hour = |rt: &Runtime<App>| {
+        node(rt, HOUR)
+            .accessibility_adjustable()
+            .unwrap()
+            .value
+            .unwrap()
+    };
+    let initial = hour(&rt);
+    let id = rt.dom().by_id(HOUR).unwrap();
+    let target = rt.accessibility_frame().unwrap().focus_target(id).unwrap();
+    for (key, edit) in [
+        (Key::ArrowUp, EditKey::Up),
+        (Key::ArrowDown, EditKey::Down),
+        (Key::Home, EditKey::Home),
+        (Key::End, EditKey::End),
+    ] {
+        let shifted = KeyPress::new(
+            key,
+            Modifiers {
+                shift: true,
+                ..Modifiers::default()
+            },
+        );
+        let fallback = Event::Edit {
+            key: edit,
+            extend: true,
+            by_word: false,
+        };
+        let handled = rt.accessibility_key(&target, &shifted, fallback).unwrap();
+        draw(&mut rt);
+        assert_eq!(hour(&rt), initial);
+        assert_eq!(rt.focused(), Some(HOUR));
+        assert!(!handled);
+    }
+    projected_key(&mut rt, HOUR, Key::ArrowUp, edit(EditKey::Up));
+    assert_eq!(hour(&rt), initial - 1.);
+    projected_key(&mut rt, HOUR, Key::ArrowDown, edit(EditKey::Down));
+    assert_eq!(hour(&rt), initial);
+}
+
+#[test]
+fn an_invalid_typed_minute_stays_unset_and_announces_the_error_until_corrected() {
+    use surface_material::TimeInputEvent;
+    let mut app = App::new(
+        TimeInputPresentation::Inline,
+        ClockFormat::TwentyFourHour,
+        1.,
+    );
+    app.forced = true;
+    let mut rt = start(app);
+    for event in [
+        TimeScrollEvent::Show(TimeScrollMode::Input),
+        TimeScrollEvent::Input(TimeInputEvent::Edit(TimeField::Minute, "67".into())),
+        TimeScrollEvent::Input(TimeInputEvent::Confirm),
+        TimeScrollEvent::Show(TimeScrollMode::Scroll),
+    ] {
+        rt.apply(Message::Picker(event)).unwrap();
+        draw(&mut rt);
+    }
+    let minute = node(&rt, MINUTE).accessibility_adjustable().unwrap();
+    assert_eq!(minute.value, None);
+    assert_eq!(minute.value_text.as_deref(), Some("無效的時間"));
+    assert_eq!(state(&rt).input().raw(TimeField::Minute), "67");
+    assert_eq!(rt.app().saved, time(9, 7));
+    assert_eq!(rt.app().commits, 0);
+
+    rt.apply(Message::Picker(TimeScrollEvent::Pick {
+        field: TimeField::Minute,
+        value: 59,
+    }))
+    .unwrap();
+    draw(&mut rt);
+    let corrected = node(&rt, MINUTE).accessibility_adjustable().unwrap();
+    assert_eq!(corrected.value, Some(59.));
+    assert_eq!(corrected.value_text.as_deref(), Some("59"));
+    assert_eq!(state(&rt).input().displayed_error(TimeField::Minute), None);
+    assert_eq!(rt.app().commits, 0);
+    rt.apply(Message::Picker(TimeScrollEvent::Input(
+        TimeInputEvent::Confirm,
+    )))
+    .unwrap();
+    assert_eq!(rt.app().saved, time(9, 59));
+    assert_eq!(rt.app().commits, 1);
 }

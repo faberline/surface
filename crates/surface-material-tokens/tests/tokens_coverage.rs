@@ -453,3 +453,29 @@ fn all_40_component_family_metrics_respect_density_clamps() {
         }
     }
 }
+
+#[test]
+fn dynamic_palettes_use_only_seed_rgb_and_keep_the_requested_contrast() {
+    for dark in [false, true] {
+        for contrast in [
+            ContrastLevel::Standard,
+            ContrastLevel::Medium,
+            ContrastLevel::High,
+        ] {
+            let expected = ColorScheme::from_seed_with_contrast(0x0548ea, dark, contrast);
+            for alpha in [0, 127, 255] {
+                let seed = Rgba::new(5, 72, 234, alpha);
+                assert_eq!(ColorScheme::from_rgba(seed, dark, contrast), expected);
+            }
+        }
+    }
+}
+
+#[test]
+fn custom_density_steps_keep_their_authored_order_and_fractional_sizes() {
+    let curve = surface_material_tokens::density::DensityCurve::new(56., 52., 49.5, 46.);
+    assert_eq!(
+        Density::ALL.map(|density| curve.at(density)),
+        [56., 52., 49.5, 46.]
+    );
+}

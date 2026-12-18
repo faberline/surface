@@ -144,3 +144,60 @@ fn letters_cycle_within_the_current_menu_without_activating_or_taking_ime_text()
     assert!(!rt.key(&key(Key::Character("名".into()))).unwrap());
     assert_eq!(rt.focused(), Some("copy"));
 }
+
+#[test]
+fn held_arrows_and_modified_navigation_do_not_reopen_or_activate_a_menu() {
+    let mut rt = runtime(true);
+    assert!(rt.key(&key(Key::ArrowDown).with_repeat(true)).unwrap());
+    assert_eq!(rt.app().opens, 0);
+    for (extend, by_word) in [(true, false), (false, true)] {
+        assert!(!rt
+            .dispatch(Event::Edit {
+                key: EditKey::Down,
+                extend,
+                by_word
+            })
+            .unwrap());
+    }
+    assert_eq!(rt.focused(), Some("open"));
+    assert_eq!(rt.app().opens, 0);
+    assert!(rt.key(&key(Key::ArrowDown)).unwrap());
+    assert_eq!(rt.app().opens, 1);
+    for input in ["", "1", "Éd", "字串", "Z"] {
+        assert!(
+            !rt.key(&key(Key::Character(input.into()))).unwrap(),
+            "{input:?}"
+        );
+        assert_eq!(rt.focused(), Some("copy"));
+    }
+    assert_eq!(rt.app().choices, 0);
+}
+
+#[test]
+fn a_disclosure_or_already_open_trigger_never_borrows_the_closed_menu_shortcut() {
+    struct Button(Node, usize);
+    impl Application for Button {
+        type Message = ();
+        fn update(&mut self, (): ()) {
+            self.1 += 1;
+        }
+        fn view(&self) -> View<()> {
+            View::new(Node::new(Role::Window, "Test")).children([View::new(
+                self.0.clone().id("trigger"),
+            )
+            .on_press(())
+            .menu_keyboard_navigation()])
+        }
+    }
+    for node in [
+        Node::new(Role::Checkbox, "Toggle"),
+        Node::new(Role::Button, "Details").disclosure_expanded(false),
+        Node::new(Role::Button, "Commands").menu_expanded(true),
+    ] {
+        let mut rt = Runtime::new(Button(node, 0)).unwrap();
+        rt.dispatch(Event::FocusNext { reverse: false }).unwrap();
+        assert_eq!(rt.focused(), Some("trigger"));
+        assert!(!rt.key(&key(Key::ArrowUp)).unwrap());
+        assert_eq!(rt.app().1, 0);
+    }
+}

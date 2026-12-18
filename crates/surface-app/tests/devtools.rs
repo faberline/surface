@@ -755,3 +755,58 @@ mod parity {
         serde_json::to_string(&sort(serde_json::from_str(line).unwrap())).unwrap()
     }
 }
+
+#[test]
+fn activation_reports_a_failed_rebuild_without_installing_a_partial_tree() {
+    #[derive(Default)]
+    struct Demo {
+        broken: bool,
+    }
+    impl Application for Demo {
+        type Message = bool;
+        fn update(&mut self, broken: bool) {
+            self.broken = broken;
+        }
+        fn view(&self) -> View<bool> {
+            let button = View::new(Node::new(Role::Button, "Update").id("update")).on_press(true);
+            let label = |id| View::new(Node::new(Role::Text, "Status").id(id));
+            let children = if self.broken {
+                vec![button, label("duplicate"), label("duplicate")]
+            } else {
+                vec![button, label("saved")]
+            };
+            View::new(Node::new(Role::Window, "App")).children(children)
+        }
+    }
+    let mut app = Runtime::new(Demo::default()).unwrap();
+    app.render(320., 240., &mut Metrics).unwrap();
+    let reply = app.execute_devtools(Request {
+        v: VERSION,
+        id: 37,
+        method: "Action.activate".into(),
+        params: json!({"id":"update"}),
+    });
+    assert_eq!(reply.id, 37);
+    assert!(!reply.ok);
+    assert!(reply.result.is_none());
+    let error = reply.error.unwrap();
+    assert_eq!(error.code, ErrorCode::ActionFailed);
+    assert!(
+        error.message.contains("duplicate stable ID: duplicate"),
+        "{}",
+        error.message
+    );
+    assert!(app.dom().by_id("saved").is_some());
+    assert!(app.dom().by_id("duplicate").is_none());
+
+    app.apply(false).unwrap();
+    app.render(320., 240., &mut Metrics).unwrap();
+    let query = app.execute_devtools(Request {
+        v: VERSION,
+        id: 38,
+        method: "DOM.query".into(),
+        params: json!({"id":"saved"}),
+    });
+    assert!(query.ok);
+    assert_eq!(query.id, 38);
+}

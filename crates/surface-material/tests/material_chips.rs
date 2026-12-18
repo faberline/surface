@@ -771,3 +771,86 @@ fn filter_changes_only_when_authored_and_elevates_the_face_on_hover() {
     assert_eq!(checked(&runtime), Some(true));
     assert_eq!(bounds(&runtime, "chip-leading").width, 18.);
 }
+
+#[test]
+fn disabled_avatar_dims_each_pixel_without_modifying_the_shared_asset() {
+    let mut rt = Runtime::new(Model {
+        kind: Kind::Input,
+        leading: true,
+        split: true,
+        disabled: true,
+        ..Model::default()
+    })
+    .unwrap();
+    let display = paint(&mut rt, &mut TextSystem::default());
+    let image = display
+        .ops()
+        .iter()
+        .find_map(|op| match op {
+            ExtendedPaintOp::Raster(r) => Some(r.image()),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(image.rgba8(), [30, 20, 10, 97, 60, 50, 40, 19]);
+    assert_eq!(rt.app().asset.rgba8(), [30, 20, 10, 255, 60, 50, 40, 50]);
+    assert!(!image.shares_pixels(&rt.app().asset));
+    assert!(rt.activate("chip").is_err());
+    assert!(rt.activate("chip-remove").is_err());
+}
+
+#[test]
+fn chip_validation_keeps_each_action_named_and_rejects_avatars_on_assists() {
+    let theme = Theme::light();
+    let m = Model::default();
+    let opts = m.options(240.);
+    for options in [
+        ChipOptions { id: " ", ..opts },
+        ChipOptions {
+            label: "\n",
+            ..opts
+        },
+    ] {
+        assert!(theme.chip_with_options(options, m.content()).is_none());
+    }
+    // An absent override uses the visible text. A remove action needs its own name.
+    assert!(theme
+        .chip_with_options(
+            ChipOptions {
+                accessible_name: Some(" "),
+                ..opts
+            },
+            m.content()
+        )
+        .is_some());
+    let assist = ChipContent::Assist {
+        style: ChipStyle::Flat,
+        leading: Some(ChipLeading::Avatar(&m.asset)),
+        message: Action::Body,
+    };
+    assert!(theme.chip_with_options(opts, assist).is_none());
+    for body in [None, Some(Action::Body)] {
+        let item = ChipContent::Input {
+            leading: None,
+            selected: false,
+            body,
+            remove: ChipRemove {
+                accessible_name: " ",
+                message: Action::Remove,
+            },
+        };
+        assert!(theme.chip_with_options(opts, item).is_none());
+    }
+    let filter = || ChipContent::Filter {
+        style: ChipStyle::Flat,
+        leading: Some(ChipLeading::Image(&m.asset)),
+        selected: true,
+        show_checkmark: false,
+        message: Action::Body,
+        trailing: None,
+    };
+    for text_scale in [0., f32::MAX, 1.] {
+        assert!(theme
+            .chip_with_options(ChipOptions { text_scale, ..opts }, filter())
+            .is_some());
+    }
+}

@@ -237,3 +237,85 @@ fn drag_offset_and_page_offset_clamp_and_handle_zero_travel() {
     // track_len == thumb_len returns start_offset.
     assert_eq!(drag_offset(123., 10., 50., 20., 20., 800.), 123.);
 }
+
+#[test]
+fn invalid_sizing_and_exhausted_tracks_never_emit_empty_bars() {
+    let (dom, scroller) = scroller_dom(100., 80., 300., 400., 0., 0.);
+    let layout = compute(&dom);
+    for (thickness, min_thumb) in [
+        (f32::INFINITY, 24.),
+        (0., 24.),
+        (10., f32::NAN),
+        (10., -1.),
+        (100., 24.),
+    ] {
+        let metrics = ScrollbarMetrics {
+            thickness,
+            min_thumb,
+            ..Default::default()
+        };
+        assert_eq!(scrollbar_layout(&dom, &layout, scroller, metrics), None);
+    }
+    for (width, height) in [(0., 80.), (100., 0.)] {
+        let mut collapsed = layout.clone();
+        collapsed.nodes[scroller.index()].bounds = Rect::new(0., 0., width, height);
+        assert_eq!(
+            scrollbar_layout(&dom, &collapsed, scroller, ScrollbarMetrics::default()),
+            None
+        );
+    }
+    let (dom, scroller) = scroller_dom(14., 40., 300., 40., 42., 0.);
+    let horizontal = scrollbar_layout(&dom, &compute(&dom), scroller, ScrollbarMetrics::default())
+        .unwrap()
+        .horizontal
+        .unwrap();
+    assert_eq!(horizontal.track, horizontal.thumb);
+    assert_eq!(horizontal.offset, 42.);
+}
+
+#[test]
+fn invalid_pointer_samples_and_page_metrics_preserve_the_clamped_offset() {
+    let (dom, scroller) = scroller_dom(100., 200., 100., 1000., 0., 50.);
+    let metrics = ScrollbarMetrics::default();
+    let bar = scrollbar_layout(&dom, &compute(&dom), scroller, metrics)
+        .unwrap()
+        .vertical
+        .unwrap();
+    assert_eq!(
+        page_offset(
+            Bar {
+                offset: f32::INFINITY,
+                ..bar
+            },
+            true,
+            metrics
+        ),
+        800.
+    );
+    assert_eq!(
+        page_offset(
+            Bar {
+                viewport: f32::NAN,
+                ..bar
+            },
+            true,
+            metrics
+        ),
+        50.
+    );
+    assert_eq!(
+        page_offset(
+            bar,
+            false,
+            ScrollbarMetrics {
+                page_fraction: f32::NAN,
+                ..metrics
+            }
+        ),
+        50.
+    );
+    assert_eq!(drag_offset(50., 0., 20., f32::NAN, 40., 800.), 50.);
+    assert_eq!(drag_offset(f32::INFINITY, 0., 20., 200., 40., 800.), 800.);
+    assert_eq!(drag_offset(50., f32::NAN, 20., 200., 40., 800.), 50.);
+    assert_eq!(drag_offset(50., 0., 20., 200., 40., f32::INFINITY), 50.);
+}

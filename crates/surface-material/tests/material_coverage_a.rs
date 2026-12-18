@@ -759,22 +759,33 @@ impl Application for FsApp {
                 LayoutDirection::LeftToRight
             },
         };
-        let modal = self
-            .theme
-            .full_screen_dialog_with_motion_and_display_contrast(
+        let body = View::new(
+            Node::new(Role::Group, "Body").styled(Style::column().height(Length::Px(120.))),
+        );
+        let transition = FullScreenDialogTransition {
+            open: self.open,
+            anchor: self.anchor,
+            motion: &self.motion,
+        };
+        let modal = match self.contrast {
+            DisplayContrast::Normal => self.theme.full_screen_dialog_with_motion(
                 opts,
-                View::new(
-                    Node::new(Role::Group, "Body").styled(Style::column().height(Length::Px(120.))),
-                ),
+                body,
                 FsMsg::Close,
                 FsMsg::Save,
-                FullScreenDialogTransition {
-                    open: self.open,
-                    anchor: self.anchor,
-                    motion: &self.motion,
-                },
-                self.contrast,
-            );
+                transition,
+            ),
+            contrast => self
+                .theme
+                .full_screen_dialog_with_motion_and_display_contrast(
+                    opts,
+                    body,
+                    FsMsg::Close,
+                    FsMsg::Save,
+                    transition,
+                    contrast,
+                ),
+        };
         View::new(Node::new(Role::Window, "FS")).children(std::iter::once(fab).chain(modal))
     }
 }
@@ -828,5 +839,75 @@ fn full_screen_dialog_motion_extended_paint_forced_and_invalid_viewport() {
         rt.set_time(1030.);
         rt.render_extended(400., 600., &mut FixedMetrics).unwrap();
         assert!(rt.dom().by_id("fs").is_some());
+    }
+}
+
+#[test]
+fn dialog_reversal_reuses_the_clipped_shell_but_restores_input_immediately() {
+    use surface::{ExtendedDisplayList, ExtendedPaintOp};
+    fn transform(display: &ExtendedDisplayList) -> Option<surface::PaintTransform> {
+        display.ops().iter().find_map(|op| match op {
+            ExtendedPaintOp::BeginTransformGroup { transform } => Some(*transform),
+            _ => None,
+        })
+    }
+    for contrast in [DisplayContrast::Normal, forced_contrast()] {
+        let mut rt = Runtime::new(FsApp {
+            theme: Theme::light(),
+            open: false,
+            rtl: false,
+            contrast,
+            anchor: None,
+            motion: FullScreenDialogMotion::default(),
+            saved: 0,
+        })
+        .unwrap();
+        let frame = |rt: &mut Runtime<FsApp>, now| {
+            rt.set_time(now);
+            rt.render_extended(400., 600., &mut FixedMetrics).unwrap()
+        };
+        // Settle the launcher geometry before requesting an open transition.
+        frame(&mut rt, 0.);
+        frame(&mut rt, 16.);
+        let bounds = rect_of(&rt, "fab");
+        let measured = AnimationFrame {
+            dom: rt.dom(),
+            layout: rt.computed(),
+            now_ms: Some(16.),
+            reduced_motion: false,
+        };
+        for radius in [-1., f32::NAN, f32::INFINITY] {
+            assert!(FullScreenDialogAnchor::measured(
+                &measured,
+                "fab",
+                radius,
+                Color::rgb(0, 0, 0)
+            )
+            .is_none());
+        }
+        rt.activate("fab").unwrap();
+        let start = frame(&mut rt, 32.);
+        assert_eq!(transform(&start).unwrap().clip, bounds);
+        assert_eq!(rt.focused(), Some("fs-action"));
+        let mid = frame(&mut rt, 102.);
+        let active = transform(&mid).unwrap();
+        assert!(active.clip.width > bounds.width && active.clip.width < 400.);
+        assert!(active.radius > 0. && active.radius < 16.);
+        assert!(mid.ops().iter().any(|op| matches!(op,
+            ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.points().len() > 4
+                && (path.rect().width - active.clip.width).abs() < 0.01
+                && (path.rect().height - active.clip.height).abs() < 0.01
+        )));
+        rt.apply(FsMsg::Close).unwrap();
+        let outgoing = frame(&mut rt, 102.);
+        assert_eq!(transform(&outgoing), Some(active));
+        assert_eq!(rt.focused(), Some("fab"));
+        assert!(rt.activate("fs-action").is_err());
+        assert_eq!(rt.app().saved, 0);
+        rt.set_reduced_motion(true);
+        let done = frame(&mut rt, 118.);
+        assert!(transform(&done).is_none());
+        assert!(rt.dom().by_id("fs").is_none());
+        assert!(rt.dom().by_id("fs-transform-layer").is_none());
     }
 }

@@ -33,6 +33,7 @@ struct App {
     disabled: bool,
     legacy: bool,
     hits: usize,
+    palette: SystemContrastColors,
 }
 impl Application for App {
     type Message = ();
@@ -41,7 +42,7 @@ impl Application for App {
     }
     fn view(&self) -> View<()> {
         let theme = Theme::light();
-        let contrast = DisplayContrast::Forced(colors());
+        let contrast = DisplayContrast::Forced(self.palette);
         let fab = if self.legacy {
             theme.fab_with_display_contrast(
                 "fab",
@@ -85,6 +86,7 @@ fn forced_button_pair_edge_shadows_and_activation() {
                 disabled,
                 legacy,
                 hits: 0,
+                palette: colors(),
             })
             .unwrap();
             let display = runtime.render_extended(400., 400., &mut Metrics).unwrap();
@@ -116,5 +118,39 @@ fn forced_button_pair_edge_shadows_and_activation() {
             runtime.dispatch(Event::PointerUp { x, y }).unwrap();
             assert_eq!(runtime.app().hits, usize::from(!disabled));
         }
+    }
+}
+
+#[test]
+fn both_disabled_fab_glyphs_fall_back_to_the_host_button_ink() {
+    let mut palette = colors();
+    palette.disabled_text = None;
+    let expected = Color(220, 210, 200, 97);
+    for legacy in [true, false] {
+        let mut rt = Runtime::new(App {
+            palette,
+            legacy,
+            disabled: true,
+            hits: 0,
+        })
+        .unwrap();
+        let frame = rt.render_extended(400., 400., &mut Metrics).unwrap();
+        let id = rt.dom().by_id("fab").unwrap();
+        if legacy {
+            let face = rt.dom().children(id).next().unwrap();
+            let glyph = rt.dom().children(face).next().unwrap();
+            assert_eq!(rt.dom().get(glyph).unwrap().style().foreground, expected);
+        } else {
+            assert!(frame
+                .ops()
+                .iter()
+                .any(|op| matches!(op,ExtendedPaintOp::FillPath(fill) if fill.color()==expected)));
+        }
+        assert!(rt
+            .accessibility_frame()
+            .unwrap()
+            .activation_target(id)
+            .is_none());
+        assert_eq!(rt.app().hits, 0);
     }
 }

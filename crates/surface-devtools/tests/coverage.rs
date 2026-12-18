@@ -331,6 +331,59 @@ fn execute_follow_handles_events_stop_timeout_protocol_error_and_client_error() 
 }
 
 #[test]
+fn trace_follow_unsubscribes_when_a_poll_ends_at_the_deadline() {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    struct LastPoll {
+        calls: Rc<RefCell<Vec<String>>>,
+        blank_line: bool,
+        polled: bool,
+    }
+
+    impl Connection for LastPoll {
+        fn call(&mut self, request: &Request) -> Result<Reply, ClientError> {
+            self.calls.borrow_mut().push(request.method.clone());
+            Ok(Reply::ok(request.id, json!({})))
+        }
+
+        fn read_event_line(&mut self, timeout: Duration) -> Result<Option<String>, ClientError> {
+            assert!(!self.polled, "polled again after the deadline");
+            self.polled = true;
+            // Consume the whole remaining poll budget. A blank line takes the
+            // loop back to its deadline check. An idle poll checks it in place.
+            std::thread::sleep(timeout + Duration::from_millis(1));
+            Ok(self.blank_line.then(String::new))
+        }
+    }
+
+    let dir = write_session_file("127.0.0.1:1", "tok");
+    let path = dir.path().join("session.json").display().to_string();
+    for blank_line in [false, true] {
+        let calls = Rc::new(RefCell::new(Vec::new()));
+        let mut out = Vec::new();
+        let mut err = Vec::new();
+        let code = run_with(
+            &strings(&["trace", "follow", "--timeout-ms", "10"]),
+            Some(path.clone()),
+            &mut std::io::empty(),
+            &mut out,
+            &mut err,
+            &mut |_| {
+                Ok(Box::new(LastPoll {
+                    calls: Rc::clone(&calls),
+                    blank_line,
+                    polled: false,
+                }))
+            },
+        );
+        assert_eq!(code, 0);
+        assert!(out.is_empty() && err.is_empty());
+        assert_eq!(*calls.borrow(), ["Trace.subscribe", "Trace.unsubscribe"]);
+    }
+}
+
+#[test]
 fn native_tcp_covers_read_event_line_id_mismatch_and_truncated_reply() {
     // 1. Live loopback TCP server pushing an event line, then EOF, plus timeout.
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -573,4 +626,66 @@ fn mcp_error_branches_and_invalid_screenshot_metadata() {
     assert!(String::from_utf8(err)
         .unwrap()
         .contains("invalid screenshot metadata"));
+}
+
+#[test]
+fn cli_rejects_unbounded_traces_and_incomplete_or_oversized_drags() {
+    for args in [
+        vec!["trace", "follow", "--after-seq", "overflow"],
+        vec!["input", "drag", "--to", "0,0"],
+        vec![
+            "input", "drag", "--from", "1,2", "--to", "9,8", "--steps", "0",
+        ],
+        vec![
+            "input", "drag", "--from", "1,2", "--to", "9,8", "--steps", "255",
+        ],
+    ] {
+        assert!(parse_args(&strings(&args)).is_err(), "{args:?}");
+    }
+    let invalid = json!({"protocol":"surface-devtools","version":1,"pid":4294967296_u64});
+    let error =
+        Session::parse(std::path::Path::new("session.json"), &invalid.to_string()).unwrap_err();
+    assert!(matches!(error, SessionError::Invalid(_, ref reason) if reason == "no pid"));
+}
+
+#[test]
+fn native_wait_distinguishes_bad_encoding_bad_json_and_a_host_error_without_an_id() {
+    let host_error = Reply::error(0, ErrorCode::InvalidParams, "unknown request");
+    for (bytes, expected) in [
+        (vec![0xff], "read reply"),
+        (b"{bad}".to_vec(), "reply line"),
+        (serde_json::to_vec(&host_error).unwrap(), ""),
+    ] {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let dir = write_session_file(&listener.local_addr().unwrap().to_string(), "test");
+        let session = Session::load(&dir.path().join("session.json")).unwrap();
+        let mut client = NativeTcp::connect(&session).unwrap();
+        let (mut host, _) = listener.accept().unwrap();
+        host.write_all(&bytes).unwrap();
+        host.write_all(b"\n").unwrap();
+        let result = client.call(&Request {
+            v: VERSION,
+            id: 41,
+            method: "Wait.idle".into(),
+            params: json!({"timeout_ms": 0}),
+        });
+        if expected.is_empty() {
+            let reply = result.unwrap();
+            assert_eq!(reply.id, 0);
+            assert!(!reply.ok);
+        } else {
+            assert!(result.unwrap_err().to_string().contains(expected));
+        }
+        host.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
+        let mut request = String::new();
+        BufReader::new(host).read_line(&mut request).unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&request).unwrap()["id"],
+            41
+        );
+        assert!(matches!(
+            client.read_event_line(Duration::ZERO),
+            Err(ClientError::Io(_))
+        ));
+    }
 }

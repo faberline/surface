@@ -568,3 +568,29 @@ fn auto_activity_triggers_only_on_wheel_drag_track_and_hover() {
     assert_eq!(scrollbar_quads(&dl_track, (20, 30, 40)).len(), 2);
     assert!(rt.needs_frame());
 }
+
+#[test]
+fn a_captured_auto_thumb_survives_pointer_leave_and_fades_after_release() {
+    let mut rt = Runtime::new(ScrollApp::default()).unwrap();
+    let paint = |rt: &mut Runtime<ScrollApp>, now| {
+        rt.set_time(now);
+        let frame = rt.render(300., 300., &mut FixedMetrics).unwrap();
+        scrollbar_quads(&frame, (20, 30, 40))
+    };
+    assert!(paint(&mut rt, 0.).is_empty());
+    assert!(rt.dispatch(Event::PointerDown { x: 95., y: 20. }).unwrap());
+    rt.dispatch(Event::PointerLeave).unwrap();
+    let held = paint(&mut rt, 3000.);
+    assert_eq!(held.len(), 2);
+    assert_eq!(held[1].1, 0xCC);
+    rt.dispatch(Event::PointerMove { x: 160., y: 60. }).unwrap();
+    let moved = paint(&mut rt, 6000.);
+    assert_eq!(moved[1].1, 0xCC);
+    assert_eq!(moved[1].0.y - held[1].0.y, 40.);
+    assert_eq!(rt.scroll_metrics("list").unwrap().offset.1, 200.);
+    rt.dispatch(Event::PointerUp { x: 160., y: 60. }).unwrap();
+    assert_eq!(paint(&mut rt, 6001.)[1].1, 0x80);
+    assert!(paint(&mut rt, 7300.).is_empty());
+    assert_eq!(rt.scroll_metrics("list").unwrap().offset.1, 200.);
+    assert!(!rt.needs_frame());
+}

@@ -595,3 +595,17 @@ fn input_events_are_exact_text() {
         assert_eq!(serde_json::from_str::<E>(text).unwrap(), event, "{text}");
     }
 }
+
+#[test]
+fn malformed_method_keeps_a_valid_id_and_fails_before_dispatch() {
+    for line in [
+        r#"{"v":1,"id":42}"#,
+        r#"{"v":1,"id":42,"method":false}"#,
+        r#"{"v":1,"id":42,"method":null}"#,
+        r#"{"v":"1","id":42,"method":"Trace.read"}"#,
+    ] {
+        let reply = parse_request(line).unwrap_err();
+        assert_eq!(reply.id, 42);
+        assert_eq!(reply.error.unwrap().code, ErrorCode::InvalidParams);
+    }
+}

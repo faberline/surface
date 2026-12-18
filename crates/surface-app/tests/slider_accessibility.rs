@@ -358,3 +358,57 @@ fn composition_pressed_pointer_and_a_queued_rebuild_reject_the_adjustment() {
         Outcome::Rejected
     );
 }
+
+#[test]
+fn a_queued_scroll_or_close_cannot_apply_an_adjustment_to_stale_geometry() {
+    use surface_app::ScrollTarget;
+    let mut rt = fixture(App::default());
+    let handle = target(&rt, SLIDER).unwrap();
+    rt.queue().scroll_to("volume", ScrollTarget::Top);
+    assert_eq!(
+        adjust(&mut rt, &handle, Action::Increment),
+        Outcome::Rejected
+    );
+    assert_eq!(rt.app().writes, 0);
+    draw(&mut rt);
+    let fresh = target(&rt, SLIDER).unwrap();
+    assert_eq!(
+        adjust(&mut rt, &fresh, Action::Increment),
+        Outcome::Adjusted
+    );
+    assert_eq!(rt.app().range.value, 8.);
+    draw(&mut rt);
+    let last = target(&rt, SLIDER).unwrap();
+    rt.queue().close();
+    assert!(rt.accessibility_frame().is_none());
+    assert_eq!(adjust(&mut rt, &last, Action::Decrement), Outcome::Rejected);
+    assert_eq!(rt.app().writes, 1);
+}
+
+#[test]
+fn an_empty_preedit_cannot_flush_an_adjustment_over_a_pending_replacement() {
+    let mut rt = fixture(App::default());
+    rt.activate("editor").unwrap();
+    rt.dispatch(Event::Select {
+        anchor: 0,
+        cursor: 1,
+    })
+    .unwrap();
+    draw(&mut rt);
+    let handle = target(&rt, SLIDER).unwrap();
+    for text in ["ㄓ", ""] {
+        rt.dispatch(Event::Ime(ImeEvent::Preedit {
+            text: text.into(),
+            selection: None,
+        }))
+        .unwrap();
+    }
+    rt.queue().post(Message::Hide);
+    assert_eq!(
+        adjust(&mut rt, &handle, Action::Increment),
+        Outcome::BlockedByComposition
+    );
+    assert!(!rt.app().hidden);
+    assert_eq!(rt.app().writes, 0);
+    assert_eq!(rt.focused(), Some("editor"));
+}

@@ -154,7 +154,7 @@ impl Application for Fixture {
                         _ => None,
                     },
                     leading: None,
-                    trailing: None,
+                    trailing: (id == "offline").then_some("離線"),
                     lines: match id {
                         "b" => ListLines::Two,
                         "c" => ListLines::Three,
@@ -519,5 +519,44 @@ fn reorder_actions_have_independent_waves_but_grips_and_barriers_do_not() {
         );
         r.dispatch(Event::PointerUp { x: 599., y: 699. }).unwrap();
         assert!(r.app().opened.is_empty() && r.app().requests.is_empty());
+    }
+}
+
+#[test]
+fn a_drag_below_a_fixed_row_preserves_the_label_and_only_commits_on_release() {
+    for (width, direction) in [
+        (624., LayoutDirection::LeftToRight),
+        (200., LayoutDirection::RightToLeft),
+    ] {
+        let order = ["a", "fixed", "offline", "k"];
+        let mut example = Fixture::new(&order, width, 900.);
+        example.direction = direction;
+        let mut app = runtime(example);
+        let blocked = center(bounds(&app, "fixed-item")).1;
+        let bottom_row = bounds(&app, "k-item");
+        let end = bottom(bottom_row) - 3.;
+        let (x, _) = pointer(&mut app, "offline-grip");
+        send(&mut app, Event::PointerMove { x, y: blocked });
+        render(&mut app, 16.);
+        assert!(app.dom().by_id(DROP).is_none());
+        assert_eq!(node(&app, "list-lift-trailing").name(), "離線");
+        let label = id(&app, "list-lift-trailing");
+        assert!(app
+            .accessibility_frame()
+            .unwrap()
+            .activation_target(label)
+            .is_none());
+        send(&mut app, Event::PointerMove { x, y: end });
+        render(&mut app, 32.);
+        assert!(app.dom().by_id(DROP).is_some());
+        assert!(app.app().requests.is_empty());
+        assert_eq!(app.app().order, order);
+        send(&mut app, Event::PointerUp { x, y: end });
+        render(&mut app, 48.);
+        assert_eq!(app.app().requests, [request("offline", None)]);
+        assert_eq!(app.app().order, ["a", "fixed", "k", "offline"]);
+        assert!(app.app().opened.is_empty());
+        assert!(app.dom().by_id(DROP).is_none());
+        assert!(app.dom().by_id(LIFT).is_none());
     }
 }

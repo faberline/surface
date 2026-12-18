@@ -482,3 +482,179 @@ fn default_confirm_options_match_existing_basic_dialog_exactly() {
         }
     }
 }
+
+fn prompt_options() -> BasicDialogOptions<'static> {
+    BasicDialogOptions {
+        id: "notice",
+        label: "Session expiry",
+        heading: None,
+        supporting: None,
+        icon: None,
+        window_size: (420., 320.),
+        preferred_width: 320.,
+        direction: LayoutDirection::LeftToRight,
+        dismissal: ModalDismissal::default(),
+        alert: false,
+        initial_focus: Some("notice-confirm"),
+        restore_focus_to: None,
+    }
+}
+
+fn acknowledgement() -> BasicDialogContent<'static, Message> {
+    BasicDialogContent {
+        extra: vec![],
+        confirm: ("OK", Message::Confirm),
+        cancel: None,
+        on_dismiss: Message::Dismiss,
+    }
+}
+
+#[test]
+fn dialogs_reject_unusable_viewports_and_do_not_mount_finished_exits() {
+    let theme = Theme::light();
+    for bad in [f32::NAN, f32::INFINITY, 0., -1.] {
+        let options = prompt_options();
+        for invalid in [
+            BasicDialogOptions {
+                window_size: (bad, 320.),
+                ..options
+            },
+            BasicDialogOptions {
+                window_size: (420., bad),
+                ..options
+            },
+            BasicDialogOptions {
+                preferred_width: bad,
+                ..options
+            },
+        ] {
+            assert!(theme.basic_dialog(invalid, acknowledgement()).is_none());
+        }
+    }
+    assert!(theme
+        .basic_dialog_with_motion(
+            prompt_options(),
+            acknowledgement(),
+            false,
+            &BasicDialogMotion::new(false)
+        )
+        .is_none());
+}
+
+#[derive(Clone, Copy)]
+enum Prompt {
+    Bare,
+    Icon,
+    CustomFont,
+    DefaultFont,
+    DisabledConfirm,
+}
+
+struct PromptApp(Prompt, Vec<Message>);
+impl Application for PromptApp {
+    type Message = Message;
+    fn update(&mut self, message: Message) {
+        self.1.push(message);
+    }
+    fn view(&self) -> View<Message> {
+        let theme = Theme::light();
+        let mut options = prompt_options();
+        let mut content = acknowledgement();
+        let motion = BasicDialogMotion::new(true);
+        let dialog = match self.0 {
+            Prompt::Bare => theme.basic_dialog_with_motion(options, content, true, &motion),
+            Prompt::Icon => {
+                options.icon = Some("!");
+                options.supporting = Some("");
+                theme.basic_dialog_with_motion_and_display_contrast(
+                    options,
+                    content,
+                    true,
+                    &motion,
+                    DisplayContrast::Increased,
+                )
+            }
+            Prompt::CustomFont => {
+                options.supporting = Some("Session expired");
+                theme.basic_dialog_with_supporting_font_and_motion(
+                    options,
+                    content,
+                    &surface::FontFamily::Named("Notice".into()),
+                    true,
+                    &motion,
+                )
+            }
+            Prompt::DefaultFont => {
+                options.supporting = Some("Session expired");
+                theme.basic_dialog_with_supporting_font_and_display_contrast(
+                    options,
+                    content,
+                    &surface::FontFamily::Default,
+                    DisplayContrast::Increased,
+                )
+            }
+            Prompt::DisabledConfirm => {
+                options.initial_focus = Some("notice-cancel");
+                content.cancel = Some(("Later", Message::Cancel));
+                theme.basic_dialog_with_confirm_and_motion(
+                    options,
+                    content,
+                    BasicDialogConfirmOptions {
+                        disabled: true,
+                        ..Default::default()
+                    },
+                    true,
+                    &motion,
+                )
+            }
+        };
+        theme.page(dialog)
+    }
+}
+
+#[test]
+fn compact_prompts_keep_their_accessible_label_supporting_font_and_enabled_action() {
+    for case in [
+        Prompt::Bare,
+        Prompt::Icon,
+        Prompt::CustomFont,
+        Prompt::DefaultFont,
+        Prompt::DisabledConfirm,
+    ] {
+        let mut runtime = Runtime::new(PromptApp(case, vec![])).unwrap();
+        runtime.render_extended(420., 320., &mut Metrics).unwrap();
+        let dom = runtime.dom();
+        assert_eq!(
+            dom.get(dom.by_id("notice").unwrap()).unwrap().name(),
+            "Session expiry"
+        );
+        assert!(dom.by_id("notice-heading").is_none());
+        assert_eq!(
+            dom.by_id("notice-icon").is_some(),
+            matches!(case, Prompt::Icon)
+        );
+        let text = dom.by_id("notice-supporting");
+        match case {
+            Prompt::CustomFont | Prompt::DefaultFont => {
+                let supporting = dom.get(text.unwrap()).unwrap();
+                let family = supporting.style().text_style().family;
+                let expected = if matches!(case, Prompt::CustomFont) {
+                    surface::FontFamily::Named("Notice".into())
+                } else {
+                    surface::FontFamily::Default
+                };
+                assert_eq!(supporting.text_value(), Some("Session expired"));
+                assert_eq!(family, expected);
+            }
+            _ => assert!(text.is_none()),
+        }
+        let (target, message) = if matches!(case, Prompt::DisabledConfirm) {
+            ("notice-cancel", Message::Cancel)
+        } else {
+            ("notice-confirm", Message::Confirm)
+        };
+        assert_eq!(runtime.focused(), Some(target));
+        runtime.dispatch(Event::Activate).unwrap();
+        assert_eq!(runtime.app().1, [message]);
+    }
+}

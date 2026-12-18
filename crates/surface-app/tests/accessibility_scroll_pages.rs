@@ -14,6 +14,7 @@ enum Message {
 
 struct Example {
     text: String,
+    content_width: f32,
     content_height: f32,
     sticky: bool,
     opted_in: bool,
@@ -27,6 +28,7 @@ impl Default for Example {
     fn default() -> Self {
         Self {
             text: "Draft".into(),
+            content_width: 280.,
             content_height: 260.,
             sticky: false,
             opted_in: true,
@@ -73,7 +75,7 @@ impl Application for Example {
         }
         let mut viewport = View::new(node)
             .stick_to_bottom(self.sticky)
-            .children([block(280., self.content_height)]);
+            .children([block(self.content_width, self.content_height)]);
         if self.opted_in {
             viewport = viewport.accessibility_scroll_pages();
         }
@@ -287,4 +289,93 @@ fn opted_in_viewport_requires_a_stable_id() {
         ..Example::default()
     });
     assert!(matches!(runtime, Err(AppError::MissingId(name)) if name == "Pages"));
+}
+
+#[test]
+fn a_page_cannot_displace_input_or_an_explicit_scroll_arriving_before_render() {
+    for event in [
+        Event::Ime(ImeEvent::Begin),
+        Event::PointerDown { x: 12., y: 12. },
+    ] {
+        let mut rt = start(Example::default());
+        let down = target(&rt, "pages", Down).unwrap();
+        assert_eq!(
+            rt.accessibility_scroll_page(&down).unwrap(),
+            Outcome::Scheduled
+        );
+        rt.dispatch(event).unwrap();
+        render(&mut rt);
+        assert_eq!(rt.scroll_metrics("pages").unwrap().offset, (0., 0.));
+        assert_eq!(rt.focused(), Some("draft"));
+    }
+    let mut rt = start(Example::default());
+    let down = target(&rt, "pages", Down).unwrap();
+    assert_eq!(
+        rt.accessibility_scroll_page(&down).unwrap(),
+        Outcome::Scheduled
+    );
+    assert!(rt.scroll_to("pages", surface_app::ScrollTarget::Offset { x: 3., y: 9. }));
+    render(&mut rt);
+    assert_eq!(rt.scroll_metrics("pages").unwrap().offset, (3., 9.));
+}
+
+#[test]
+fn available_directions_follow_the_overflowing_axis_and_current_edges() {
+    let mut horizontal = start(Example {
+        content_height: 60.,
+        ..Example::default()
+    });
+    let right = target(&horizontal, "pages", Right).unwrap();
+    assert!(target(&horizontal, "pages", Up).is_none());
+    assert!(target(&horizontal, "pages", Down).is_none());
+    for _ in 0..3 {
+        page(&mut horizontal, Right);
+    }
+    assert_eq!(
+        horizontal.scroll_metrics("pages").unwrap().offset,
+        (200., 0.)
+    );
+    assert!(target(&horizontal, "pages", Right).is_none());
+    assert_eq!(
+        horizontal.accessibility_scroll_page(&right).unwrap(),
+        Outcome::Rejected
+    );
+    assert!(target(&horizontal, "pages", Left).is_some());
+    let vertical = start(Example {
+        content_width: 80.,
+        ..Example::default()
+    });
+    assert!(target(&vertical, "pages", Left).is_none());
+    assert!(target(&vertical, "pages", Right).is_none());
+    assert!(target(&vertical, "pages", Down).is_some());
+    let fits = start(Example {
+        content_width: 80.,
+        content_height: 60.,
+        ..Example::default()
+    });
+    for direction in [Up, Down, Left, Right] {
+        assert!(target(&fits, "pages", direction).is_none());
+    }
+}
+
+#[test]
+fn only_last_page_wins_and_a_resize_can_invalidate_it_before_paint() {
+    let mut rt = start(Example::default());
+    for direction in [Down, Right] {
+        let request = target(&rt, "pages", direction).unwrap();
+        assert_eq!(
+            rt.accessibility_scroll_page(&request).unwrap(),
+            Outcome::Scheduled
+        );
+    }
+    render(&mut rt);
+    assert_eq!(rt.scroll_metrics("pages").unwrap().offset, (80., 0.));
+    let down = target(&rt, "pages", Down).unwrap();
+    assert_eq!(
+        rt.accessibility_scroll_page(&down).unwrap(),
+        Outcome::Scheduled
+    );
+    rt.render(240., 45., &mut Metrics).unwrap();
+    render(&mut rt);
+    assert_eq!(rt.scroll_metrics("pages").unwrap().offset, (80., 0.));
 }

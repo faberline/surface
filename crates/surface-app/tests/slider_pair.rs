@@ -616,3 +616,240 @@ fn host_can_cancel_pending_pair_without_cancelling_a_standalone_slider() {
     );
     assert_eq!(runtime.focused(), Some(ORDINARY));
 }
+
+fn passive_rail() -> View<()> {
+    View::new(Node::new(Role::Group, "").id(RAIL))
+}
+
+struct PairSpec {
+    owner: fn() -> View<()>,
+    rail: fn() -> View<()>,
+    lower: fn() -> Node,
+    upper: fn() -> Node,
+    min: f64,
+    max: f64,
+    step: f64,
+    scale: SliderScale,
+}
+
+impl Default for PairSpec {
+    fn default() -> Self {
+        Self {
+            owner: || View::new(Node::new(Role::Group, "Price").id(OWNER)),
+            rail: passive_rail,
+            lower: || Node::new(Role::Slider, "Minimum"),
+            upper: || Node::new(Role::Slider, "Maximum"),
+            min: 0.,
+            max: 10.,
+            step: 5.,
+            scale: SliderScale::Discrete(NonZeroU16::new(2).unwrap()),
+        }
+    }
+}
+
+impl Application for PairSpec {
+    type Message = ();
+    fn update(&mut self, (): ()) {}
+    fn view(&self) -> View<()> {
+        let thumb = |node: Node, id: &str, value| {
+            let vertical = node.is_vertical_slider();
+            let range = node.range_value().unwrap_or(RangeValue {
+                min: self.min,
+                max: self.max,
+                step: self.step,
+                value,
+            });
+            let view = View::new(node.id(id).range(range)).on_value(|_| ());
+            if vertical {
+                view.with_vertical_slider_input(self.scale)
+            } else {
+                view.with_slider_input(SliderInputOptions {
+                    scale: self.scale,
+                    reverse_horizontal: false,
+                })
+            }
+        };
+        (self.owner)()
+            .children([
+                (self.rail)(),
+                thumb((self.lower)(), LOWER, self.min),
+                thumb((self.upper)(), UPPER, self.max),
+            ])
+            .with_horizontal_slider_pair(RAIL, LOWER, UPPER)
+    }
+}
+
+#[track_caller]
+fn reject_pair(pair: PairSpec) {
+    let error = Runtime::new(pair).err().expect("invalid pair accepted");
+    assert!(
+        matches!(&error, AppError::InvalidRange(owner) if owner == OWNER),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn paired_thumbs_require_separate_accessible_labels_and_shared_tab_behavior() {
+    assert!(Runtime::new(PairSpec::default()).is_ok());
+    reject_pair(PairSpec {
+        owner: || View::new(Node::new(Role::Group, " ").id(OWNER)),
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        owner: || View::new(Node::new(Role::Main, "Price").id(OWNER)),
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        owner: || {
+            View::new(Node::new(Role::Group, "Price").id(OWNER)).roving(Roving::horizontal(false))
+        },
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        lower: || Node::new(Role::Slider, "  "),
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        upper: || Node::new(Role::Button, "Maximum"),
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        upper: || Node::new(Role::Slider, " Minimum "),
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        lower: || Node::new(Role::Slider, "Minimum").with_slider_vertical(true),
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        lower: || Node::new(Role::Slider, "Minimum").disabled(true),
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        upper: || Node::new(Role::Slider, "Maximum").tab_index(-1),
+        ..PairSpec::default()
+    });
+}
+
+#[test]
+fn a_pair_rail_cannot_own_children_input_or_scroll_handlers() {
+    let rails: [fn() -> View<()>; 7] = [
+        || View::new(Node::new(Role::Text, "rail").id(RAIL)),
+        || passive_rail().children([View::new(Node::new(Role::Group, ""))]),
+        || passive_rail().on_value(|_| ()),
+        || passive_rail().on_context_menu(|_| ()),
+        || passive_rail().on_vertical_scroll(|_| None),
+        || passive_rail().on_horizontal_scroll(|_, _| None),
+        || {
+            passive_rail()
+                .on_point_drag_with_bounds(surface_app::PointDragSession::new(), |_, _| None)
+        },
+    ];
+    for rail in rails {
+        reject_pair(PairSpec {
+            rail,
+            ..PairSpec::default()
+        });
+    }
+}
+
+#[test]
+fn only_distinguishable_discrete_stops_can_be_controlled_independently() {
+    let min = 1.0_f64;
+    let adjacent = min.next_up();
+    let max = adjacent.next_up();
+    let step = adjacent - min;
+    assert!(Runtime::new(PairSpec {
+        min,
+        max,
+        step,
+        ..PairSpec::default()
+    })
+    .is_ok());
+    // Splitting a single representable interval in two aliases the middle stop.
+    reject_pair(PairSpec {
+        min,
+        max: adjacent,
+        step: step / 2.,
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        step: 2.,
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        upper: || {
+            Node::new(Role::Slider, "Maximum").range(RangeValue {
+                min: -5.,
+                max: 10.,
+                value: 10.,
+                step: 5.,
+            })
+        },
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        upper: || {
+            Node::new(Role::Slider, "Maximum").range(RangeValue {
+                min: 0.,
+                max: 15.,
+                value: 10.,
+                step: 5.,
+            })
+        },
+        ..PairSpec::default()
+    });
+    reject_pair(PairSpec {
+        upper: || {
+            Node::new(Role::Slider, "Maximum").range(RangeValue {
+                min: 0.,
+                max: 10.,
+                value: 10.,
+                step: 2.5,
+            })
+        },
+        ..PairSpec::default()
+    });
+    assert!(Runtime::new(PairSpec {
+        step: 2.,
+        scale: SliderScale::Continuous,
+        ..PairSpec::default()
+    })
+    .is_ok());
+}
+
+#[test]
+fn paired_drag_owns_focus_and_prevents_projected_keys_from_another_thumb() {
+    use surface_app::{AccessibilityFocusResult, Key, KeyPress, Modifiers};
+    let mut rt = open(Model::default());
+    rt.dispatch(Event::PointerDown { x: 40., y: 12. }).unwrap();
+    render(&mut rt);
+    assert!(rt.has_slider_pair_capture());
+    let frame = rt.accessibility_frame().unwrap();
+    let upper = frame.focus_target(id(&rt, UPPER)).unwrap();
+    assert_eq!(
+        rt.accessibility_focus(&upper).unwrap(),
+        AccessibilityFocusResult::BlockedByPointer
+    );
+    let arrow = KeyPress::new(Key::ArrowRight, Modifiers::default());
+    let fallback = Event::Edit {
+        key: EditKey::Right,
+        extend: false,
+        by_word: false,
+    };
+    assert!(!rt.accessibility_key(&upper, &arrow, fallback).unwrap());
+    assert_eq!(rt.app().changes, [(LOWER, 15.)]);
+    assert_eq!(rt.focused(), Some(LOWER));
+    rt.dispatch(Event::PointerUp { x: 40., y: 12. }).unwrap();
+    render(&mut rt);
+    let upper = rt
+        .accessibility_frame()
+        .unwrap()
+        .focus_target(id(&rt, UPPER))
+        .unwrap();
+    assert_eq!(
+        rt.accessibility_focus(&upper).unwrap(),
+        AccessibilityFocusResult::Moved
+    );
+    assert_eq!(rt.focused(), Some(UPPER));
+}

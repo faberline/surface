@@ -90,6 +90,7 @@ enum Message {
 
 #[derive(Default)]
 struct App {
+    direction: LayoutDirection,
     open: bool,
     closes: usize,
     outside: usize,
@@ -151,7 +152,7 @@ impl Application for App {
     fn view(&self) -> View<Message> {
         let opener = button(OPENER, "自訂", ANCHOR, Message::Open).disclosure_expanded(self.open);
         let popup = self.open.then(|| {
-            let options = options(ANCHOR, VIEWPORT, LayoutDirection::LeftToRight);
+            let options = options(ANCHOR, VIEWPORT, self.direction);
             let plan = scroll_field_popup_layout(options).unwrap();
             let control = Style::column()
                 .width(Length::Px(120.))
@@ -334,4 +335,44 @@ fn pending_composition_and_editor_cancel_take_precedence_over_popup_close() {
     assert!(!runtime.app().open);
     assert_eq!(runtime.app().closes, 1);
     assert_eq!(runtime.focused(), Some(OPENER));
+}
+
+#[test]
+fn offscreen_or_unrepresentable_popup_geometry_is_rejected_before_layout() {
+    let base = options(ANCHOR, VIEWPORT, LayoutDirection::LeftToRight);
+    for viewport in [
+        Rect::new(0., f32::INFINITY, 400., 400.),
+        Rect::new(f32::MAX, 0., f32::MAX, 200.),
+        Rect::new(0., 0., 800., 0.),
+    ] {
+        assert!(scroll_field_popup_layout(ScrollFieldPopupOptions { viewport, ..base }).is_none());
+    }
+    for preferred_size in [(f32::NAN, 260.), (340., f32::INFINITY)] {
+        assert!(scroll_field_popup_layout(ScrollFieldPopupOptions {
+            preferred_size,
+            ..base
+        })
+        .is_none());
+    }
+}
+
+#[test]
+fn rtl_popup_keeps_the_close_target_on_the_left_and_returns_to_its_opener() {
+    let mut rt = Runtime::new(App {
+        direction: LayoutDirection::RightToLeft,
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut rt);
+    assert!(rt.activate(OPENER).unwrap());
+    render(&mut rt);
+    let panel = rect(&rt, PANEL);
+    let close = rect(&rt, CLOSE);
+    assert!(close.x >= panel.x && close.x + close.width <= panel.x + panel.width / 2.);
+    assert!(close.y + close.height <= panel.y + panel.height);
+    assert!(rt.activate(CLOSE).unwrap());
+    render(&mut rt);
+    assert_eq!(rt.app().closes, 1);
+    assert!(rt.dom().by_id(PANEL).is_none());
+    assert_eq!(rt.focused(), Some(OPENER));
 }

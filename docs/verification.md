@@ -1,5 +1,50 @@
 # Framework verification
 
+## Native coverage scope
+
+CI requires at least 95% native line coverage across the selected packages.
+The percentage counts lines that ran. It does not show which outcomes of
+a decision were exercised. Use the interaction checks below to test both
+outcomes when the same input handler can produce them.
+
+The `build-and-behavior` job checks ten headless packages. Native
+coverage leaves out the platform and GPU packages, browser JavaScript,
+shaders and hardware presentation. Keep browser, native window and physical
+adapter results separate. Run `sh scripts/check-gpu.sh` on a real adapter.
+
+To reproduce CI, use Rust 1.96.1 and `cargo-llvm-cov` 0.9.4. Run these
+commands from the workspace root.
+
+```sh
+export RUSTUP_TOOLCHAIN=1.96.1 CARGO_BUILD_JOBS=2
+rustup component add llvm-tools-preview --toolchain 1.96.1
+cap cargo llvm-cov --locked \
+  -p surface -p ui-runtime -p surface-app -p surface-element -p surface-driver \
+  -p surface-devtools -p surface-devtools-protocol -p surface-material-tokens \
+  -p surface-material-html -p surface-material \
+  --features ui-runtime/debug,surface-app/devtools,surface-app/bridge \
+  --fail-under-lines 95
+```
+
+### Interaction checks
+
+For [#435](https://github.com/faberline/surface/issues/435), compare the same
+input sequence before and after a change in state or layout. A focus test
+should check which control owns focus and which rectangles are visible.
+For an invalid field, include its description when the field and description
+fit together. If they do not, keep the field visible.
+
+Drive wheel, touch and pointer events through the runtime. Include a frame
+between events and a sequence without that frame. Check the final scroll
+offset, the control that receives the input and whether a release commits
+the action. In a replacement view, verify that a new control cannot inherit
+an old contact. For a layout change, compare the measured positions with
+the bounds used by the next input event.
+
+An unchanged line count can conceal a missed outcome. When reviewing a
+test, change one relevant decision in an isolated copy. Confirm the test
+fails for the expected reason and passes again with the original code.
+
 ## Real-device verification (reach cu-agent)
 
 Surface owns the UI framework and decides what to verify. Generic macOS
@@ -452,11 +497,20 @@ One command builds every input and runs every suite:
 cap cargo xtask web e2e
 ```
 
-Suites: `smoke`, `ime`, `material`, `bridge-native`,
-`bridge-native-compact`, `bridge-web` and `devtools-native`. Name some to
-run only those. `devtools-native` opens the native gallery window and
-speaks the devtools protocol over raw TCP; see
+The suites are `smoke`, `ime`, `material`, `bridge-native`,
+`bridge-native-compact`, `bridge-web`, `devtools-native` and
+`devtools-headless`. Name some to run only those. `devtools-headless`
+checks PNG output without a window. `devtools-native` opens the native
+gallery window and speaks the devtools protocol over raw TCP. See
 [devtools-protocol.md](devtools-protocol.md#native-transport).
+
+For a failed bridge CLI command, read the suite's `*-stderr.log` under
+the artifacts directory. The native bridge test
+`large_snapshot_reaches_a_slow_reader_as_one_complete_line` checks that
+a 3 MiB response reaches a slow client with its final newline intact.
+On macOS an accepted socket can inherit the listener's nonblocking mode.
+The bridge uses blocking I/O with timeouts for each connected client.
+
 `--no-build` reuses the last build. `SURFACE_CHROME` selects Chrome and
 `SURFACE_CHROME_ARGS` adds browser flags. Each browser suite starts its own
 local HTTP server on a free port; `--url` tests an already running server

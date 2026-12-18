@@ -296,8 +296,12 @@ fn gpu_journey_screenshot() {
     let mut driver = Driver::new(fixture(100.), (480., 400.)).unwrap();
     driver.click(&Selector::by_id("submit")).unwrap();
     driver.wait_idle(500.).unwrap();
-    let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../artifacts/gpu-journey.png");
+    let out = std::env::var_os("SURFACE_GPU_EVIDENCE")
+        .map(|path| std::path::PathBuf::from(path).with_file_name("gpu-journey.png"))
+        .unwrap_or_else(|| {
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../artifacts/gpu-journey.png")
+        });
     let _ = std::fs::remove_file(&out);
     driver.capture_png(&out).unwrap();
     let bytes = std::fs::read(&out).unwrap();

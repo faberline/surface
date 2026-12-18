@@ -1090,3 +1090,24 @@ fn fmt_num(value: f32) -> String {
         trimmed.to_owned()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stylesheet_hash_uses_lowercase_fnv1a_and_tracks_the_shipped_bytes() {
+        assert_eq!(fnv1a_64_hex(b""), *b"cbf29ce484222325");
+        assert_eq!(fnv1a_64_hex(b"hello"), *b"a430d84680aabd0b");
+        assert_eq!(
+            fnv1a_64_hex(COMBINED_CSS.as_bytes()),
+            COMBINED_CSS_HASH.as_bytes()
+        );
+    }
+
+    #[test]
+    fn rounded_css_values_never_emit_negative_zero() {
+        assert_eq!(fmt_num(-0.00001), "0");
+        assert_eq!(fmt_num(-0.00009), "-0.0001");
+    }
+}

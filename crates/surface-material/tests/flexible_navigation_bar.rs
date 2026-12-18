@@ -15,6 +15,7 @@ const LONG_LABEL: &str = "收藏項目與閱讀清單";
 
 struct Page {
     horizontal: bool,
+    system_motion: Option<bool>,
     dark: bool,
     direction: LayoutDirection,
     width: f32,
@@ -31,6 +32,7 @@ impl Default for Page {
     fn default() -> Self {
         Self {
             horizontal: false,
+            system_motion: None,
             dark: false,
             direction: LayoutDirection::LeftToRight,
             width: 320.,
@@ -76,6 +78,36 @@ impl Page {
             available_width: self.width,
             direction: self.direction,
         };
+        if let Some(animated) = self.system_motion {
+            let pair = surface_app::SystemColorPair {
+                background: Color::rgb(15, 16, 17),
+                foreground: Color::rgb(245, 246, 247),
+            };
+            let selected = surface_app::SystemColorPair {
+                background: Color::rgb(15, 66, 84),
+                foreground: Color::rgb(210, 230, 254),
+            };
+            let palette = Some(surface_app::SystemContrastColors::new(pair, pair, selected));
+            let entries = items.map(|item| surface_material::NavigationBarDestination {
+                item,
+                selected_icon: None,
+                badge: None,
+            });
+            let motion = surface_material::NavigationBarMotion::new(Some(ITEMS[self.selected]));
+            return match (self.horizontal, animated) {
+                (true, true) => theme.horizontal_flexible_navigation_bar_with_motion(
+                    options, entries, palette, &motion,
+                ),
+                (true, false) => theme
+                    .horizontal_flexible_navigation_bar_with_contrast(options, entries, palette),
+                (false, true) => {
+                    theme.flexible_navigation_bar_with_motion(options, entries, palette, &motion)
+                }
+                (false, false) => {
+                    theme.flexible_navigation_bar_with_contrast(options, entries, palette)
+                }
+            };
+        }
         if self.horizontal {
             theme.horizontal_flexible_navigation_bar(options, items)
         } else {
@@ -933,5 +965,33 @@ fn medium_motion_lane_starts_at_the_icon_and_keeps_hit_geometry() {
         let wave = paint.ops().iter().position(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255 && path.points().iter().all(|p| p[0] >= face.x - 0.01 && p[0] <= face.x + face.width + 0.01 && p[1] >= face.y - 0.01 && p[1] <= face.y + face.height + 0.01))).expect("bounded ripple");
         let fill = paint.ops().iter().position(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::Quad { rect, color, .. } | PaintOp::Shape { rect, color, .. }) if *rect == lane && *color == Theme::light().colors.secondary_container)).expect("lane fill");
         assert!(wave > fill, "wave must paint above lane");
+    }
+}
+
+#[test]
+fn system_palette_keeps_disabled_destinations_inert_and_selection_caller_owned() {
+    for (horizontal, width) in [(false, 320.), (true, 760.)] {
+        for animated in [false, true] {
+            let mut rt = Runtime::new(Page {
+                horizontal,
+                width,
+                accept: false,
+                system_motion: Some(animated),
+                ..Page::default()
+            })
+            .unwrap();
+            rt.render_extended(width, 260., &mut Fonts).unwrap();
+            let frame = rt.accessibility_frame().unwrap();
+            assert_eq!(frame.children(id(&rt, BAR)).count(), 5);
+            assert!(frame.node(id(&rt, "explore-disabled-cue")).is_none());
+            assert!(frame.activation_target(id(&rt, "explore")).is_none());
+            assert_eq!(node(&rt, "home").is_current_page(), Some(true));
+            assert!(rt.activate("explore").is_err());
+            assert!(rt.activate("saved").unwrap());
+            rt.render_extended(width, 260., &mut Fonts).unwrap();
+            assert_eq!(rt.app().received, [2]);
+            assert_eq!(node(&rt, "saved").is_current_page(), Some(false));
+            assert_eq!(node(&rt, "home").is_current_page(), Some(true));
+        }
     }
 }

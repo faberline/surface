@@ -1011,8 +1011,8 @@ impl<A: Application> Runtime<A> {
         let frame = self.accessibility_frame_raw()?;
         (frame.revision.rendered
             && !frame.revision.focus_pending_redraw
-            && !self.queue.1.get()
-            && self.queue.0.borrow().is_empty())
+            && !self.queue.is_closing()
+            && self.queue.is_empty())
         .then_some(frame)
     }
 
@@ -1158,7 +1158,7 @@ impl<A: Application> Runtime<A> {
         if !self.matches_accessibility_scroll(&target.frame, target.focus)
             || self.has_pending_composition()
             || self.accessibility_pointer_active()
-            || self.queue.2.borrow().has_positions()
+            || self.queue.scroll.borrow().has_positions()
             || !self
                 .accessibility_frame()
                 .is_some_and(|frame| frame.scroll_available(target.id))
@@ -1207,11 +1207,11 @@ impl<A: Application> Runtime<A> {
         if self.accessibility_pointer_active() {
             return Ok(Outcome::BlockedByPointer);
         }
-        if !self.queue.0.borrow().is_empty() {
+        if !self.queue.is_empty() {
             self.flush()?;
             return Ok(Outcome::Rebuilt);
         }
-        if self.queue.2.borrow().has_positions()
+        if self.queue.scroll.borrow().has_positions()
             || !self
                 .accessibility_frame()
                 .is_some_and(|frame| match &request {
@@ -1236,7 +1236,7 @@ impl<A: Application> Runtime<A> {
         if !self.matches_accessibility_scroll(&target.frame, target.focus)
             || self.has_pending_composition()
             || self.accessibility_pointer_active()
-            || self.queue.2.borrow().has_positions()
+            || self.queue.scroll.borrow().has_positions()
         {
             return Ok(false);
         }
@@ -1270,7 +1270,7 @@ impl<A: Application> Runtime<A> {
             .and_then(|revision| revision.id.get())
             == Some(frame)
             && self.focused_node() == focus
-            && !self.queue.1.get()
+            && !self.queue.is_closing()
     }
 
     fn has_pointer_press(&self) -> bool {
@@ -1296,7 +1296,7 @@ impl<A: Application> Runtime<A> {
             .accessibility
             .as_ref()
             .and_then(|revision| revision.id.get());
-        if current != Some(&target.frame) || self.queue.1.get() {
+        if current != Some(&target.frame) || self.queue.is_closing() {
             return Ok(Outcome::Rejected);
         }
         let already_focused = self.focused_node() == Some(target.id);
@@ -1325,7 +1325,7 @@ impl<A: Application> Runtime<A> {
         {
             return Ok(Outcome::BlockedByPointer);
         }
-        if !self.queue.0.borrow().is_empty() {
+        if !self.queue.is_empty() {
             self.flush()?;
             return Ok(Outcome::Rebuilt);
         }
@@ -1380,7 +1380,7 @@ impl<A: Application> Runtime<A> {
         fallback: impl Into<Option<Event>>,
     ) -> Result<bool, AppError> {
         if source.web_clipped_tab
-            || self.queue.1.get()
+            || self.queue.is_closing()
             || !self.accessibility.as_ref().is_some_and(|revision| {
                 revision.rendered
                     && revision.id.get() == Some(&source.frame)
@@ -1405,7 +1405,7 @@ impl<A: Application> Runtime<A> {
         {
             return Ok(false);
         }
-        if !self.queue.0.borrow().is_empty() {
+        if !self.queue.is_empty() {
             self.flush()?;
             return Ok(true);
         }
@@ -1499,7 +1499,7 @@ impl<A: Application> Runtime<A> {
         target: &AccessibilityAdjustmentTarget,
     ) -> Result<Option<AccessibilityAdjustmentResult>, AppError> {
         use AccessibilityAdjustmentResult as Outcome;
-        if self.queue.1.get()
+        if self.queue.is_closing()
             || !self.accessibility.as_ref().is_some_and(|revision| {
                 revision.rendered
                     && revision.id.get() == Some(&target.frame)
@@ -1519,11 +1519,11 @@ impl<A: Application> Runtime<A> {
         if self.accessibility_pointer_active() {
             return Ok(Some(Outcome::BlockedByPointer));
         }
-        if !self.queue.0.borrow().is_empty() {
+        if !self.queue.is_empty() {
             self.flush()?;
             return Ok(Some(Outcome::Rebuilt));
         }
-        if self.queue.2.borrow().has_positions() {
+        if self.queue.scroll.borrow().has_positions() {
             return Ok(Some(Outcome::Rejected));
         }
         let offered = self
@@ -1541,7 +1541,7 @@ impl<A: Application> Runtime<A> {
             .accessibility
             .as_ref()
             .and_then(|revision| revision.id.get());
-        if current != Some(&target.frame) || self.queue.1.get() {
+        if current != Some(&target.frame) || self.queue.is_closing() {
             return Ok(Some(Outcome::Rejected));
         }
         if self
@@ -1559,11 +1559,11 @@ impl<A: Application> Runtime<A> {
         {
             return Ok(Some(Outcome::BlockedByPointer));
         }
-        if !self.queue.0.borrow().is_empty() {
+        if !self.queue.is_empty() {
             self.flush()?;
             return Ok(Some(Outcome::Rebuilt));
         }
-        if self.queue.2.borrow().has_positions() {
+        if self.queue.scroll.borrow().has_positions() {
             return Ok(Some(Outcome::Rejected));
         }
         let offered = self.accessibility_frame().is_some_and(|frame| {

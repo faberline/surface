@@ -356,3 +356,109 @@ fn disabled_value_and_invalid_reference_have_safe_paint_defaults() {
     assert!(frame.node(editor).unwrap().node.is_disabled());
     assert!(frame.focus_target(editor).is_none());
 }
+
+#[test]
+fn an_animated_label_paints_once_and_uses_a_fallback_for_collapsed_geometry() {
+    use surface::TextAlignment;
+
+    struct Labels {
+        fallback: bool,
+        collapsed: bool,
+        scale: f32,
+    }
+    impl Application for Labels {
+        type Message = ();
+        fn update(&mut self, _: ()) {}
+        fn text_scale(&self) -> f32 {
+            self.scale
+        }
+
+        fn view(&self) -> View<()> {
+            let label = |id, height| {
+                View::new(
+                    Node::new(Role::Text, "")
+                        .id(id)
+                        .text("Name")
+                        .styled(Style::column().height(Length::Px(height))),
+                )
+                .without_interaction(None)
+            };
+            let floating = label(FLOATING, 24.);
+            let mut labels = vec![label(INLINE, if self.collapsed { 0. } else { 32. })];
+            let floating = if self.fallback {
+                labels.push(label("fallback", 24.));
+                floating.animate_text_input_label_with_fallback(
+                    EDITOR,
+                    INLINE,
+                    "fallback",
+                    &[IDLE, FOCUSED],
+                    TextAlignment::Left,
+                    ink,
+                )
+            } else {
+                floating.animate_text_input_label(EDITOR, INLINE, TextAlignment::Left, ink)
+            };
+            labels.push(floating);
+            labels.push(
+                View::new(Node::new(Role::TextInput, "Field").id(EDITOR).text("")).on_input(|_| ()),
+            );
+            View::new(Node::new(Role::Window, "Form").styled(Style::column())).children(labels)
+        }
+    }
+
+    let render = |fallback, collapsed, scale| {
+        let mut rt = Runtime::new(Labels {
+            fallback,
+            collapsed,
+            scale,
+        })
+        .unwrap();
+        let draw_label = |rt: &mut Runtime<Labels>, expected_id: Option<&str>, expected_ink| {
+            let list = rt.render_extended(200., 160., &mut Metrics).unwrap();
+            let labels: Vec<_> = list
+                .ops()
+                .iter()
+                .filter_map(|op| match op {
+                    ExtendedPaintOp::Legacy(
+                        PaintOp::Text {
+                            text, rect, color, ..
+                        }
+                        | PaintOp::StyledText {
+                            text, rect, color, ..
+                        },
+                    ) if text == "Name" => Some((*rect, *color)),
+                    _ => None,
+                })
+                .collect();
+            let expected = expected_id.map(|id| {
+                let node = rt.dom().by_id(id).unwrap();
+                (
+                    rt.computed().unwrap().nodes[node.index()].bounds,
+                    expected_ink,
+                )
+            });
+            assert_eq!(labels.as_slice(), expected.as_slice());
+            list
+        };
+        let slot = match (collapsed, fallback) {
+            (false, _) => Some(INLINE),
+            (true, true) => Some("fallback"),
+            (true, false) => None,
+        };
+        let idle = draw_label(&mut rt, slot, IDLE);
+        rt.activate(EDITOR).unwrap();
+        draw_label(
+            &mut rt,
+            if collapsed { slot } else { Some(FLOATING) },
+            FOCUSED,
+        );
+        idle
+    };
+    let resting = render(false, false, 1.);
+    for invalid in [0., -1., f32::INFINITY] {
+        assert_eq!(render(false, false, invalid), resting);
+    }
+    render(true, false, 1.);
+    render(true, true, 1.);
+    render(false, true, 1.);
+}

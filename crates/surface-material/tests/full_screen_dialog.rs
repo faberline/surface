@@ -570,3 +570,72 @@ fn forced_header_uses_host_colors_and_keeps_controls_in_header() {
         }
     }
 }
+
+#[test]
+fn invalid_origins_fall_back_to_a_stationary_dialog_without_a_retiring_layer() {
+    use surface_material::{
+        FullScreenDialogAnchor, FullScreenDialogMotion, FullScreenDialogTransition,
+    };
+    let mut fixture = Fixture::new(LayoutDirection::LeftToRight, 1.);
+    let viewport = Rect::new(10., 12., 320., 400.);
+    fixture.viewport = viewport;
+    let options = FullScreenDialogOptions {
+        initial_focus: None,
+        restore_focus_to: None,
+        ..fixture.options()
+    };
+    let body = || View::new(Node::new(Role::Group, "Body"));
+    let theme = fixture.theme();
+    assert!(theme.full_screen_dialog(options, body(), (), ()).is_some());
+    for bounds in [
+        Rect::new(9., 20., 56., 56.),
+        Rect::new(20., 11., 56., 56.),
+        Rect::new(275., 20., 56., 56.),
+        Rect::new(20., 357., 56., 56.),
+        Rect::new(20., 20., 0., 56.),
+        Rect::new(20., 20., 56., 0.),
+        Rect::new(f32::NAN, 20., 56., 56.),
+    ] {
+        let anchor = Some(FullScreenDialogAnchor {
+            bounds,
+            radius: 16.,
+            fill: theme.colors.primary,
+        });
+        let motion = FullScreenDialogMotion::new(false);
+        assert_eq!(motion.container_bounds(anchor, viewport), viewport);
+        let transition = |open, motion| FullScreenDialogTransition {
+            open,
+            anchor,
+            motion,
+        };
+        assert!(theme
+            .full_screen_dialog_with_motion(options, body(), (), (), transition(true, &motion))
+            .is_some());
+        let retiring = FullScreenDialogMotion::new(true);
+        assert!(theme
+            .full_screen_dialog_with_motion(options, body(), (), (), transition(false, &retiring))
+            .is_none());
+    }
+}
+
+#[test]
+fn disabled_header_actions_prefer_the_system_color_and_keep_cancel_available() {
+    let pair = SystemColorPair {
+        background: Color::rgb(10, 20, 30),
+        foreground: Color::rgb(240, 235, 230),
+    };
+    for disabled in [None, Some(Color::rgb(161, 157, 150))] {
+        let mut palette = SystemContrastColors::new(pair, pair, pair);
+        palette.disabled_text = disabled;
+        let mut fixture = Fixture::new(LayoutDirection::RightToLeft, 1.);
+        fixture.action_disabled = true;
+        fixture.contrast = DisplayContrast::Forced(palette);
+        let rt = open(fixture, (320., 400.));
+        let id = |name| rt.dom().by_id(name).unwrap();
+        let ink = rt.dom().get(id(CAPTION)).unwrap().style().foreground;
+        assert_eq!(ink, disabled.unwrap_or(Color(240, 235, 230, 97)));
+        let frame = rt.accessibility_frame().unwrap();
+        assert!(frame.activation_target(id(ACTION)).is_none());
+        assert!(frame.activation_target(id(CLOSE)).is_some());
+    }
+}

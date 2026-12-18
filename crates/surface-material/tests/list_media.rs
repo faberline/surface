@@ -561,3 +561,23 @@ fn media_system_colors_use_selected_and_disabled_backings() {
         colors.disabled_text.unwrap()
     );
 }
+
+#[test]
+fn a_compact_row_without_media_keeps_one_action_behind_the_leading_icon() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut example = App::new(ListStyle::Segmented, Mode::Action);
+        example.direction = direction;
+        example.width = 120.;
+        example.rows = vec!["plain"];
+        let mut app = runtime(example);
+        assert!(app.dom().by_id("plain-media").is_none());
+        let icon = bounds(&app, "plain-leading");
+        let row = bounds(&app, "plain");
+        assert!(icon.width > 0. && icon.x >= row.x && icon.x + icon.width <= row.x + row.width);
+        let frame = app.accessibility_frame().unwrap();
+        assert!(frame.activation_target(id(&app, "plain")).is_some());
+        assert!(frame.activation_target(id(&app, "plain-leading")).is_none());
+        tap(&mut app, "plain-leading");
+        assert_eq!(app.app().actions, ["plain"]);
+    }
+}

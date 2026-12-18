@@ -1024,16 +1024,15 @@ impl<A: Application> Runtime<A> {
             return self.set_value(&id, value);
         }
         if self.in_scope(id) && self.focus_eligible(id) && !self.has_pending_composition() {
-            if let Some(navigation) = self.bindings[&id]
-                .focus_navigation
-                .as_ref()
-                .and_then(|navigate| navigate(key, extend))
-            {
-                return self.apply_focus_navigation(navigation);
+            let navigation = self.bindings[&id].focus_navigation.as_ref();
+            if let Some(request) = navigation.and_then(|navigate| navigate(key, extend)) {
+                return self.apply_focus_navigation(request);
             }
+            // A wheel can decline Shift navigation. Falling back to a numeric
+            // step would still edit it, even in the opposite visual direction.
             if let Some(range) = node
                 .accessibility_adjustable()
-                .filter(|_| node.is_focusable())
+                .filter(|_| node.is_focusable() && (!extend || navigation.is_none()))
             {
                 let action = match key {
                     EditKey::Up => Some(AccessibilityAdjustment::Increment),

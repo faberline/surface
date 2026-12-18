@@ -288,3 +288,49 @@ fn semantic_tab_in_both_directions_returns_the_next_control() {
         assert_eq!(runtime.app().activations, 0);
     }
 }
+
+#[test]
+fn tab_without_another_stop_restores_only_a_visible_programmatic_opener() {
+    struct OnlyMenu {
+        open: bool,
+        collapsed: bool,
+    }
+    impl Application for OnlyMenu {
+        type Message = Message;
+        fn update(&mut self, message: Message) {
+            self.open = matches!(message, Message::Open);
+        }
+        fn view(&self) -> View<Message> {
+            let height = if self.collapsed && self.open { 0. } else { 32. };
+            let opener = View::new(
+                Node::new(Role::Button, "Open")
+                    .id("opener")
+                    .tab_index(-1)
+                    .styled(Style::row().height(Length::Px(height))),
+            )
+            .on_press(Message::Open);
+            let menu = self.open.then(|| {
+                View::new(Node::new(Role::Menu, "Choices").id("menu"))
+                    .children([control(Role::MenuItem, "item", Message::Run)])
+                    .modal_overlay(Message::Dismiss)
+                    .dismiss_modal_on_tab()
+            });
+            View::new(Node::new(Role::Window, "Test")).children(std::iter::once(opener).chain(menu))
+        }
+    }
+    for reverse in [true, false] {
+        for collapsed in [true, false] {
+            let mut rt = Runtime::new(OnlyMenu {
+                open: false,
+                collapsed,
+            })
+            .unwrap();
+            assert!(rt.activate("opener").unwrap());
+            rt.render(240., 140., &mut Metrics).unwrap();
+            assert_eq!(rt.focused(), Some("item"));
+            assert!(rt.dispatch(Event::FocusNext { reverse }).unwrap());
+            assert!(!rt.app().open);
+            assert_eq!(rt.focused(), (!collapsed).then_some("opener"));
+        }
+    }
+}

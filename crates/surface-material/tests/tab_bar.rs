@@ -1644,3 +1644,433 @@ fn fixed_page_swipe_keeps_the_accessible_link_during_a_passive_preview() {
         .node(preview)
         .is_none());
 }
+
+#[test]
+fn swiping_the_real_panel_in_both_directions_preserves_the_link_until_release() {
+    for (direction, sign) in [
+        (LayoutDirection::LeftToRight, -1.),
+        (LayoutDirection::RightToLeft, 1.),
+    ] {
+        let mut app = new(TabBarKind::Secondary, TabBarLayout::Fixed, direction);
+        app.swipe = Some(TabPageSwipe::default());
+        let mut rt = make(app);
+        let panel = bounds(&rt, "panel-inbox");
+        let (x, y) = (panel.x + panel.width * 0.5, panel.y + panel.height * 0.5);
+        rt.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        rt.dispatch_touch(Event::PointerMove {
+            x: x + sign * panel.width / 3.,
+            y,
+        })
+        .unwrap();
+        tick(&mut rt, 32.);
+        let swipe = rt.app().swipe.as_ref().unwrap();
+        assert_eq!(swipe.preview_tab(), Some("archive"));
+        assert!((swipe.offset() - sign / 3.).abs() < 0.001);
+        assert_eq!(rt.app().selected, "inbox");
+        assert_eq!(rt.app().requests, 0);
+        rt.dispatch_touch(Event::PointerUp {
+            x: x + sign * panel.width / 3.,
+            y,
+        })
+        .unwrap();
+        tick(&mut rt, 48.);
+        assert_eq!(rt.app().requests, 1);
+        assert_eq!(rt.app().selected, "archive");
+        assert!(rt.dom().by_id("panel-inbox").is_none());
+        assert!(rt.dom().by_id("swipe-preview-only").is_none());
+        let active = rt.dom().by_id("panel-archive").unwrap();
+        assert_eq!(
+            rt.accessibility_frame().unwrap().tab_panel_tab(active),
+            rt.dom().by_id("archive")
+        );
+    }
+}
+
+#[test]
+fn page_swipe_flick_boundaries_reject_stale_geometry_and_bad_samples() {
+    let tabs = [("inbox", false), ("disabled", true), ("archive", false)];
+    let ltr = LayoutDirection::LeftToRight;
+    let end = |width, delta_x, velocity_x| TabPageSwipeInput {
+        width,
+        drag: HorizontalDrag::End {
+            delta_x,
+            velocity_x,
+        },
+    };
+    for (input, expected) in [
+        (end(320., -27.99, -1000.), None),
+        (end(320., -28., -599.99), None),
+        (end(320., -28., -600.), Some("archive")),
+        (end(320., -79.9, f32::NAN), None),
+        (end(320., -80., 0.), Some("archive")),
+        (end(800., -95.99, 0.), None),
+        (end(800., -96., 0.), Some("archive")),
+        (end(320., f32::NEG_INFINITY, 0.), None),
+        (end(f32::NAN, -200., 0.), None),
+        (end(0., -200., 0.), None),
+    ] {
+        let mut pages = TabPageSwipe::default();
+        assert_eq!(
+            pages.apply(input, "inbox", ltr, tabs),
+            expected,
+            "{input:?}"
+        );
+        assert!(pages.offset().is_finite());
+    }
+    let mut pages = TabPageSwipe::default();
+    assert_eq!(
+        pages.apply(end(320., -100., 0.), "disabled", ltr, tabs),
+        None
+    );
+    pages.apply(
+        TabPageSwipeInput {
+            width: 320.,
+            drag: HorizontalDrag::Move { delta_x: -120. },
+        },
+        "inbox",
+        ltr,
+        tabs,
+    );
+    assert_eq!(pages.preview_tab(), Some("archive"));
+    assert_eq!(pages.apply(end(384., -120., 0.), "inbox", ltr, tabs), None);
+}
+
+#[test]
+fn a_programmatic_tab_change_supersedes_a_preview_or_a_pending_turn() {
+    let dom = surface::MicroDom::new(Node::new(Role::Window, ""));
+    let frame = |now_ms| AnimationFrame {
+        dom: &dom,
+        layout: None,
+        now_ms: Some(now_ms),
+        reduced_motion: false,
+    };
+    let tabs = [("inbox", false), ("archive", false), ("labels", false)];
+    let motion = TabPageSwipeInput {
+        width: 320.,
+        drag: HorizontalDrag::Move { delta_x: -100. },
+    };
+    let release = TabPageSwipeInput {
+        width: 320.,
+        drag: HorizontalDrag::End {
+            delta_x: -100.,
+            velocity_x: 0.,
+        },
+    };
+    let dir = LayoutDirection::LeftToRight;
+    for pending in [true, false] {
+        let mut pages = TabPageSwipe::default();
+        pages.advance(&frame(0.), "inbox");
+        assert_eq!(pages.apply(motion, "archive", dir, tabs), None);
+        assert_eq!(pages.preview_tab(), None);
+        pages.apply(motion, "inbox", dir, tabs);
+        assert_eq!(pages.preview_tab(), Some("archive"));
+        if pending {
+            assert_eq!(pages.apply(release, "inbox", dir, tabs), Some("archive"));
+        }
+        let update = pages.advance(&frame(16.), "labels");
+        assert!(update.rebuild);
+        assert!(!update.request_next);
+        assert_eq!(pages.offset(), 0.);
+        assert_eq!(pages.preview_tab(), None);
+        assert_eq!(pages.apply(release, "inbox", dir, tabs), None);
+        let stop = pages.advance(&frame(f64::NAN), "labels");
+        assert_eq!(stop, AnimationUpdate::default());
+    }
+}
+
+#[test]
+fn invalid_tab_identities_are_rejected_before_label_measurement() {
+    let app = new(
+        TabBarKind::Primary,
+        TabBarLayout::Fixed,
+        LayoutDirection::LeftToRight,
+    );
+    let options = app.options();
+    let invalid = |options: TabBarOptions<'_>, items: Vec<TabItem<'_, Message>>| {
+        let items: Vec<_> = items
+            .into_iter()
+            .map(|item| BadgedTabItem {
+                item,
+                badge: BadgeContent::Hidden,
+            })
+            .collect();
+        assert!(matches!(
+            options.fit_labels(&items, &mut Metrics),
+            Err(TabLabelFitError::InvalidItems)
+        ));
+        assert!(app
+            .theme()
+            .tab_bar(
+                options,
+                items.into_iter().map(|item| item.item),
+                &app.motion,
+                Message::Drag
+            )
+            .is_none());
+    };
+    for opts in [
+        TabBarOptions {
+            id: "\t",
+            ..options
+        },
+        TabBarOptions {
+            name: " ",
+            ..options
+        },
+        TabBarOptions {
+            selected: Some("missing"),
+            ..options
+        },
+        TabBarOptions {
+            available_width: f32::NAN,
+            ..options
+        },
+        TabBarOptions {
+            available_width: 47.,
+            ..options
+        },
+    ] {
+        invalid(opts, app.items().collect());
+    }
+    invalid(options, Vec::new());
+    for (id, panel, label) in [
+        ("", "panel", "A"),
+        ("a", "  ", "A"),
+        ("a", "a", "A"),
+        ("a", "tabs-strip", "A"),
+        ("a", "panel", "  "),
+    ] {
+        let item = TabItem {
+            id,
+            panel_id: panel,
+            label,
+            ..app.items().next().unwrap()
+        };
+        invalid(
+            TabBarOptions {
+                selected: None,
+                ..options
+            },
+            vec![item],
+        );
+    }
+}
+
+#[test]
+fn fitting_badged_tabs_preserves_explicit_scrolling_and_rejects_no_space_for_text() {
+    let app = new(
+        TabBarKind::Primary,
+        TabBarLayout::Scrollable,
+        LayoutDirection::LeftToRight,
+    );
+    let icon = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
+    let items = [
+        BadgedTabItem {
+            item: TabItem::icon_only(
+                "inbox",
+                "Inbox",
+                &icon,
+                "panel-inbox",
+                Message::Select("inbox"),
+            ),
+            badge: BadgeContent::Dot,
+        },
+        BadgedTabItem {
+            item: app.items().nth(2).unwrap(),
+            badge: BadgeContent::Count(10),
+        },
+    ];
+    for text_scale in [1., 0., f32::NAN, f32::MAX] {
+        let opts = TabBarOptions {
+            text_scale,
+            ..app.options()
+        };
+        assert_eq!(
+            opts.fit_labels(&items, &mut Metrics).unwrap().layout,
+            TabBarLayout::Scrollable
+        );
+    }
+    let with_icon = BadgedTabItem {
+        item: TabItem {
+            icon: Some(icon),
+            ..app.items().next().unwrap()
+        },
+        badge: BadgeContent::Count(42),
+    };
+    let narrow = TabBarOptions {
+        available_width: 48.,
+        kind: TabBarKind::Secondary,
+        ..app.options()
+    };
+    assert!(matches!(
+        narrow.fit_labels(&[with_icon], &mut Metrics),
+        Err(TabLabelFitError::LabelNeedsMoreRoom("inbox"))
+    ));
+}
+
+#[test]
+fn stale_strip_events_do_not_move_a_relaid_out_or_unmounted_bar() {
+    let mut app = new(
+        TabBarKind::Primary,
+        TabBarLayout::Scrollable,
+        LayoutDirection::LeftToRight,
+    );
+    app.width = 240.;
+    let options = app.options();
+    let mut rt = make(app);
+    let queue = rt.queue();
+    let mut motion = TabBarMotion::default();
+    let render = |motion: &mut TabBarMotion, rt: &Runtime<App>, options, layout| {
+        motion.advance(
+            options,
+            &AnimationFrame {
+                dom: rt.dom(),
+                layout: if layout { rt.computed() } else { None },
+                now_ms: Some(0.),
+                reduced_motion: true,
+            },
+            &queue,
+        )
+    };
+    let unselected = TabBarOptions {
+        selected: None,
+        ..options
+    };
+    assert!(render(&mut motion, &rt, unselected, false).request_next);
+    let drag = TabBarInput::Drag(HorizontalDrag::Move { delta_x: -40. });
+    motion.apply(options, drag, &queue);
+    assert!(!render(&mut motion, &rt, unselected, true).request_next);
+    assert_eq!(motion.indicator(), None);
+    render(&mut motion, &rt, options, true);
+    assert!(motion.indicator().is_some());
+    let cancel = TabBarInput::Drag(HorizontalDrag::Cancel);
+    for stale in [
+        TabBarOptions {
+            layout: TabBarLayout::Fixed,
+            ..options
+        },
+        TabBarOptions {
+            id: "second",
+            ..options
+        },
+        TabBarOptions {
+            kind: TabBarKind::Secondary,
+            ..options
+        },
+        TabBarOptions {
+            direction: LayoutDirection::RightToLeft,
+            ..options
+        },
+        TabBarOptions {
+            available_width: 250.,
+            ..options
+        },
+        TabBarOptions {
+            text_scale: 2.,
+            ..options
+        },
+    ] {
+        motion.apply(stale, drag, &queue);
+        motion.apply(options, cancel, &queue);
+        tick(&mut rt, 48.);
+        assert_eq!(rt.scroll_metrics("tabs-scroll").unwrap().offset.0, 0.);
+    }
+    for event in [
+        HorizontalDrag::Move { delta_x: f32::NAN },
+        HorizontalDrag::End {
+            delta_x: f32::INFINITY,
+            velocity_x: 0.,
+        },
+        HorizontalDrag::End {
+            delta_x: -100.,
+            velocity_x: 0.,
+        },
+        HorizontalDrag::Cancel,
+    ] {
+        motion.apply(options, TabBarInput::Drag(event), &queue);
+    }
+    tick(&mut rt, 64.);
+    assert_eq!(rt.scroll_metrics("tabs-scroll").unwrap().offset.0, 0.);
+    motion.apply(options, drag, &queue);
+    tick(&mut rt, 80.);
+    assert_eq!(rt.scroll_metrics("tabs-scroll").unwrap().offset.0, 40.);
+    render(
+        &mut motion,
+        &rt,
+        TabBarOptions {
+            id: "removed",
+            ..options
+        },
+        true,
+    );
+    assert_eq!(motion.indicator(), None);
+    motion.apply(options, cancel, &queue);
+    tick(&mut rt, 96.);
+    assert_eq!(rt.scroll_metrics("tabs-scroll").unwrap().offset.0, 40.);
+}
+
+#[test]
+fn the_strip_tracks_direction_changes_except_while_tab_focus_owns_reveal() {
+    let mut app = new(
+        TabBarKind::Primary,
+        TabBarLayout::Scrollable,
+        LayoutDirection::LeftToRight,
+    );
+    app.width = 240.;
+    let base = app.options();
+    let rtl = TabBarOptions {
+        direction: LayoutDirection::RightToLeft,
+        ..base
+    };
+    let mut rt = make(app);
+    let queue = rt.queue();
+    let mut motion = TabBarMotion::default();
+    let frame = |rt: &Runtime<App>, motion: &mut TabBarMotion, opts, focused| {
+        let f = AnimationFrame {
+            now_ms: None,
+            reduced_motion: true,
+            dom: rt.dom(),
+            layout: rt.computed(),
+        };
+        let input = FrameInput {
+            focused,
+            pointer: None,
+            touch: None,
+            touch_cancelled: false,
+        };
+        let changed = motion.observe_interaction(opts, &f, input, Some("disabled"), Some("before"));
+        motion.advance(opts, &f, &queue);
+        changed
+    };
+    assert!(!frame(&rt, &mut motion, base, None));
+    frame(&rt, &mut motion, rtl, None);
+    tick(&mut rt, 32.);
+    let view = rt.scroll_metrics("tabs-scroll").unwrap();
+    assert!(view.offset.0 > 0.);
+    assert_eq!(view.offset.0, view.content.0 - view.viewport.0);
+    assert!(frame(&rt, &mut motion, base, Some("archive")));
+    tick(&mut rt, 48.);
+    assert_eq!(
+        rt.scroll_metrics("tabs-scroll").unwrap().offset.0,
+        view.offset.0
+    );
+    assert!(frame(
+        &rt,
+        &mut motion,
+        TabBarOptions {
+            available_width: 250.,
+            ..base
+        },
+        None
+    ));
+    tick(&mut rt, 64.);
+    assert_eq!(
+        rt.scroll_metrics("tabs-scroll").unwrap().offset.0,
+        view.offset.0
+    );
+    frame(&rt, &mut motion, rtl, None);
+    frame(&rt, &mut motion, base, None);
+    tick(&mut rt, 80.);
+    assert_eq!(rt.scroll_metrics("tabs-scroll").unwrap().offset.0, 0.);
+    assert_eq!(rt.app().requests, 0);
+}

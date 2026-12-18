@@ -492,3 +492,61 @@ fn assertive_live_status_is_an_additive_role_guarded_opt_in() {
         .assertive_live_status()
         .is_assertive_live_status());
 }
+
+#[test]
+fn snapshot_requires_a_single_root_and_consistent_child_lists() {
+    assert!(!sample().is_empty());
+    for (at, field, value, invalid) in [
+        (0, "parent", 2, 0),
+        (0, "next_sibling", 1, 0),
+        (2, "next_sibling", 1, 1),
+        (0, "last_child", 1, 0),
+        (0, "first_child", 2, 1),
+    ] {
+        let snapshot = json_edit(|v| v["nodes"][at][field] = serde_json::json!(value));
+        assert_eq!(
+            MicroDom::from_snapshot(snapshot).err(),
+            Some(DomError::InvalidTree(invalid)),
+            "node {at} {field}"
+        );
+    }
+}
+
+#[test]
+fn snapshot_rejects_a_disconnected_cycle_even_when_each_parent_link_agrees() {
+    // Keep the root and its second child. The first child and label point to each other.
+    let snapshot = json_edit(|v| {
+        v["nodes"][0]["first_child"] = serde_json::json!(2);
+        v["nodes"][1]["next_sibling"] = serde_json::Value::Null;
+        v["nodes"][1]["parent"] = serde_json::json!(3);
+        v["nodes"][3]["first_child"] = serde_json::json!(1);
+        v["nodes"][3]["last_child"] = serde_json::json!(1);
+    });
+    assert_eq!(
+        MicroDom::from_snapshot(snapshot).err(),
+        Some(DomError::InvalidTree(1))
+    );
+}
+
+#[test]
+fn a_snapshot_can_store_a_child_before_its_parent_in_the_arena() {
+    // Rearrange only the links so the label at index 3 owns the button at 1.
+    let snapshot = json_edit(|v| {
+        v["nodes"][0]["first_child"] = serde_json::json!(3);
+        v["nodes"][3]["parent"] = serde_json::json!(0);
+        v["nodes"][3]["next_sibling"] = serde_json::json!(2);
+        v["nodes"][3]["first_child"] = serde_json::json!(1);
+        v["nodes"][3]["last_child"] = serde_json::json!(1);
+        v["nodes"][1]["parent"] = serde_json::json!(3);
+        for link in ["next_sibling", "first_child", "last_child"] {
+            v["nodes"][1][link] = serde_json::Value::Null;
+        }
+    });
+    let encoded = serde_json::to_vec(&snapshot).unwrap();
+    let dom = MicroDom::from_snapshot(snapshot).unwrap();
+    assert_eq!(
+        dom.get(id(&dom, "save")).unwrap().parent(),
+        Some(id(&dom, "label"))
+    );
+    assert_eq!(serde_json::to_vec(&dom.snapshot()).unwrap(), encoded);
+}

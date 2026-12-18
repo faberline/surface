@@ -138,8 +138,8 @@ impl<A: Application> Runtime<A> {
             return Ok(());
         };
         for input in burst.pending {
-            if self.queue.1.get()
-                || !self.queue.0.borrow().is_empty()
+            if self.queue.is_closing()
+                || !self.queue.is_empty()
                 || burst.scope != self.active_scope_root().and_then(|id| self.stable(id))
             {
                 break;

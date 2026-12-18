@@ -105,6 +105,16 @@ impl Bridge {
                     while !stop.load(Ordering::Acquire) {
                         match listener.accept() {
                             Ok((mut stream, _)) => {
+                                // Accepted sockets can inherit O_NONBLOCK on macOS.
+                                // Only the listener polls. A snapshot can span many
+                                // socket buffers, so allow bounded waits for the reader.
+                                if stream.set_nonblocking(false).is_err()
+                                    || stream
+                                        .set_write_timeout(Some(Duration::from_millis(500)))
+                                        .is_err()
+                                {
+                                    continue;
+                                }
                                 let response = receive(&mut stream, &stop)
                                     .and_then(|bytes| {
                                         let request: AuthenticatedRequest =
@@ -125,9 +135,9 @@ impl Bridge {
                                     });
                                 if let Ok(mut bytes) = serde_json::to_vec(&response) {
                                     bytes.push(b'\n');
-                                    let _ =
-                                        stream.set_write_timeout(Some(Duration::from_millis(500)));
-                                    let _ = stream.write_all(&bytes);
+                                    if let Err(error) = stream.write_all(&bytes) {
+                                        log::debug!("native bridge reply failed: {error}");
+                                    }
                                 }
                             }
                             Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
@@ -202,6 +212,52 @@ mod tests {
         let mut line = String::new();
         reader.read_line(&mut line).unwrap();
         serde_json::from_str(&line).unwrap()
+    }
+
+    #[test]
+    fn large_snapshot_reaches_a_slow_reader_as_one_complete_line() {
+        // Larger than a typical socket buffer, below the client's 8 MiB limit.
+        const SIZE: usize = 3 * 1024 * 1024;
+        let path = std::env::temp_dir().join(format!(
+            "surface-bridge-large-{}-{}.json",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let (ready, dispatched) = mpsc::channel();
+        let bridge = Bridge::start_with(path.clone(), "LargeSnapshot", move |request| {
+            let response = Response::ok(request.id, serde_json::Value::String("x".repeat(SIZE)));
+            ready.send(()).unwrap();
+            response
+        })
+        .unwrap();
+        let session: NativeSession =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        let mut stream = TcpStream::connect(&session.endpoint).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        let request = AuthenticatedRequest {
+            token: session.token,
+            request: jet_bridge_protocol::Request {
+                version: VERSION,
+                id: 9,
+                command: jet_bridge_protocol::Command::Snapshot,
+            },
+        };
+        writeln!(stream, "{}", serde_json::to_string(&request).unwrap()).unwrap();
+        // Let the sender fill its buffer before draining the reply.
+        dispatched.recv_timeout(Duration::from_secs(5)).unwrap();
+        std::thread::sleep(Duration::from_millis(100));
+        let mut line = Vec::new();
+        BufReader::new(stream).read_until(b'\n', &mut line).unwrap();
+        drop(bridge);
+        assert_eq!(line.last(), Some(&b'\n'), "received {} bytes", line.len());
+        let reply: serde_json::Value = serde_json::from_slice(&line).unwrap();
+        assert_eq!(reply["id"], 9);
+        assert_eq!(reply["result"].as_str().unwrap().len(), SIZE);
     }
 
     #[test]
